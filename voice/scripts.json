@@ -1,0 +1,42 @@
+{
+  "start": {
+    "kz": "Сәлеметсіз бе! Мен сіздің көмекшіңізбін. Ботқа кәдімгі чатқа жазғандай жазыңыз немесе дауыспен айтыңыз. Бот бөлімді өзі анықтайды: үй тапсырмасы, сынып жаңалығы немесе оқушыға пікір. Төмендегі тақырыптардың бірін таңдасаңыз, әр қадамды түсіндіремін.",
+    "ru": "Здравствуйте! Я ваш помощник. Пишите боту так же, как в обычном чате, или говорите голосом. Бот сам определит раздел: домашнее задание, новость класса или отзыв об ученике. Выберите тему ниже, и я объясню каждый шаг.",
+    "en": "Hello! I am your assistant. Write to the bot just like in a normal chat, or speak with your voice. The bot will decide the section by itself: homework, class news, or a note about a student. Choose a topic below, and I will explain each step."
+  },
+  "hw": {
+    "kz": "Үй тапсырмасын жіберу үшін сыныпты, пәнді және тапсырманы жазыңыз. Мысалы: төртінші Е сынып, математика, қырық бесінші бет, үшінші есеп. Бот мәтінді түзетіп, бірден сайтқа шығарады, ата-аналарға хабарлама өзі кетеді. Егер бірден шықпаса, Жариялау батырмасын басыңыз. Үй тапсырмасын күн сайын жіберу міндетті.",
+    "ru": "Чтобы отправить домашнее задание, напишите класс, предмет и задание. Например: четвёртый Е класс, математика, страница сорок пять, задача три. Бот исправит текст и сразу опубликует его на сайте, родители получат уведомление. Если запись не опубликовалась сразу, нажмите кнопку Опубликовать. Домашнее задание нужно отправлять каждый день.",
+    "en": "To send homework, write the class, the subject and the task. For example: class four E, mathematics, page forty five, problem three. The bot will correct the text and publish it on the website right away, and parents will be notified. If it is not published at once, press the Publish button. Homework must be sent every day."
+  },
+  "fb": {
+    "kz": "Оқушыға пікір жазу үшін баланың аты-жөнін және не байқағаныңызды айтыңыз. Мысалы: Арман бүгін математикадан жақсы жауап берді. Бот баланы тізімнен өзі табады. Бірнеше бала табылса, дұрысын батырмадан таңдаңыз, сосын пәнді таңдаңыз. Пікір ешқашан өзі жарияланбайды, Жариялау батырмасын өзіңіз басасыз. Оны тек ата-анасы мен әкімшілік көреді.",
+    "ru": "Чтобы написать отзыв об ученике, назовите имя ребёнка и что вы заметили. Например: Арман сегодня хорошо отвечал на математике. Бот сам найдёт ребёнка в списке. Если найдено несколько детей, выберите нужного кнопкой, затем выберите предмет. Отзыв никогда не публикуется сам, кнопку Опубликовать вы нажимаете сами. Его видят только родители и администрация.",
+    "en": "To write a note about a student, say the child's name and what you noticed. For example: Arman answered well in maths today. The bot finds the child in the list by itself. If several children match, choose the right one with a button, then choose the subject. A note is never published automatically, you press Publish yourself. Only the parents and the school administration can see it."
+  },
+  "news": {
+    "kz": "Сынып жаңалығы немесе іс-шара үшін қысқаша мәтін жазып, фото не видео қосыңыз. Мысалы: бүгін сынып мұражайға барды. Фотоларды бірге жіберуге болады. Сынып жаңалығын тек сіздің сыныбыңыздың ата-аналары көреді. Видео жиырма мегабайттан үлкен болса, оны YouTube-қа салып, сілтемесін жіберіңіз.",
+    "ru": "Для новости класса или мероприятия напишите короткий текст и добавьте фото или видео. Например: сегодня класс побывал в музее. Фотографии можно отправить вместе. Новости класса видят только родители вашего класса. Если видео больше двадцати мегабайт, загрузите его на YouTube и отправьте ссылку.",
+    "en": "For class news or an event, write a short text and add photos or a video. For example: today the class visited a museum. You can send several photos together. Only the parents of your class can see class news. If a video is larger than twenty megabytes, upload it to YouTube and send the link."
+  },
+  "voice": {
+    "kz": "Дауыспен жазу үшін алдымен төмендегі батырмадан тілді таңдаңыз: Қазақша сөйлеймін немесе Говорю по-русски. Сосын микрофон белгісін басып тұрып, анық айтыңыз да, жіберіңіз. Бот айтқаныңызды мәтінге айналдырып, Естігенім деп көрсетеді. Қате естісе, мәтінді жазып түзетіңіз.",
+    "ru": "Чтобы говорить голосом, сначала выберите язык кнопкой внизу: Қазақша сөйлеймін или Говорю по-русски. Затем удерживайте значок микрофона, говорите чётко и отправьте. Бот превратит речь в текст и покажет: Я услышал. Если бот ошибся, исправьте текст сообщением.",
+    "en": "To speak with your voice, first choose the language with the button below: Kazakh or Russian. Then hold the microphone icon, speak clearly and send. The bot turns your speech into text and shows what it heard. If it made a mistake, correct the text in a message."
+  },
+  "fix": {
+    "kz": "Қате жіберіп алсаңыз, жарияланғаннан кейін он бес минут ішінде Түзету батырмасын басыңыз. Мәтінді өзгертуге немесе Басқа бөлім батырмасымен бөлімді ауыстыруға болады. Жарияламай тұрып бас тарту үшін Бас тарту батырмасын басыңыз.",
+    "ru": "Если вы отправили что-то неверно, в течение пятнадцати минут после публикации нажмите кнопку Исправить. Можно изменить текст или сменить раздел кнопкой Другой раздел. Чтобы отменить до публикации, нажмите Отмена.",
+    "en": "If you sent something by mistake, press the Edit button within fifteen minutes after publishing. You can change the text or switch the section with the Other section button. To cancel before publishing, press Cancel."
+  },
+  "card": {
+    "kz": "Даму картасы сайтта толтырылады, тоқсанына бір рет. Сайтқа кіріп, Кері байланыс бөлімінде сыныпты таңдаңыз да, Даму картасы батырмасын басыңыз. Әр оқушыны бір-ден төртке дейін бағалаңыз. Төрт жоғары деңгей, бір қолдау қажет дегенді білдіреді.",
+    "ru": "Карта развития заполняется на сайте, один раз в четверть. Зайдите на сайт, в разделе Обратная связь выберите класс и нажмите Карта развития. Оцените каждого ученика от одного до четырёх. Четыре означает высокий уровень, один означает, что нужна поддержка.",
+    "en": "The development card is filled in on the website, once per term. Log in, open the Feedback section, choose the class and press Development card. Rate each student from one to four. Four means a high level, one means the child needs support."
+  },
+  "codes": {
+    "kz": "Сынып жетекшісі ата-аналарға баланың жеке кодын өзі жібере алады. Сайтта Кері байланыс бөлімінде сыныпты таңдап, Балалардың кодтары батырмасын басыңыз. Әр баланың жанындағы WhatsApp батырмасын бассаңыз, дайын хабарлама ашылады, тек жіберу қалады.",
+    "ru": "Классный руководитель может сам отправить родителям личный код ребёнка. На сайте в разделе Обратная связь выберите класс и нажмите Коды детей. Нажмите кнопку WhatsApp рядом с ребёнком, откроется готовое сообщение, останется только отправить.",
+    "en": "The class teacher can send each parent the child's personal code. On the website, open the Feedback section, choose the class and press Children's codes. Press the WhatsApp button next to a child: a ready message opens, and you only need to send it."
+  }
+}
