@@ -1743,6 +1743,17 @@
     DASH_PER = j.period;
     [1, 2, 3, 4].forEach(q => { const p = yy + '/Q' + q; perBar.append(h('button', {type: 'button', class: 'btn btn-s ' + (p === j.period ? 'btn-p' : 'btn-l'), onclick: () => { DASH_PER = p; go('dash', true); }}, q + T('-тоқсан'))); });
     box.innerHTML = '';
+    if (isOwner()) box.append(h('div', {class: 'card mb-4 flex flex-wrap items-center justify-between gap-3'},
+      h('div', {class: 'text-sm flex-1 min-w-[14rem]'}, h('b', {}, T('🔁 Даму картасын 2-тоқсаннан 1-тоқсанға көшіру')), h('div', {class: 'text-xs text-charcoal/60'}, T('Сайт бұрын даму картасын ағымдағы тоқсанға жазатын, сондықтан қарашада толтырылған 1-тоқсан картасы 2-тоқсанға түсіп кеткен. 25 желтоқсанға дейін қойылған 2-тоқсан бағалары 1-тоқсанға көшеді. Сол мұғалімнің сол балаға 1-тоқсанда бағасы болса, ештеңе өзгермейді. Ештеңе өшпейді.'))),
+      h('button', {type: 'button', class: 'btn btn-g', onclick: async () => {
+        const pre = await run(T('Тексерілуде…'), () => api('cardMoveQ', {year: yy, dry: true}));
+        if (!pre.moved && !pre.concl) { toast(T('Көшіретін баға жоқ ✓')); return; }
+        const det = pre.classes.map(k => k.cls + ': ' + k.moved).join(', ');
+        if (!confirm(T('Көшіріледі: ') + pre.moved + T(' баға (оқушы × мұғалім), ') + pre.concl + T(' сынып жетекшісінің қорытындысы. Өзгермей қалады (1-тоқсанда бұрыннан бар): ') + pre.kept + '.\n\n' + det + '\n\n' + T('Көшірейін бе?'))) return;
+        const r = await run(T('Көшірілуде…'), () => api('cardMoveQ', {year: yy, dry: false}));
+        toast(T('Көшірілді ✓ ') + r.moved + T(' баға, ') + r.concl + T(' қорытынды'));
+        go('dash', true);
+      }}, T('🔍 Тексеріп, көшіру'))));
     const RED = '#C0392B', AMB = '#D4A017', GRN = '#2E7D5B';
     const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
     const col = p => p >= 80 ? GRN : p >= 50 ? AMB : RED;
