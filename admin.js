@@ -1756,22 +1756,22 @@
     const t = j.tiles, cov = pct(t.withFb, t.students);
     box.append(hint(T('Тоқсан: ') + j.range[0] + ' — ' + j.range[1] + T('. Кері байланыс пен даму картасы осы тоқсан бойынша саналады.')),
       h('div', {class: 'grid grid-cols-2 sm:grid-cols-4 gap-3 my-4'},
-        tile(T('Пікір не даму картасы бар оқушы'), t.withFb, T('барлығы ') + t.students),
+        tile(T('Даму картасы не пікірі бар оқушы'), t.withFb, T('барлығы ') + t.students + T(' оқушы')),
         tile(T('Қамту'), cov + '%', null, col(cov)),
-        tile(T('Мұғалім пікірлері'), t.fb, T('даму картасы: ') + t.rated + T(' оқушы')),
+        tile(T('Тоқсандағы жеке пікірлер'), t.fb, T('даму картасы толтырылған: ') + t.rated + T(' оқушы')),
         tile(T('Даму картасы, орташа деңгей'), t.avg == null ? '—' : String(t.avg).replace('.', ','), T('1–4 шкала'), t.avg == null ? null : t.avg >= 3 ? GRN : t.avg >= 2.5 ? AMB : RED)));
     const lv = j.levels, lvMax = Math.max(1, lv[1], lv[2], lv[3], lv[4]);
     const parMax = 100;
     box.append(h('div', {class: 'grid md:grid-cols-2 gap-4 mb-4'},
       section(T('Параллельдер бойынша қамту, %'), vbars(j.parallels.map(p => { const v = pct(p.withFb, p.students); return {label: v, v: v / parMax, c: col(v), x: p.grade === '0' ? T('МАД') : p.grade + T(' сын.'), title: p.withFb + ' / ' + p.students}; }), 150)),
-      section(T('Даму картасы: деңгейлердің бөлінуі'), vbars([[4, GRN, T('4 жоғары')], [3, '#7FB069', '3'], [2, AMB, '2'], [1, RED, T('1 қолдау')]].map(([k, c, x]) => ({label: lv[k], v: lv[k] / lvMax, c, x})), 150))));
+      section(T('Даму картасы: барлық бағалардың деңгейі, %'), hint(T('Әр мұғалім әр балаға әр көрсеткіш бойынша қойған 1–4 баға саналады. Сондықтан бағалар саны оқушылар санынан көп.')), vbars([[4, GRN, T('4 жоғары')], [3, '#7FB069', '3'], [2, AMB, '2'], [1, RED, T('1 қолдау')]].map(([k, c, x]) => { const tot = lv[1] + lv[2] + lv[3] + lv[4], p = tot ? Math.round(lv[k] * 1000 / tot) / 10 : 0; return {label: String(p).replace('.', ',') + '%', v: lvMax ? lv[k] / lvMax : 0, c, x, title: lv[k] + T(' баға')}; }), 150))));
     // сыныптар
     let clsF = '';
     const clsBox = h('div', {});
     const drawCls = () => {
       clsBox.innerHTML = '';
       const list = j.classes.filter(k => !clsF || k.grade === clsF);
-      clsBox.append(table([T('Сынып'), T('Оқушы'), T('Пікірі бар'), T('Қамту'), T('Пікір'), T('Даму картасы'), T('Орт. деңгей'), T('Өсу аймақтары')],
+      clsBox.append(table([T('Сынып'), T('Оқушы'), T('Пікірі бар'), T('Қамту'), T('Пікір'), T('Даму картасы'), T('Орт. деңгей'), T('Қолдау керек оқушы')],
         list.map(k => { const p = pct(k.withFb, k.students); return h('tr', {class: 'border-t border-emerald-900/5'}, h('td', {class: 'py-1.5 pr-3 font-bold'}, k.cls), h('td', {class: 'pr-3'}, k.students), h('td', {class: 'pr-3'}, k.withFb),
           h('td', {class: 'pr-3'}, h('div', {class: 'flex items-center gap-2'}, bar(p), h('span', {class: 'text-xs font-bold', style: 'color:' + col(p)}, p + '%'))), h('td', {class: 'pr-3'}, k.fb), h('td', {class: 'pr-3'}, k.rated + ' / ' + k.students),
           h('td', {class: 'pr-3 font-bold', style: 'color:' + (k.avg == null ? '#999' : k.avg >= 3 ? GRN : k.avg >= 2.5 ? AMB : RED)}, k.avg == null ? '—' : String(k.avg).replace('.', ',')), h('td', {}, k.low)); })));
@@ -1780,7 +1780,7 @@
     const fBar = h('div', {class: 'flex flex-wrap gap-1 mb-2'});
     const drawF = () => { fBar.innerHTML = ''; [['', T('Барлығы')]].concat(grades.map(g => [g, g === '0' ? T('МАД') : g])).forEach(([g, n]) => fBar.append(h('button', {type: 'button', class: 'btn btn-s ' + (clsF === g ? 'btn-p' : 'btn-l'), onclick: () => { clsF = g; drawF(); drawCls(); }}, n))); };
     drawF(); drawCls();
-    box.append(section(T('Барлық сыныптар'), hint(T('«Өсу аймақтары» — даму картасындағы 1 және 2 деңгейлі бағалар саны.')), fBar, clsBox));
+    box.append(section(T('Барлық сыныптар'), hint(T('«Пікір» — осы тоқсанда бот не сайт арқылы жазылған жеке пікірлер. «Даму картасы» — толтырылған оқушы саны. «Қолдау керек оқушы» — даму картасындағы барлық бағаларының орташасы 2,5-тен төмен балалар.')), fBar, clsBox));
     // мұғалімдер
     const notStarted = j.teachers.filter(x => !x.fb && !x.card).length;
     box.append(section(T('Мұғалімдер: ') + j.teachers.length + T(' · әлі бастамағандар: ') + notStarted,
