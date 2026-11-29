@@ -388,6 +388,7 @@
     ['qa', T('💬 Ата-ана сұрақтары'), () => seesClasses() || ME.role === 'subject'],
     ['fb', T('📝 Кері байланыс'), () => isOwner() || ['teacher', 'subject', 'psych'].includes(ME.role) || (ME.perms || []).includes('feedback')],
     ['tt', T('🗓 Сабақ кестесі'), () => true],
+    ['dash', T('📈 Басшылық панелі'), () => isOwner() || ME.role === 'viewer' || (ME.perms || []).includes('feedback')],
     ['usage', T('📊 Қолданыс'), () => isOwner() || ME.role === 'viewer'],
     ['rem', T('🔔 Еске салу'), () => isOwner()],
     ['kun', T('📘 Күнделіктен бағалар'), () => can('kun') || ['teacher', 'subject', 'viewer'].includes(ME.role)],
@@ -1727,6 +1728,97 @@
         h('button', {type: 'button', class: 'btn btn-p', onclick: async () => { if (!confirm(T('Жазбалар сайтқа жарияланады. Жалғастырайын ба?'))) return; try { await waRun(false); toast(T('Жүктелді ✓')); } catch (e) { toast(e.message, true); } }}, T('📥 Жүктеу'))),
       waOut));
     box.append(section(T('Ескертулер бар қызметкерлер: ') + j.items.length, h('button', {type: 'button', class: 'btn btn-p w-full mb-3', style: 'padding:.8rem', onclick: () => { const t = btns.find(o => !sent[o.id]); if (!t) { toast(T('Бәрі жіберілді ✓')); return; } t.a.click(); }}, T('▶ Келесісі (WhatsApp)')), j.items.length ? list : h('p', {class: 'text-charcoal/60'}, T('Қазір ескертетін ештеңе жоқ ✓'))));
+  };
+
+  // ---------- 📈 Басшылық панелі: кері байланыспен қамту, даму картасы, мұғалімдер, ата-ана сұрақтары, ата-аналардың кіруі ----------
+  let DASH_PER = '';
+  VIEWS.dash = async function(view){
+    view.append(title(T('📈 Басшылық панелі')));
+    const now = new Date(), y = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1, yy = y + '-' + (y + 1);
+    const box = h('div', {}, h('p', {class: 'text-charcoal/60'}, T('Жүктелуде…')));
+    const perBar = h('div', {class: 'flex flex-wrap gap-2 mb-4'});
+    view.append(perBar, box);
+    let j; try { j = await api('dash', {period: DASH_PER}); } catch (e) { box.innerHTML = ''; box.append(h('p', {class: 'text-red-700'}, T(e.message) + T(' (серверді жаңарту керек болуы мүмкін)'))); return; }
+    if (!box.isConnected) return;
+    DASH_PER = j.period;
+    [1, 2, 3, 4].forEach(q => { const p = yy + '/Q' + q; perBar.append(h('button', {type: 'button', class: 'btn btn-s ' + (p === j.period ? 'btn-p' : 'btn-l'), onclick: () => { DASH_PER = p; go('dash', true); }}, q + T('-тоқсан'))); });
+    box.innerHTML = '';
+    const RED = '#C0392B', AMB = '#D4A017', GRN = '#2E7D5B';
+    const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+    const col = p => p >= 80 ? GRN : p >= 50 ? AMB : RED;
+    const bar = (p, c) => h('div', {style: 'background:#e5ece8;border-radius:999px;height:10px;overflow:hidden;min-width:6rem'}, h('div', {style: 'width:' + Math.min(100, p) + '%;height:100%;background:' + (c || col(p))}));
+    const tile = (label, v, sub, c) => h('div', {class: 'card'}, h('div', {class: 'text-xs text-charcoal/60'}, label), h('div', {class: 'text-3xl font-extrabold', style: 'color:' + (c || '#0F382C')}, v), sub ? h('div', {class: 'text-xs text-charcoal/55'}, sub) : null);
+    const vbars = (items, H) => h('div', {class: 'flex items-end gap-2', style: 'height:' + (H + 34) + 'px'}, items.map(it => h('div', {class: 'flex-1 flex flex-col items-center justify-end', style: 'min-width:1.6rem'},
+      h('div', {class: 'text-xs font-bold mb-1'}, it.label),
+      h('div', {title: it.title || '', style: 'width:100%;max-width:3.2rem;border-radius:8px 8px 3px 3px;background:' + it.c + ';height:' + Math.max(3, Math.round(it.v * H)) + 'px'}),
+      h('div', {class: 'text-xs text-charcoal/60 mt-1'}, it.x))));
+    const table = (heads, rows) => h('div', {style: 'overflow-x:auto'}, h('table', {class: 'w-full text-sm'}, h('tr', {class: 'text-left text-charcoal/60'}, heads.map(x => h('th', {class: 'py-1 pr-3 font-semibold'}, x))), rows));
+    const t = j.tiles, cov = pct(t.withFb, t.students);
+    box.append(hint(T('Тоқсан: ') + j.range[0] + ' — ' + j.range[1] + T('. Кері байланыс пен даму картасы осы тоқсан бойынша саналады.')),
+      h('div', {class: 'grid grid-cols-2 sm:grid-cols-4 gap-3 my-4'},
+        tile(T('Пікір не даму картасы бар оқушы'), t.withFb, T('барлығы ') + t.students),
+        tile(T('Қамту'), cov + '%', null, col(cov)),
+        tile(T('Мұғалім пікірлері'), t.fb, T('даму картасы: ') + t.rated + T(' оқушы')),
+        tile(T('Даму картасы, орташа деңгей'), t.avg == null ? '—' : String(t.avg).replace('.', ','), T('1–4 шкала'), t.avg == null ? null : t.avg >= 3 ? GRN : t.avg >= 2.5 ? AMB : RED)));
+    const lv = j.levels, lvMax = Math.max(1, lv[1], lv[2], lv[3], lv[4]);
+    const parMax = 100;
+    box.append(h('div', {class: 'grid md:grid-cols-2 gap-4 mb-4'},
+      section(T('Параллельдер бойынша қамту, %'), vbars(j.parallels.map(p => { const v = pct(p.withFb, p.students); return {label: v, v: v / parMax, c: col(v), x: p.grade === '0' ? T('МАД') : p.grade + T(' сын.'), title: p.withFb + ' / ' + p.students}; }), 150)),
+      section(T('Даму картасы: деңгейлердің бөлінуі'), vbars([[4, GRN, T('4 жоғары')], [3, '#7FB069', '3'], [2, AMB, '2'], [1, RED, T('1 қолдау')]].map(([k, c, x]) => ({label: lv[k], v: lv[k] / lvMax, c, x})), 150))));
+    // сыныптар
+    let clsF = '';
+    const clsBox = h('div', {});
+    const drawCls = () => {
+      clsBox.innerHTML = '';
+      const list = j.classes.filter(k => !clsF || k.grade === clsF);
+      clsBox.append(table([T('Сынып'), T('Оқушы'), T('Пікірі бар'), T('Қамту'), T('Пікір'), T('Даму картасы'), T('Орт. деңгей'), T('Өсу аймақтары')],
+        list.map(k => { const p = pct(k.withFb, k.students); return h('tr', {class: 'border-t border-emerald-900/5'}, h('td', {class: 'py-1.5 pr-3 font-bold'}, k.cls), h('td', {class: 'pr-3'}, k.students), h('td', {class: 'pr-3'}, k.withFb),
+          h('td', {class: 'pr-3'}, h('div', {class: 'flex items-center gap-2'}, bar(p), h('span', {class: 'text-xs font-bold', style: 'color:' + col(p)}, p + '%'))), h('td', {class: 'pr-3'}, k.fb), h('td', {class: 'pr-3'}, k.rated + ' / ' + k.students),
+          h('td', {class: 'pr-3 font-bold', style: 'color:' + (k.avg == null ? '#999' : k.avg >= 3 ? GRN : k.avg >= 2.5 ? AMB : RED)}, k.avg == null ? '—' : String(k.avg).replace('.', ',')), h('td', {}, k.low)); })));
+    };
+    const grades = [...new Set(j.classes.map(k => k.grade))].sort();
+    const fBar = h('div', {class: 'flex flex-wrap gap-1 mb-2'});
+    const drawF = () => { fBar.innerHTML = ''; [['', T('Барлығы')]].concat(grades.map(g => [g, g === '0' ? T('МАД') : g])).forEach(([g, n]) => fBar.append(h('button', {type: 'button', class: 'btn btn-s ' + (clsF === g ? 'btn-p' : 'btn-l'), onclick: () => { clsF = g; drawF(); drawCls(); }}, n))); };
+    drawF(); drawCls();
+    box.append(section(T('Барлық сыныптар'), hint(T('«Өсу аймақтары» — даму картасындағы 1 және 2 деңгейлі бағалар саны.')), fBar, clsBox));
+    // мұғалімдер
+    const notStarted = j.teachers.filter(x => !x.fb && !x.card).length;
+    box.append(section(T('Мұғалімдер: ') + j.teachers.length + T(' · әлі бастамағандар: ') + notStarted,
+      table([T('Мұғалім'), T('Пәні / сыныбы'), T('Пікір'), T('Даму картасы'), T('Жазған сыныптары'), T('Соңғысы')],
+        j.teachers.map(x => h('tr', {class: 'border-t border-emerald-900/5'}, h('td', {class: 'py-1.5 pr-3 font-semibold'}, x.name, x.curator ? h('span', {class: 'text-xs text-charcoal/50'}, T(' (куратор)')) : null),
+          h('td', {class: 'pr-3 text-xs text-charcoal/70'}, (x.subjects.join(', ') || '') + (x.classes.length ? ' · ' + x.classes.join(', ') : '')),
+          h('td', {class: 'pr-3'}, h('span', {class: 'inline-block px-2 rounded-full text-xs font-bold', style: 'background:' + (x.fb ? '#e3f1ea' : '#fbe4e1') + ';color:' + (x.fb ? GRN : RED)}, x.fb)),
+          h('td', {class: 'pr-3'}, h('span', {class: 'inline-block px-2 rounded-full text-xs font-bold', style: 'background:' + (x.card ? '#e3f1ea' : '#fbe4e1') + ';color:' + (x.card ? GRN : RED)}, x.card)),
+          h('td', {class: 'pr-3 text-xs'}, x.wrote.join(', ') || '—'), h('td', {class: 'text-xs text-charcoal/60'}, x.last ? fmtTs(x.last) : '—'))))));
+    // ата-ана сұрақтары
+    const q = j.qaTot;
+    box.append(section(T('Ата-ана сұрақтары'),
+      h('div', {class: 'grid grid-cols-3 gap-3 mb-3'}, tile(T('Барлық сұрақ'), q.total), tile(T('Жауап күтуде'), q.pending, null, q.pending ? RED : GRN), tile(T('Әдетте жауап береді'), q.med == null ? '—' : String(q.med).replace('.', ',') + T(' күн'))),
+      j.qa.length ? table([T('Кімге'), T('Сұрақ'), T('Күтуде'), T('Жауап уақыты (медиана)')], j.qa.map(x => h('tr', {class: 'border-t border-emerald-900/5'}, h('td', {class: 'py-1.5 pr-3 font-semibold'}, x.name), h('td', {class: 'pr-3'}, x.total),
+        h('td', {class: 'pr-3'}, x.pending ? h('span', {class: 'inline-block px-2 rounded-full text-xs font-bold', style: 'background:#fbe4e1;color:' + RED}, x.pending) : '0'), h('td', {}, x.med == null ? '—' : String(x.med).replace('.', ',') + T(' күн'))))) : h('p', {class: 'text-sm text-charcoal/60'}, T('Әзірге сұрақ жоқ.'))));
+    // ата-аналардың кіруі
+    const V = j.visits, vMax = Math.max(1, ...V.days.map(d => d.n));
+    const vRows = h('div', {});
+    let vSort = 'low';
+    const drawV = () => {
+      vRows.innerHTML = '';
+      const list = V.classes.slice().sort((a, b) => vSort === 'low' ? pct(a.v30, a.students) - pct(b.v30, b.students) : a.cls.localeCompare(b.cls, 'kk', {numeric: true}));
+      vRows.append(table([T('Сынып'), T('Соңғы 30 күнде кірді'), '', T('Тіркелген'), T('Сынып коды')], list.map(k => { const p = pct(k.v30, k.students);
+        const tr = h('tr', {class: 'border-t border-emerald-900/5 cursor-pointer', title: T('Басыңыз: ешқашан кірмегендер мен тіркелмегендер'), onclick: () => {
+          const nx = tr.nextSibling; if (nx && nx.dataset && nx.dataset.more) { nx.remove(); return; }
+          const txt = k.cls + T(' — сайтқа әлі кірмеген және тіркелмеген ата-аналар: ') + (k.never.length ? k.never.join(', ') : T('жоқ ✓'));
+          const more = h('tr', {}, h('td', {colspan: 5, class: 'text-xs bg-amber-50 p-2'}, txt, ' ', k.never.length ? h('button', {type: 'button', class: 'btn btn-l btn-s ml-2', onclick: e => { e.stopPropagation(); navigator.clipboard.writeText(txt).then(() => toast(T('Көшірілді'))); }}, T('Көшіру')) : null));
+          more.dataset.more = '1'; tr.after(more);
+        }}, h('td', {class: 'py-1.5 pr-3 font-bold'}, k.cls), h('td', {class: 'pr-3'}, k.v30 + ' / ' + k.students), h('td', {class: 'pr-3'}, bar(p)), h('td', {class: 'pr-3'}, k.reg + ' / ' + k.students), h('td', {}, k.clsCode ? '✓' : '—'));
+        return tr; })));
+    };
+    drawV();
+    box.append(section(T('Ата-аналардың сайтқа кіруі'),
+      hint(T('Ата-ана баланың кодымен сайтты ашқанда күніне бір рет саналады') + (V.logSince ? T(' (есеп ') + V.logSince + T(' бастап)') : T(' (есеп жаңарту орнатылған күннен басталады)')) + '. ' + T('Сыныпты басыңыз — сайтқа әлі кірмегендердің тізімі шығады, оны сынып жетекшісіне жіберуге болады.')),
+      h('div', {class: 'grid grid-cols-3 gap-3 mb-3'}, tile(T('Бүгін'), V.today), tile(T('7 күнде'), V.week, T('бала (ата-анасы)')), tile(T('30 күнде'), V.v30, T('бала (ата-анасы)'))),
+      section(T('Күндер бойынша'), vbars(V.days.map(d => ({label: d.n || '', v: d.n / vMax, c: '#0F5C45', x: d.d.slice(8, 10) + '.' + d.d.slice(5, 7)})), 120)),
+      h('div', {class: 'flex gap-2 my-2'}, h('button', {type: 'button', class: 'btn btn-s btn-l', onclick: () => { vSort = 'low'; drawV(); }}, T('Алдымен артта қалғандар')), h('button', {type: 'button', class: 'btn btn-s btn-l', onclick: () => { vSort = 'abc'; drawV(); }}, T('Ретімен'))),
+      vRows));
   };
 
   // ---------- 📊 Қолданыс: сайтты кім пайдаланып жатыр ----------
