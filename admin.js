@@ -388,7 +388,7 @@
     ['qa', T('💬 Ата-ана сұрақтары'), () => seesClasses() || ME.role === 'subject'],
     ['fb', T('📝 Кері байланыс'), () => isOwner() || ['teacher', 'subject', 'psych'].includes(ME.role) || (ME.perms || []).includes('feedback')],
     ['tt', T('🗓 Сабақ кестесі'), () => true],
-    ['dash', T('📈 Басшылық панелі'), () => isOwner() || ME.role === 'viewer' || (ME.perms || []).includes('feedback')],
+    ['dash', T('📈 Басқару бөлімі'), () => isOwner() || ME.role === 'viewer' || (ME.perms || []).includes('feedback')],
     ['usage', T('📊 Қолданыс'), () => isOwner() || ME.role === 'viewer'],
     ['rem', T('🔔 Еске салу'), () => isOwner()],
     ['kun', T('📘 Күнделіктен бағалар'), () => can('kun') || ['teacher', 'subject', 'viewer'].includes(ME.role)],
@@ -1730,10 +1730,10 @@
     box.append(section(T('Ескертулер бар қызметкерлер: ') + j.items.length, h('button', {type: 'button', class: 'btn btn-p w-full mb-3', style: 'padding:.8rem', onclick: () => { const t = btns.find(o => !sent[o.id]); if (!t) { toast(T('Бәрі жіберілді ✓')); return; } t.a.click(); }}, T('▶ Келесісі (WhatsApp)')), j.items.length ? list : h('p', {class: 'text-charcoal/60'}, T('Қазір ескертетін ештеңе жоқ ✓'))));
   };
 
-  // ---------- 📈 Басшылық панелі: кері байланыспен қамту, даму картасы, мұғалімдер, ата-ана сұрақтары, ата-аналардың кіруі ----------
+  // ---------- 📈 Басқару бөлімі: кері байланыспен қамту, даму картасы, мұғалімдер, ата-ана сұрақтары, ата-аналардың кіруі ----------
   let DASH_PER = '';
   VIEWS.dash = async function(view){
-    view.append(title(T('📈 Басшылық панелі')));
+    view.append(title(T('📈 Басқару бөлімі')));
     const now = new Date(), y = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1, yy = y + '-' + (y + 1);
     const box = h('div', {}, h('p', {class: 'text-charcoal/60'}, T('Жүктелуде…')));
     const perBar = h('div', {class: 'flex flex-wrap gap-2 mb-4'});
