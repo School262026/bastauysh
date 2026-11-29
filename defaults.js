@@ -815,6 +815,14 @@
     var q = (md >= 901 && md < 1103) ? 'Q1' : (md >= 1103 || md < 108) ? 'Q2' : (md >= 108 && md < 330) ? 'Q3' : (md >= 330 && md < 601) ? 'Q4' : 'Y';
     return start + '-' + (start + 1) + '/' + q;
   };
+  // Даму картасын толтыру тоқсаны: тоқсан аяқталғаннан кейін (23.10, 25.12, 19.03, 25.05) келесі тоқсан аяқталғанша сол тоқсан толтырылады
+  CARD.fillPeriod = function(d){
+    d = d || new Date();
+    var y = d.getFullYear(), md = (d.getMonth() + 1) * 100 + d.getDate(), start = md >= 815 ? y : y - 1;
+    var q = (md >= 815 && md <= 1225) ? (md > 1023 ? 'Q1' : 'Q1') : (md > 1225 || md <= 319) ? 'Q2' : (md <= 525) ? 'Q3' : 'Q4';
+    if (md > 1225) q = 'Q2';
+    return start + '-' + (start + 1) + '/' + q;
+  };
   CARD.periods = function(){
     var cur = CARD.currentPeriod(), y = cur.split('/')[0], s = +y.split('-')[0];
     var list = [], ys = [s, s - 1];

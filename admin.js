@@ -1153,7 +1153,7 @@
   // ---------- 📊 Даму картасы ----------
   const LV = CARD.levels[UI];
   const LV_COL = ['', '#E9A23B', '#F2D06B', '#8CC5A8', '#2E7D5B'];
-  let CARD_PERIOD = CARD.currentPeriod();
+  let CARD_PERIOD = CARD.fillPeriod ? CARD.fillPeriod() : CARD.currentPeriod();   // аяқталған тоқсан (мұғалім тоқсан біткен соң толтырады)
   async function cardLoad(F, force){
     F.cards = F.cards || {};
     if (!F.cards[CARD_PERIOD] || force) F.cards[CARD_PERIOD] = await api('cardList', {cls: F.cls, period: CARD_PERIOD});
@@ -1772,9 +1772,14 @@
       clsBox.innerHTML = '';
       const list = j.classes.filter(k => !clsF || k.grade === clsF);
       clsBox.append(table([T('Сынып'), T('Оқушы'), T('Пікірі бар'), T('Қамту'), T('Пікір'), T('Даму картасы'), T('Орт. деңгей'), T('Қолдау керек оқушы')],
-        list.map(k => { const p = pct(k.withFb, k.students); return h('tr', {class: 'border-t border-emerald-900/5'}, h('td', {class: 'py-1.5 pr-3 font-bold'}, k.cls), h('td', {class: 'pr-3'}, k.students), h('td', {class: 'pr-3'}, k.withFb),
+        list.map(k => { const p = pct(k.withFb, k.students); const tr = h('tr', {class: 'border-t border-emerald-900/5 cursor-pointer', title: T('Басыңыз: даму картасын кім толтырды'), onclick: () => {
+          const nx = tr.nextSibling; if (nx && nx.dataset && nx.dataset.more) { nx.remove(); return; }
+          const RN = {teacher: T('сынып жетекшісі'), subject: T('пән мұғалімі'), psych: T('психолог'), owner: T('бас әкімші')};
+          const more = h('tr', {}, h('td', {colspan: 8, class: 'text-xs bg-amber-50 p-2'}, h('b', {}, k.cls + T(' — даму картасын толтырғандар: ')), k.raters.length ? k.raters.map(r => h('div', {}, '• ' + r.name + (RN[r.role] ? ' (' + RN[r.role] + ')' : '') + ' — ' + r.n + T(' оқушы · ') + (r.first ? fmtTs(r.first) : '?') + (r.last && r.last !== r.first ? ' — ' + fmtTs(r.last) : ''))) : T('ешкім')));
+          more.dataset.more = '1'; tr.after(more);
+        }}, h('td', {class: 'py-1.5 pr-3 font-bold'}, k.cls), h('td', {class: 'pr-3'}, k.students), h('td', {class: 'pr-3'}, k.withFb),
           h('td', {class: 'pr-3'}, h('div', {class: 'flex items-center gap-2'}, bar(p), h('span', {class: 'text-xs font-bold', style: 'color:' + col(p)}, p + '%'))), h('td', {class: 'pr-3'}, k.fb), h('td', {class: 'pr-3'}, k.rated + ' / ' + k.students),
-          h('td', {class: 'pr-3 font-bold', style: 'color:' + (k.avg == null ? '#999' : k.avg >= 3 ? GRN : k.avg >= 2.5 ? AMB : RED)}, k.avg == null ? '—' : String(k.avg).replace('.', ',')), h('td', {}, k.low)); })));
+          h('td', {class: 'pr-3 font-bold', style: 'color:' + (k.avg == null ? '#999' : k.avg >= 3 ? GRN : k.avg >= 2.5 ? AMB : RED)}, k.avg == null ? '—' : String(k.avg).replace('.', ',')), h('td', {}, k.low)); return tr; })));
     };
     const grades = [...new Set(j.classes.map(k => k.grade))].sort();
     const fBar = h('div', {class: 'flex flex-wrap gap-1 mb-2'});
