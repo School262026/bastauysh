@@ -1753,7 +1753,15 @@
         const r = await run(T('Көшірілуде…'), () => api('cardMoveQ', {year: yy, dry: false}));
         toast(T('Көшірілді ✓ ') + r.moved + T(' баға, ') + r.concl + T(' қорытынды'));
         go('dash', true);
-      }}, T('🔍 Тексеріп, көшіру'))));
+      }}, T('🔍 Тексеріп, көшіру')),
+      h('button', {type: 'button', class: 'btn btn-l', onclick: async () => {
+        const pre = await run(T('Тексерілуде…'), () => api('cardMoveQ', {year: yy, dry: true}));
+        if (!pre.kept && !pre.moved) { toast(T('2-тоқсанда 25 желтоқсанға дейінгі баға жоқ ✓')); return; }
+        if (!confirm(T('25 желтоқсанға дейін 2-тоқсанға қойылған қайталама бағалар (1-тоқсанда бұрыннан бар): ') + pre.kept + T('. Олар өшпейді, мұрағатқа жылжиды да 2-тоқсанда көрінбейді. Қалған ') + pre.moved + T(' баға 1-тоқсанға көшеді. Жалғастырайын ба?'))) return;
+        const r = await run(T('Сақталуда…'), () => api('cardMoveQ', {year: yy, dry: false, archive: true}));
+        toast(T('Дайын ✓ Мұрағатқа: ') + r.kept + T(', 1-тоқсанға көшті: ') + r.moved);
+        go('dash', true);
+      }}, T('🗄 Қайталамаларды мұрағатқа'))));
     const RED = '#C0392B', AMB = '#D4A017', GRN = '#2E7D5B';
     const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
     const col = p => p >= 80 ? GRN : p >= 50 ? AMB : RED;
