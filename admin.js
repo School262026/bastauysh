@@ -1621,6 +1621,11 @@
             if (r.ai && !r.v) testOut.append(h('div', {class: 'text-red-700 mt-1'}, T('⚠️ Сервердегі код ескі. Код.gs файлын ауыстырып, «Новая версия» арқылы қайта жариялаңыз.')));
             if (r.trace) testOut.append(h('div', {class: 'text-xs font-normal text-charcoal/70 mt-1'}, T('Соңғы хабарлама: ') + r.trace));
           }}, T('🧪 Gemini-ді тексеру')),
+          info.name ? h('button', {type: 'button', class: 'btn btn-l', onclick: async () => {
+            if (!confirm(T('Ботқа қосылған барлық қызметкерге «🤖 Көмекші» батырмасы туралы хабарлама жіберілсін бе?'))) return;
+            const r = await run(T('Жіберілуде…'), () => api('sbPushKb'));
+            toast(T('Жіберілді: ') + r.sent + (r.fail ? T(' · жетпеді: ') + r.fail : ''));
+          }}, T('🤖 Көмекшіні бәріне көрсету')) : null,
           info.name ? h('button', {type: 'button', class: 'btn btn-d', onclick: async () => {
             if (!confirm(T('Қызметкерлер боты өшірілсін бе?'))) return;
             const r = await run(T('Сақталуда…'), () => api('sbSet', {token: ''})); INFO.sbName = ''; botBtn(); render(r);
