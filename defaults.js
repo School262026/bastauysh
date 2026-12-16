@@ -30,7 +30,7 @@
       about_label:"Неге Baiterek ST", about_title:"Бала мектепте тек білім алып қана қоймайды. Ол өзіне сенуді үйренеді.",
       about_desc:"1-4 сынып — баланың оқуға деген қарым-қатынасы қалыптасатын кез. Біз осы кезеңге ерекше мән береміз.",
       day_label:"Мектеп өмірі", day_title:"Балаңыздың мектептегі бір күні",
-      day1:"Мектепке келу", day2:"Сабақ", day3:"Үзіліс", day4:"Түскі ас", day5:"Спорт және шығармашылық", day6:"Мұғаліммен жұмыс", day7:"Үйге қайту",
+      day1:"Мектепке келу", day2:"Сабақ", day3:"Үзіліс", day4:"Түскі ас", day5:"Спорт және шығармашылық", day6:"Мұғаліммен жұмыс", day7:"Салт-дәстүр",
       day_swipe_hint:"Көбірек көру үшін оңға жылжытыңыз",
       atmo_label:"Мектеп атмосферасы", atmo_title:"Біз үшін мектеп — баланың екінші үйі.", atmo_quote:"«Бала өзін қауіпсіз сезінген жерде еркін үйренеді.»",
       learn_label:"Оқу процесі", learn_title:"Бастауышта бала нені үйренеді?",
@@ -185,7 +185,7 @@
       about_label:"Почему Baiterek ST", about_title:"В школе ребёнок не просто получает знания. Он учится верить в себя.",
       about_desc:"1–4 класс — время, когда формируется отношение ребёнка к учёбе. Мы уделяем этому периоду особое внимание.",
       day_label:"Жизнь школы", day_title:"Один день вашего ребёнка в школе",
-      day1:"Приход в школу", day2:"Урок", day3:"Перемена", day4:"Обед", day5:"Спорт и творчество", day6:"Работа с учителем", day7:"Возвращение домой",
+      day1:"Приход в школу", day2:"Урок", day3:"Перемена", day4:"Обед", day5:"Спорт и творчество", day6:"Работа с учителем", day7:"Традиции",
       day_swipe_hint:"Проведите вправо, чтобы посмотреть больше",
       atmo_label:"Атмосфера школы", atmo_title:"Для нас школа — второй дом ребёнка.", atmo_quote:"«Ребёнок свободно учится там, где чувствует себя в безопасности.»",
       learn_label:"Учебный процесс", learn_title:"Чему учится ребёнок в начальной школе?",
@@ -340,7 +340,7 @@
       about_label:"Why Baiterek ST", about_title:"At school, a child doesn't just gain knowledge. They learn to believe in themselves.",
       about_desc:"Grades 1–4 shape a child's relationship with learning. We give this stage special attention.",
       day_label:"School Life", day_title:"A day in your child's school life",
-      day1:"Arrival", day2:"Class", day3:"Break", day4:"Lunch", day5:"Sport & creativity", day6:"Time with teacher", day7:"Going home",
+      day1:"Arrival", day2:"Class", day3:"Break", day4:"Lunch", day5:"Sport & creativity", day6:"Time with teacher", day7:"Traditions",
       day_swipe_hint:"Swipe right to see more",
       atmo_label:"School atmosphere", atmo_title:"For us, school is a child's second home.", atmo_quote:"“A child learns freely where they feel safe.”",
       learn_label:"Learning process", learn_title:"What does a child learn in elementary school?",
@@ -1121,7 +1121,7 @@
         link:{url:'#leadform', label:L3('announce2_cta')}}];
     },
     day: function(){
-      return [1,2,3,4,5,6,7].map(function(i){ return {img:'img/day'+i+'.jpg', cap:L3('day'+i)}; });
+      return [1,2,3,4,5,6,7].map(function(i){ return {img:'img/day'+i+'.jpg', vid:'img/day'+i+'.mp4', cap:L3('day'+i)}; }).concat([{img:'img/day8.jpg', vid:'img/day8.mp4', cap:{kz:'Жазба жұмысы', ru:'Письменная работа', en:'Writing time'}},{img:'img/day9.jpg', vid:'img/day9.mp4', cap:{kz:'Жаңа тақырып', ru:'Новая тема', en:'A new topic'}},{img:'img/day10.jpg', vid:'img/day10.mp4', cap:{kz:'Бірге талқылаймыз', ru:'Обсуждаем вместе', en:'Discussing together'}},{img:'img/day11.jpg', vid:'img/day11.mp4', cap:{kz:'Зейін', ru:'Сосредоточенность', en:'Focus'}},{img:'img/day12.jpg', vid:'img/day12.mp4', cap:{kz:'Интерактивті сабақ', ru:'Интерактивный урок', en:'Interactive lesson'}},{img:'img/day13.jpg', vid:'img/day13.mp4', cap:{kz:'Бірге оқимыз', ru:'Учимся вместе', en:'Learning together'}},{img:'img/day14.jpg', vid:'img/day14.mp4', cap:{kz:'Kazakh Day', ru:'Kazakh Day', en:'Kazakh Day'}},{img:'img/day15.jpg', vid:'img/day15.mp4', cap:{kz:'Дастархан', ru:'Дастархан', en:'Dastarkhan'}},{img:'img/day16.jpg', vid:'img/day16.mp4', cap:{kz:'Біздің ұжым', ru:'Наша команда', en:'Our team'}},{img:'img/day17.jpg', vid:'img/day17.mp4', cap:{kz:'Карнавал', ru:'Карнавал', en:'Costume day'}},{img:'img/day18.jpg', vid:'img/day18.mp4', cap:{kz:'Домбыра үйірмесі', ru:'Кружок домбры', en:'Dombra club'}},{img:'img/day19.jpg', vid:'img/day19.mp4', cap:{kz:'Республика күні', ru:'День Республики', en:'Republic Day'}},{img:'img/day20.jpg', vid:'img/day20.mp4', cap:{kz:'Тақта алдында', ru:'У доски', en:'At the board'}},{img:'img/day21.jpg', vid:'img/day21.mp4', cap:{kz:'Мереке', ru:'Праздник', en:'Celebration'}},{img:'img/day22.jpg', vid:'img/day22.mp4', cap:{kz:'Жас натуралист', ru:'Юный натуралист', en:'Young naturalist'}},{img:'img/day23.jpg', vid:'img/day23.mp4', cap:{kz:'Достық', ru:'Дружба', en:'Friendship'}},{img:'img/day24.jpg', vid:'img/day24.mp4', cap:{kz:'Серуен', ru:'Прогулка', en:'Outdoors'}},{img:'img/day25.jpg', vid:'img/day25.mp4', cap:{kz:'Партадас достар', ru:'Соседки по парте', en:'Desk mates'}},{img:'img/day26.jpg', vid:'img/day26.mp4', cap:{kz:'Өнер', ru:'Творчество', en:'Performing arts'}},{img:'img/day27.jpg', vid:'img/day27.mp4', cap:{kz:'Бірге', ru:'Вместе', en:'Together'}},{img:'img/day28.jpg', vid:'img/day28.mp4', cap:{kz:'Бейнелеу өнері', ru:'Рисование', en:'Art class'}},{img:'img/day29.jpg', vid:'img/day29.mp4', cap:{kz:'Біздің мектеп', ru:'Наша школа', en:'Our school'}},{img:'img/day30.jpg', vid:'img/day30.mp4', cap:{kz:'Біздің сынып', ru:'Наш класс', en:'Our class'}},{img:'img/day31.jpg', vid:'img/day31.mp4', cap:{kz:'Сахнада', ru:'На сцене', en:'On stage'}},{img:'img/day32.jpg', vid:'img/day32.mp4', cap:{kz:'Математика', ru:'Математика', en:'Maths'}},{img:'img/day34.jpg', vid:'img/day34.mp4', cap:{kz:'Іс-шара', ru:'Мероприятие', en:'School event'}}]);
     },
     gallery: function(){
       var imgs = ['gallery1','openhouse','gallery3','gallery4','gallery5','gallery6'];

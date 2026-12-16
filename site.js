@@ -188,14 +188,34 @@
   window.uiOpenList = function(name, i){ window.uiLbOpen(LISTS[name] || [], i); };
 
   // ---------- мектеп өмірі, галерея ----------
+  var DAY_LIVE = null;
+  function loadDayLive(){
+    if (DAY_LIVE || !window.API_URL) return;
+    DAY_LIVE = [];
+    fetch(window.API_URL + '?a=daylive').then(function(r){ return r.json(); }).then(function(j){
+      DAY_LIVE = (j.items || []).filter(function(f){ return /^[\w-]{20,}$/.test(f.id); });
+      if (DAY_LIVE.length) renderDay();
+    }).catch(function(){});
+  }
   function renderDay(){
+    loadDayLive();
     var box = byId('dayCarousel'); if (!box) return;
     var items = get('day') || [];
     LISTS.day = items.map(function(x){ return {t:'img', id:x.img, cap:L(x.cap)}; });
     box.innerHTML = items.map(function(x, i){
       return '<div class="day-slide shrink-0 w-36 sm:w-44"><div class="day-photo aspect-[3/4] rounded-2xl ' + (i % 2 ? 'bg-gold-50' : 'bg-emerald-50') + ' border border-emerald-900/10 overflow-hidden cursor-pointer" onclick="uiOpenList(\'day\',' + i + ')">' +
-        imgTag(x.img, 700, 'w-full h-full object-cover', L(x.cap)) + '</div><div class="mt-2 text-xs font-bold text-emerald-950 text-center">' + esc(L(x.cap)) + '</div></div>';
+        (/^img\/[\w.-]+\.mp4$/.test(x.vid || '') ? '<video muted loop playsinline preload="none" poster="' + esc(x.img) + '" src="' + esc(x.vid) + '"></video>' : imgTag(x.img, 700, 'w-full h-full object-cover', L(x.cap))) + '</div><div class="mt-2 text-xs font-bold text-emerald-950 text-center">' + esc(L(x.cap)) + '</div></div>';
+    }).join('') + (DAY_LIVE || []).map(function(f){
+      LISTS.day.push({t: f.v ? 'drive' : 'img', id:f.id, cap:''});
+      return '<div class="day-slide shrink-0 w-36 sm:w-44"><div class="day-photo relative aspect-[3/4] rounded-2xl bg-emerald-50 border border-emerald-900/10 overflow-hidden cursor-pointer" onclick="uiOpenList(\'day\',' + (LISTS.day.length - 1) + ')">' +
+        '<img class="day-kb" loading="lazy" alt="" src="https://drive.google.com/thumbnail?id=' + f.id + '&sz=w700">' +
+        (f.v ? '<span class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/45 text-white flex items-center justify-center text-xl">▶</span></span>' : '') + '</div></div>';
     }).join('');
+    // тірі суреттер: экранда көрініп тұрғанда ғана ойнайды; «қозғалысты азайту» қосулы болса, қозғалмайды
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { var p = e.target.play(); if (p) p.catch(function(){}); } else e.target.pause(); }); }, {threshold:.2});
+      [].forEach.call(box.querySelectorAll('video'), function(v){ v.muted = true; io.observe(v); });
+    }
   }
   function renderGallery(){
     var box = byId('galleryGrid'); if (!box) return;

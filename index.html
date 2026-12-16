@@ -62,6 +62,9 @@
   .day-carousel::-webkit-scrollbar{height:6px;}
   .day-carousel::-webkit-scrollbar-thumb{background:#CFE0D8; border-radius:999px;}
   .day-slide{scroll-snap-align:start;}
+  .day-kb{animation:dayKb 9s ease-in-out infinite alternate;}
+  @keyframes dayKb{to{transform:scale(1.12);}}
+  @media (prefers-reduced-motion: reduce){.day-kb{animation:none;}}
   .day-photo video, .day-photo img{width:100%; height:100%; object-fit:cover;}
   .chip{display:inline-flex; align-items:center; gap:.35rem; padding:.45rem .9rem; border-radius:999px; font-size:.85rem; font-weight:700; background:#fff; color:#0F382C; border:1px solid rgba(15,56,44,.15); transition:background .15s;}
   .chip:hover{background:#EAF1EE;}
@@ -304,10 +307,7 @@
         </div>
         <div class="mt-12 -mx-5 sm:mx-0">
           <div id="dayCarousel" class="day-carousel flex gap-4 overflow-x-auto px-5 sm:px-1 pb-3"></div>
-          <div class="mt-1 flex items-center justify-center gap-1.5 text-xs text-charcoal/40">
-            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-            <span data-i18n="day_swipe_hint">Көбірек көру үшін оңға жылжытыңыз</span>
-          </div>
+          <div class="mt-3 flex items-center justify-center gap-4"><button type="button" aria-label="Артқа" onclick="document.getElementById('dayCarousel').scrollBy({left:-1*Math.max(200,document.getElementById('dayCarousel').clientWidth*.7),behavior:'smooth'})" class="w-11 h-11 shrink-0 rounded-full bg-emerald-900 text-white flex items-center justify-center shadow-md hover:bg-emerald-800 active:scale-95 transition"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><span class="text-xs text-charcoal/50 text-center" data-i18n="day_swipe_hint">Көбірек көру үшін оңға жылжытыңыз</span><button type="button" aria-label="Алға" onclick="document.getElementById('dayCarousel').scrollBy({left:1*Math.max(200,document.getElementById('dayCarousel').clientWidth*.7),behavior:'smooth'})" class="w-11 h-11 shrink-0 rounded-full bg-emerald-900 text-white flex items-center justify-center shadow-md hover:bg-emerald-800 active:scale-95 transition"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
         </div>
       </div>
     </section>
