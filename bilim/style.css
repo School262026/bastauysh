@@ -239,3 +239,23 @@ body:has(.space) .mission{margin-bottom:12px}
 .spot.rocket span b,.spot.rocket span{max-width:none}
 .spot[href="#mem"] span{left:72%}
 .spot[href="#write"] span{top:74%}
+
+/* карточкалы бет: ғарыш стилі, қанық түстер */
+body:has(.home-cards){background:radial-gradient(ellipse at 20% 0,#1d2f86 0,#0b1650 45%,#070d33 100%) fixed}
+body:has(.home-cards) .mission{background:#13226b;border-color:#f5b82e;color:#fff}
+.hero-space{position:relative;border-radius:22px;overflow:hidden;margin-bottom:12px;height:clamp(150px,30vw,260px);box-shadow:0 10px 30px #0008}
+.hero-space img{width:100%;height:100%;object-fit:cover;object-position:30% 70%;display:block}
+.hero-space::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b165000 40%,#0b1650cc 100%)}
+.hero-t{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:1;text-align:right;color:#fff;max-width:48%}
+.hero-t b{display:block;font-size:clamp(1.3rem,4vw,2.4rem);text-shadow:0 3px 10px #000a}
+.hero-t span{font-size:clamp(.8rem,1.8vw,1.05rem);color:#ffe27a;font-weight:700}
+.home-cards .todaybox{background:linear-gradient(135deg,#2b4fd8,#6a3ad8);border:2px solid #ffffff55;color:#fff}
+.home-cards .todaybox select{background:#fff;color:#0b1650}
+.home-cards .todaybox .other{color:#ffe27a}
+.home-cards .todaybox .big{background:#f5a800;color:#2a1a00}
+.home-cards .level{color:#fff}
+.home-cards .mcard{background:linear-gradient(160deg,#1c2b78,#101a52);color:#fff;border:2px solid color-mix(in srgb,var(--c) 70%,#fff0);border-bottom:6px solid var(--c);box-shadow:0 8px 22px #0007,0 0 18px color-mix(in srgb,var(--c) 35%,transparent)}
+.home-cards .mpic{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 85%,#fff) 0,var(--c) 70%)}
+.home-cards .mfoot .bar{background:#ffffff26}
+.home-cards .mfoot small{color:#ffe27a}
+.home-cards .extra a{background:#ffffff1f;border-color:#ffffff44;color:#fff}

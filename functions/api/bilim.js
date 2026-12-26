@@ -22,6 +22,9 @@ const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, 
 const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const rand = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const hashPin = async (pin, salt) => { let h = salt + ':' + pin; for (let i = 0; i < 500; i++) h = await sha(salt + h); return h; };
+// Қазақ тілді 1–4 сыныптар; қалғаны орыс сыныбы
+const KK = ['1A', '1B', '2A', '2B', '3A', '4A', '4B'];
+const langOf = cls => KK.includes(String(cls || '').toUpperCase().replace(/[АБВСЕ]/g, c => ({'А': 'A', 'Б': 'B', 'В': 'B', 'С': 'C', 'Е': 'E'}[c]))) ? 'kk' : 'ru';
 const gradeOf = cls => { const m = /^([1-4])[A-ZА-Я]$/i.exec(cls || ''); return m ? +m[1] : 0; };
 // «Тегі Аты Әкесінің аты» → «Аты Т.»: толық аты-жөні бұл базада сақталмайды
 const shortName = full => { const p = String(full || '').trim().split(/\s+/); return p.length > 1 ? p[1] + ' ' + p[0][0] + '.' : p[0] || ''; };
@@ -58,10 +61,10 @@ const byCode = async (env, req) => env.DB.prepare('SELECT * FROM accounts WHERE 
 // Код бойынша: құпиясөзі бар ма, әлде алғаш рет пе
 async function check(req, env) {
   const a = await byCode(env, req);
-  if (a && a.hash) return {exists: true, name: a.name};
+  if (a && a.hash) return {exists: true, name: a.name, lang: langOf(a.cls)};
   const c = await child(env, req, 'bilimChild');
   const old = await env.DB.prepare('SELECT hash FROM accounts WHERE sid=?').bind(c.sid).first();
-  return {exists: !!(old && old.hash), name: shortName(c.name), hasMail: c.hasMail};
+  return {exists: !!(old && old.hash), name: shortName(c.name), hasMail: c.hasMail, lang: langOf(c.cls)};
 }
 async function open(env, sid) {
   const token = rand(24), now = Date.now();
@@ -129,7 +132,7 @@ async function profile(env, sid) {
   const t = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=? AND day=? AND stars>0').bind(sid, today).first();
   const all = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=?').bind(sid).first();
   const own = (await env.DB.prepare('SELECT item,price,worn FROM items WHERE sid=?').bind(sid).all()).results;
-  return {balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
+  return {balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, lang: langOf(a.cls), grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
     streak: a.last_day === today || a.last_day === yesterday ? a.streak : 0, today: t.n, sets: all.n, best, badges};
 }
 async function me(req, env) { return {me: await profile(env, await auth(req, env))}; }

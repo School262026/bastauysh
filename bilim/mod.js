@@ -41,7 +41,7 @@ window.MODS = function (ctx) {
       s: [['Ауылдан қалаға дейін неше км?', v * h + rest, 'Есептің бірінші сөйлемін қайта оқы.'], [`Көлік ${h} сағатта неше км жүрді?`, v * h, `${v} × ${h}`], ['Қалаға дейін неше км қалды?', rest, `${v * h + rest} − ${v * h}`]]};
   }
   function steps() {
-    const p = problem(ctx.me().grade); let i = 0, good = 0, first = true;
+    const p = window.RU.on ? window.RU.data.problem(ctx.me().grade, rnd) : problem(ctx.me().grade); let i = 0, good = 0, first = true;
     function step() {
       const [q, a, hint] = p.s[i];
       app.innerHTML = title('🧮 Есепті қадамдап шығар', '#math') + `<div class="play"><div class="card"><div class="problem">${p.t}</div>
@@ -90,12 +90,13 @@ window.MODS = function (ctx) {
       ['Отан — туған айналам,', 'айналам', ['ауылым', 'мектебім', 'бақшам']],
       ['Отан — өскен ауылым.', 'ауылым', ['қалам', 'ауламыз', 'тауым']]]}
   ];
+  const poems = () => window.RU.on ? window.RU.data.poems : POEMS;
   function poem() {
-    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="list">${POEMS.map((p, i) => `<button data-n="${i}"><b>«${p.t}»</b><span>4 жол</span></button>`).join('')}</div>`;
+    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="list">${poems().map((p, i) => `<button data-n="${i}"><b>«${p.t}»</b><span>4 жол</span></button>`).join('')}</div>`;
     app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => learn(+b.dataset.n));
   }
   function learn(n) {
-    const p = POEMS[n], file = i => p.audio + (i + 1);
+    const p = poems()[n], file = i => p.audio + (i + 1);
     app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="play"><div class="card end"><h3>«${p.t}»</h3>
       <p>1-кезең: тыңда және әр жолды қайтала.</p>${ear(p.lines.map((_, i) => file(i)).join(' '), 'Түгел тыңдау')}
       <div class="verse">${p.lines.map((l, i) => `<button type="button" data-say="${file(i)}">🔊 ${l[0]}</button>`).join('')}</div>
@@ -127,8 +128,9 @@ window.MODS = function (ctx) {
   let set = 0;
   const Word = w => w.charAt(0).toUpperCase() + w.slice(1);
   function english() {
-    const s = SETS[set];
-    app.innerHTML = title('🌍 English World') + `<div class="tabs sets">${SETS.map((x, i) => `<button data-set="${i}" class="${i === set ? 'on' : ''}">${x.name}</button>`).join('')}</div>
+    const R = window.RU, s = !R.on ? SETS[set] : {words: SETS[set].words.map(w => [w[0], w[1], R.data.en[w[0]] || w[2], w[3], w[4]])};
+    const label = x => R.on ? x.name.split(' ')[0] + ' — ' + R.data.enSets[x.name.split(' ')[0]] : x.name;
+    app.innerHTML = title('🌍 English World') + `<div class="tabs sets">${SETS.map((x, i) => `<button data-set="${i}" class="${i === set ? 'on' : ''}">${label(x)}</button>`).join('')}</div>
       <p class="hint">Картадағы 🔊 батырмасын басып тыңда, қайтала. Содан кейін өзіңді тексер.</p>
       <div class="words">${s.words.map(([w, tr, kk, pic, ex]) => `<div class="word"><div class="pic">${pic}</div><h3>${Word(w)}</h3><small>${tr}</small><b>${kk}</b>${ear('en-' + w, 'Сөз')}<p>${ex}</p>${ear(`en-${w}-s`, 'Сөйлем')}</div>`).join('')}</div>
       <button class="big gold" id="go">🎯 Өзіңді тексер (5 сұрақ)</button>`;
@@ -144,10 +146,11 @@ window.MODS = function (ctx) {
   }
 
   // ---------- әдемі жазу ----------
-  const TEMPLATES = ['А а', 'Ә ә', 'Ғ ғ', 'Қ қ', 'Ң ң', 'Ө ө', 'Ұ ұ', 'Ү ү', 'Отан', 'Ана', 'Мектеп'];
+  const KZ_TEMPLATES = ['А а', 'Ә ә', 'Ғ ғ', 'Қ қ', 'Ң ң', 'Ө ө', 'Ұ ұ', 'Ү ү', 'Отан', 'Ана', 'Мектеп'];
   const INKS = ['#0284c7', '#16a34a', '#e11d48', '#1e293b'];
   let tpl = 0, ink = INKS[0];
   function writing() {
+    const TEMPLATES = window.RU.on ? window.RU.data.write : KZ_TEMPLATES;
     app.innerHTML = title('✏️ Әдемі жазу') + `<div class="tabs">${TEMPLATES.map((t, i) => `<button data-t="${i}" class="${i === tpl ? 'on' : ''}">${t}</button>`).join('')}</div>
       <p class="hint">Бозғылт әріптің үстінен саусағыңмен немесе тышқанмен жазып шық.</p>
       <div class="board"><canvas aria-label="Жазу тақтасы"></canvas></div>
@@ -194,5 +197,5 @@ window.MODS = function (ctx) {
     1: [ready('Айдос 4 алма жеді, ал Марат одан 2 алма артық жеді. Марат неше алма жеді?', ['2', '5', '6', '7'], '6'), ready('Қай сан 8-ден 3-ке кем?', ['4', '5', '6', '11'], '5')],
     2: [ready('Қай сөз «Кім?» деген сұраққа жауап береді?', ['Кітап', 'Қоян', 'Дәрігер', 'Ағаш'], 'Дәрігер'), ready('Анам дүкеннен жаңа ... сатып алды. «Не?» сұрағына жауап беретін сөзді қой.', ['көйлек', 'ұстаз', 'оқушы', 'ата'], 'көйлек')]
   };
-  return {order, steps, poem, english, writing, title, ear, shuffle, extra: g => shuffle(EXTRA[g] || []).slice(0, 1)};
+  return {order, steps, poem, english, writing, title, ear, shuffle, extra: g => shuffle(window.RU.on ? (window.RU.data.extra[g] || []).map(x => ready(...x)) : EXTRA[g] || []).slice(0, 1)};
 };

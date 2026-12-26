@@ -13,13 +13,15 @@ window.MODS2 = function (ctx) {
     {t: 'Су — тіршілік көзі', body: 'Су — тіршіліктің көзі. Адам, жануар және өсімдік сусыз өмір сүре алмайды. Біз суды ішеміз, онымен жуынамыз, тамақ пісіреміз. Жер бетінде су көп болғанымен, ішуге жарамды тұщы су аз. Сондықтан әр тамшы суды үнемдеу керек. Тіс жуғанда шүмекті жауып қой. Өзен мен көлге қоқыс тастама.',
       q: [['Жер бетінде қандай су аз?', 'Тұщы су', ['Тұзды су', 'Жылы су', 'Теңіз суы']], ['Тіс жуғанда не істеу керек?', 'Шүмекті жауып қою', ['Суды ағызып қою', 'Ыстық су ашу', 'Шелек толтыру']], ['Мәтіннің негізгі ойы қандай?', 'Суды үнемдеп, таза сақтау керек', ['Суда ойнау қызық', 'Су өте көп', 'Өзенде балық бар']]]}
   ];
+  const texts = () => window.RU.on ? window.RU.data.texts : TEXTS;
+  const stories = () => window.RU.on ? window.RU.data.stories : STORIES;
   function read() {
     app.innerHTML = title('📖 Мәнерлеп оқы') + `<p class="hint">Мәтінді таңда. «Бастау» басылғанда уақыт жүреді, дауыстап әрі мәнерлеп оқы.</p>
-      <div class="list">${TEXTS.map((x, i) => `<button data-n="${i}"><b>${x.t}</b><span>${x.body.match(/[^\s—]+/g).length} сөз</span></button>`).join('')}</div>`;
+      <div class="list">${texts().map((x, i) => `<button data-n="${i}"><b>${x.t}</b><span>${x.body.match(/[^\s—]+/g).length} сөз</span></button>`).join('')}</div>`;
     app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => reading(+b.dataset.n));
   }
   function reading(n) {
-    const x = TEXTS[n], words = x.body.match(/[^\s—]+/g).length;
+    const x = texts()[n], words = x.body.match(/[^\s—]+/g).length;
     app.innerHTML = title('📖 Мәнерлеп оқы') + `<div class="play"><div class="card end"><h3>«${x.t}»</h3><div class="clock">00:00</div>
       <div class="text" hidden>${x.body}</div><button class="big" id="go">▶ Оқуды бастау</button></div></div>`;
     let from = 0, timer = 0;
@@ -45,11 +47,11 @@ window.MODS2 = function (ctx) {
     {t: 'Кітапханада', s: ['Сабақтан кейін Мадина кітапханаға кірді.', 'Ол сөреден ертегі кітабын таңдады.', 'Кітапханашы кітапты оның атына жазып берді.', 'Мадина кітапты үйде сіңлісіне оқып берді.']}
   ];
   function comp() {
-    app.innerHTML = title('📚 Түсініп оқу') + `<p class="hint">Мәтінді зейін қойып оқы. Кейін оқиғаны ретімен жинайсың.</p><div class="list">${STORIES.map((x, i) => `<button data-n="${i}"><b>${x.t}</b><span>4 сөйлем</span></button>`).join('')}</div>`;
+    app.innerHTML = title('📚 Түсініп оқу') + `<p class="hint">Мәтінді зейін қойып оқы. Кейін оқиғаны ретімен жинайсың.</p><div class="list">${stories().map((x, i) => `<button data-n="${i}"><b>${x.t}</b><span>4 сөйлем</span></button>`).join('')}</div>`;
     app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => story(+b.dataset.n));
   }
   function story(n) {
-    const x = STORIES[n];
+    const x = stories()[n];
     app.innerHTML = title('📚 Түсініп оқу') + `<div class="play"><div class="card end"><h3>«${x.t}»</h3><div class="text">${x.s.join(' ')}</div><button class="big gold" id="go">Оқып болдым →</button></div></div>`;
     $('#go').onclick = () => {
       app.innerHTML = title('📚 Ретімен жина') + `<div class="play"><div class="card end"><h3>Алдымен не болды?</h3><div id="order"></div></div></div>`;
@@ -74,8 +76,8 @@ window.MODS2 = function (ctx) {
     const sets = window.KZ_SETS, x = sets[set];
     app.innerHTML = title('💬 Қазақша сөйлеймін') + `<div class="tabs"><button data-tab="words" class="${tab === 'words' ? 'on' : ''}">📚 Сөздерді үйрену</button><button data-tab="games" class="${tab === 'games' ? 'on' : ''}">🎯 Мақал мен жұмбақ</button></div>`
       + (tab === 'words'
-        ? `<div class="tabs sets">${sets.map((y, i) => `<button data-set="${i}" class="${i === set ? 'on' : ''}">${y.name}</button>`).join('')}</div>
-          <div class="words">${x.words.map((w, i) => `<div class="word"><div class="pic">${w[2]}</div><h3>${w[0]}</h3><small>Буын: ${w[1]}</small>${ear(`kz-${set + 1}-${i + 1}`, 'Сөз')}<p>${w[4]}</p>${ear(`kz-${set + 1}-${i + 1}-s`, 'Сөйлем')}</div>`).join('')}</div>
+        ? `<div class="tabs sets">${sets.map((y, i) => `<button data-set="${i}" class="${i === set ? 'on' : ''}">${window.RU.on ? y.ru : y.name}</button>`).join('')}</div>
+          <div class="words">${x.words.map((w, i) => `<div class="word"><div class="pic">${w[2]}</div><h3 data-kk>${w[0]}</h3><small>Буын: <span data-kk>${w[1]}</span></small>${window.RU.on ? `<b data-kk>${w[3]}</b>` : ''}${ear(`kz-${set + 1}-${i + 1}`, 'Сөз')}<p data-kk>${w[4]}</p>${ear(`kz-${set + 1}-${i + 1}-s`, 'Сөйлем')}</div>`).join('')}</div>
           <button class="big gold" id="check">🎯 Өзіңді тексер (5 сұрақ)</button>`
         : `<div class="play"><div class="card end"><div class="hero">🎯</div><p>Мақал, жұмбақ, буын — 5 тапсырма</p><button class="big gold" id="go">Бастау →</button></div></div>`);
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; speak(); });
@@ -83,15 +85,23 @@ window.MODS2 = function (ctx) {
     if ($('#go')) $('#go').onclick = game;
     if ($('#check')) $('#check').onclick = quiz;
   }
-  function game() { ctx.play({id: 'speak', topic: 1, mode: 'speak', list: shuffle(TASKS).slice(0, 5).map(t => qa(t[0], t[1], t[2], '', t[3])), again: game, back: speak}); }
+  // орыс сыныбында мақалдың орнына сөз аудармасы
+  function game() {
+    const all = window.KZ_SETS.flatMap(x => x.words);
+    const list = window.RU.on
+      ? shuffle(all).slice(0, 5).map(w => qa('Как это слово по-казахски?', kz(w[0]), shuffle(all.filter(y => y !== w)).slice(0, 3).map(y => kz(y[0])), `<div class="verse one">${w[3]}</div>`))
+      : shuffle(TASKS).slice(0, 5).map(t => qa(t[0], t[1], t[2], '', t[3]));
+    ctx.play({id: 'speak', topic: 1, mode: 'speak', list, again: game, back: speak});
+  }
+  const kz = t => `<span data-kk>${t}</span>`;
   // сурет → сөз, дыбыс → сурет, буын саны
   function quiz() {
     const words = window.KZ_SETS[set].words, n = set + 1;
     const list = shuffle(words).slice(0, 5).map((w, i) => {
       const others = shuffle(words.filter(y => y !== w)).slice(0, 3);
-      if (i === 4) { const c = w[1].split('-').length; return qa(`«${w[0]}» сөзінде неше буын бар?`, c + ' буын', [1, 2, 3, 4].filter(k => k !== c).map(k => k + ' буын'), '', 'Дауысты дыбыстарды сана.'); }
+      if (i === 4) { const c = w[1].split('-').length; return qa('Бұл сөзде неше буын бар?', c + ' буын', [1, 2, 3, 4].filter(k => k !== c).map(k => k + ' буын'), `<div class="verse one">${kz(w[0])}</div>`, 'Дауысты дыбыстарды сана.'); }
       return i % 2 ? qa('Тыңда да, суретін тап', `<span class="pic">${w[2]}</span>`, others.map(y => `<span class="pic">${y[2]}</span>`), ear(`kz-${n}-${words.indexOf(w) + 1}`))
-        : qa('Бұл не?', w[0], others.map(y => y[0]), `<div class="pic big-pic">${w[2]}</div>`);
+        : qa('Бұл не?', kz(w[0]), others.map(y => kz(y[0])), `<div class="pic big-pic">${w[2]}</div>`);
     });
     ctx.play({id: 'speak', topic: n + 1, mode: 'speak', list, again: quiz, back: speak});
   }

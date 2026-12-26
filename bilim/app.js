@@ -54,7 +54,7 @@
   function header() {
     top_.hidden = !me;
     if (!me) return;
-    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills"><button class="pill" id="snd" aria-label="Дыбыс">${mute ? '🔇' : '🔊'}</button><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${face()}</b> <span>${esc(me.name)}</span></a></div>`;
+    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills"><button class="pill" id="snd" aria-label="Дыбыс">${mute ? '🔇' : '🔊'}</button><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${face()}</b> <span data-kk>${esc(me.name)}</span></a></div>`;
     $('#snd').onclick = () => { mute = !mute; localStorage.setItem('bilim_mute', mute ? '1' : '0'); header(); };
   }
 
@@ -82,20 +82,22 @@
   function enter(j) { token = j.token; me = j.me; localStorage.setItem('bilim_t', token); localStorage.setItem('bilim_c', kid.code); location.hash = '#map'; route(); }
 
   function showLogin() {
-    panel('Білім әлемі', 'Ата-анаң берген кодты жаз', `<label>Код<input name="code" maxlength="16" value="${esc(savedCode())}" autocapitalize="characters" required></label>`, 'Әрі қарай →', async f => {
+    panel('Білім әлемі', 'Ата-анаң берген кодты жаз<br><span data-kk>Введи код от родителей</span>', `<label>Код<input name="code" maxlength="16" value="${esc(savedCode())}" autocapitalize="characters" required></label>`, 'Әрі қарай →', async f => {
       kid.code = f.code.value.trim(); const j = await api('check', {code: kid.code}); kid.name = j.name; kid.hasMail = j.hasMail;
+      if (j.lang === 'ru') window.RU.start();
+      else if (window.RU.on) { localStorage.removeItem('bilim_lang'); location.reload(); return; }
       j.exists ? askPassword() : newPassword();
     });
   }
   function askPassword() {
-    panel('Сәлем, ' + esc(kid.name) + '!', 'Құпиясөзіңді жаз', pwField('pw', 'Құпиясөз'), 'Саяхатқа шығу 🚀',
+    panel('Сәлем, <span data-kk>' + esc(kid.name) + '</span>!', 'Құпиясөзіңді жаз', pwField('pw', 'Құпиясөз'), 'Саяхатқа шығу 🚀',
       async f => enter(await api('login', {code: kid.code, pw: f.pw.value})),
       '<button class="link" id="forgot">Құпиясөзді ұмыттым</button><button class="link" id="other">Бұл мен емеспін</button>');
     $('#forgot').onclick = forgot; $('#other').onclick = other;
   }
   function other() { localStorage.removeItem('bilim_c'); history.replaceState(null, '', location.pathname); showLogin(); const i = $('#f input'); i.value = ''; i.focus(); }
   function newPassword() {
-    panel('Сәлем, ' + esc(kid.name) + '!', 'Өзіңе құпиясөз ойлап тап. Оны есіңде сақта!' + (kid.hasMail === false ? '<br><small>Ата-анаң мектеп сайтында поштасымен тіркелсе, ұмытқанда өзің қалпына келтіре аласың.</small>' : ''),
+    panel('Сәлем, <span data-kk>' + esc(kid.name) + '</span>!', 'Өзіңе құпиясөз ойлап тап. Оны есіңде сақта!' + (kid.hasMail === false ? '<br><small>Ата-анаң мектеп сайтында поштасымен тіркелсе, ұмытқанда өзің қалпына келтіре аласың.</small>' : ''),
       pwField('pw', 'Жаңа құпиясөз (кемінде 4 белгі)') + pwField('pw2', 'Тағы бір рет жаз'), 'Дайын ✓',
       async f => enter(await api('create', {code: kid.code, pw: twice(f)})), '<button class="link" id="other">Бұл мен емеспін</button>');
     $('#other').onclick = other;
@@ -151,6 +153,7 @@
     if (view !== 'cards') return;
     const q = quarterNow(), opts = SUBJ.map(id => `<optgroup label="${ISLANDS.find(x => x.id === id).name}">${topics(id).filter(t => t.q === q).map(t => `<option value="${id}:${t.n}">${esc(t.t)}</option>`).join('')}</optgroup>`).join('');
     space.outerHTML = `<div class="home-cards">
+      <div class="hero-space"><img src="space.jpg" alt="" width="977" height="548"><div class="hero-t"><b>Білім әлемі</b><span>Планеталарды бағында, жұлдыз жина!</span></div></div>
       <section class="todaybox"><div><h3>💡 Бүгін мен не үйрендім?</h3><select id="tsel" aria-label="Бүгінгі сабақ тақырыбы">${opts}</select><a class="other" href="#today">Басқа тоқсанның тақырыбы →</a></div><button class="big" id="tgo">👉 Сабақты бастау</button></section>
       <div class="level">⚡ ${1 + Math.floor(me.stars / 100)}-деңгей<div class="bar"><i style="width:${me.stars % 100}%"></i></div><small>${me.stars % 100}/100</small></div>
       <div class="mgrid">${ISLANDS.map(card).join('')}</div>
@@ -278,7 +281,7 @@
   function showMe() {
     const level = 1 + Math.floor(me.stars / 100), into = me.stars % 100;
     app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>Менің кабинетім</h2><span>${esc(me.cls)} сыныбы</span></div>
-      <div class="cab"><section class="card who"><div class="ava">${face()}</div><h3>${esc(me.name)}</h3><p>${level}-деңгей</p><div class="bar"><i style="width:${into}%"></i></div><small>келесі деңгейге ${100 - into} ⭐</small></section>
+      <div class="cab"><section class="card who"><div class="ava">${face()}</div><h3 data-kk>${esc(me.name)}</h3><p>${level}-деңгей</p><div class="bar"><i style="width:${into}%"></i></div><small>келесі деңгейге ${100 - into} ⭐</small></section>
       <section class="nums"><div><b>⭐ ${me.stars}</b>жұлдыз</div><div><b>✅ ${me.sets}</b>тапсырма</div><div><b>🔥 ${me.streak}</b>күн қатарынан</div></section>
       <section class="card"><h3>Менің дамуым</h3>${ISLANDS.filter(x => SUBJ.includes(x.id)).map(x => { const all = topics(x.id), d = all.filter(t => best(x.id, t.n) >= 50).length; return `<div class="row"><span>${x.icon} ${x.name}</span><div class="bar" style="--c:${x.color}"><i style="width:${all.length ? d * 100 / all.length : 0}%"></i></div><small>${d}/${all.length}</small></div>`; }).join('')}</section>
       <section class="card"><h3>Марапаттарым</h3><div class="badges">${Object.entries(BADGES).map(([c, [i, n]]) => `<div class="${me.badges.includes(c) ? '' : 'off'}"><b>${i}</b>${n}</div>`).join('')}</div></section>
@@ -290,6 +293,8 @@
 
   function route() {
     if (!me) return showLogin();
+    if (me.lang === 'ru') window.RU.start();
+    else if (window.RU.on) { localStorage.removeItem('bilim_lang'); return location.reload(); }
     document.querySelectorAll('.sheet').forEach(x => x.remove());
     header(); run = null; window.scrollTo(0, 0);
     const h = location.hash.slice(1);
@@ -306,6 +311,7 @@
   window.addEventListener('hashchange', route);
 
   (async () => {
+    if (localStorage.getItem('bilim_lang') === 'ru') window.RU.start();
     if (!token) return showLogin();
     try { me = (await api('me')).me; route(); }
     catch (e) { if (token) { app.innerHTML = `<div class="play"><div class="card end"><p>${esc(e.message)}</p><button class="big" onclick="location.reload()">Қайталау</button></div></div>`; } }
