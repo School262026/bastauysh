@@ -48,6 +48,20 @@ a.place:hover .art,a.place:focus-visible .art{transform:scale(1.08)}
 .soon .art{filter:saturate(.55);opacity:.8}
 @keyframes bob{50%{translate:0 -6px}}
 @media(prefers-reduced-motion:reduce){.open .art{animation:none}*{transition:none!important}}
+.today{display:block;text-decoration:none;color:#fff;background:linear-gradient(120deg,#7b5cf0,#4aa3df);border-radius:20px;padding:14px 16px;margin-bottom:14px;box-shadow:0 5px 0 #4b3aa0}
+.today b{display:block;font-size:19px}
+.today span{font-size:13px;opacity:.95}
+.hint{text-align:center;font-weight:900}
+.list{display:grid;gap:8px;padding-bottom:30px}
+.list button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;border-radius:16px;background:#fff;padding:13px 14px;color:var(--ink);box-shadow:0 4px 10px #1f2a3314}
+.list span{color:var(--gold);white-space:nowrap}
+.balloons .opt{border-radius:50% 50% 48% 48%;min-height:130px;border:0;color:#2b2240;background:radial-gradient(circle at 32% 28%,#fff 0 8%,#ffb3c7 30%);box-shadow:inset -8px -10px 0 #0001,0 6px 12px #0002;animation:bob 3s ease-in-out infinite}
+.balloons .opt:nth-child(2){background:radial-gradient(circle at 32% 28%,#fff 0 8%,#a9dcff 30%);animation-delay:.6s}
+.balloons .opt:nth-child(3){background:radial-gradient(circle at 32% 28%,#fff 0 8%,#ffe08a 30%);animation-delay:1.2s}
+.balloons .opt:nth-child(4){background:radial-gradient(circle at 32% 28%,#fff 0 8%,#bdeeb0 30%);animation-delay:1.8s}
+.balloons .opt.ok{animation:pop .45s forwards}
+@keyframes pop{60%{scale:1.25}100%{scale:1.05;opacity:.45}}
+
 /* арал іші */
 .title{display:flex;align-items:center;gap:10px;background:var(--c,var(--g));color:#fff;border-radius:20px;padding:8px 14px}
 .title h2{flex:1;font-size:20px}

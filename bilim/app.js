@@ -14,7 +14,7 @@
     {name: 'Өз ойыңды жеткіз', icon: '💬', color: '#f2784b'},
     {name: 'English World', icon: '🌍', color: '#5b7cfa'},
     {name: 'Зерек бала', icon: '🧩', color: '#c9a227'},
-    {name: 'Күнделікті сынақ', icon: '🏆', color: '#d9534f'}
+    {id: 'daily', name: 'Күнделікті сынақ', icon: '🏆', color: '#d9534f'}
   ];
   const BADGES = {first: ['🌱', 'Алғашқы қадам'], flawless: ['💎', 'Қатесіз'], week: ['🔥', '7 күн қатарынан'], five: ['🧭', '5 тақырып меңгерілді'], test: ['🏅', 'Сынақ шебері']};
   const PRAISE = ['Жарайсың!', 'Керемет!', 'Тамаша!', 'Дәл таптың!'], TRY = ['Тағы бір рет байқап көр!', 'Сенің қолыңнан келеді!', 'Асықпай ойлан, тағы көр!'];
@@ -96,11 +96,13 @@
   function showMap() {
     const left = Math.max(0, 3 - me.today);
     app.innerHTML = `<div class="mission ${left ? '' : 'done'}">${left ? `🎯 Күннің миссиясы: тағы <b>${left}</b> тапсырма орында — <b>+20 ⭐</b>` : '🎉 Бүгінгі миссия орындалды! Жарайсың!'}<div class="bar"><i style="width:${Math.min(3, me.today) * 100 / 3}%"></i></div></div>
+      <a class="today" href="#today"><b>💡 Бүгін мен не үйрендім?</b><span>Сабақта өткен тақырыпты таңда: ойын, жаттығу, 5 сұрақ</span></a>
       <h2 class="city">Білім қалашығы</h2><div class="town">${ISLANDS.map((x, i) => {
         const open = !!x.id, done = open ? topics(x.id).filter(t => best(x.id, t.n) >= 50).length : 0;
+        const label = x.id === 'daily' ? (best('daily', 1) < 0 ? '▶ Бастау' : '▶ Тағы байқау') : '▶ Ойнау · ' + done + '/' + (open ? topics(x.id).length : 0);
         return `<${open ? 'a href="#' + x.id + '"' : 'div'} class="place ${open ? 'open' : 'soon'}" style="--c:${x.color};--d:${(i % 5) * .4}s">
           <span class="art">${window.ART[i]}</span><span class="name">${x.name}</span>
-          <span class="sub">${open ? '▶ Ойнау · ' + done + '/' + topics(x.id).length : '🔒 жақында'}</span></${open ? 'a' : 'div'}>`;
+          <span class="sub">${open ? label : '🔒 жақында'}</span></${open ? 'a' : 'div'}>`;
       }).join('')}</div>`;
   }
 
@@ -129,6 +131,42 @@
     d.onclick = e => { const b = e.target.closest('button'); if (e.target === d || (b && b.className === 'link')) d.remove(); else if (b) { d.remove(); start(id, t, b.dataset.m); } };
   }
 
+  // ---------- «Бүгін мен не үйрендім?» ----------
+  const quarterNow = () => { const m = new Date().getMonth() + 1; return m >= 9 && m <= 10 ? 1 : m >= 11 ? 2 : m <= 3 ? 3 : 4; };
+  let pick = {id: 'math', q: quarterNow()};
+  function showToday() {
+    app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>💡 Бүгін мен не үйрендім?</h2><span>${me.grade}-сынып</span></div>
+      <div class="tabs">${ISLANDS.filter(x => x.id && x.id !== 'daily').map(x => `<button data-id="${x.id}" class="${x.id === pick.id ? 'on' : ''}">${x.icon} ${x.name}</button>`).join('')}</div>
+      <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === pick.q ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
+      <p class="hint">Бүгін сабақта қай тақырыпты өттіңдер?</p>
+      <div class="list">${topics(pick.id).filter(t => t.q === pick.q).map(t => `<button data-n="${t.n}"><b>${esc(t.t)}</b><span>${'★'.repeat(starsOf(best(pick.id, t.n)))}</span></button>`).join('')}</div>`;
+    app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { pick.id = b.dataset.id; showToday(); });
+    app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { pick.q = +b.dataset.q; showToday(); });
+    app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => lesson(pick.id, topics(pick.id).find(t => t.n === +b.dataset.n)));
+  }
+  function lesson(id, t) {
+    run = null; window.scrollTo(0, 0);
+    app.innerHTML = `<div class="play"><div class="card end"><div class="hero">💡</div><h3>${esc(t.t)}</h3><p>Үш қадаммен бекітіп ал:</p>
+      <button class="big" data-m="game">1. 🎈 Ойын <small>дұрыс шарды жар, 6 сұрақ</small></button>
+      <button class="big" data-m="train">2. 🎮 Жаттығу <small>8 тапсырма</small></button>
+      <button class="big gold" data-m="quiz">3. 📝 Тест <small>5 сұрақ</small></button>
+      <button class="link" id="out">Басқа тақырып</button></div></div>`;
+    app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(id, t, b.dataset.m, () => lesson(id, t)));
+    $('#out').onclick = showToday;
+  }
+
+  // ---------- күнделікті сынақ: осы тоқсанның екі пәннен аралас 10 сұрағы ----------
+  function startDaily() {
+    const q = quarterNow(), list = [];
+    for (const id of ['math', 'kaz']) {
+      const pool = topics(id).filter(t => t.q <= q).sort(() => Math.random() - .5);
+      const now = pool.filter(t => t.q === q), use = (now.length >= 5 ? now : pool).slice(0, 5);
+      use.forEach(t => list.push(...tasks(id, t, 1)));
+    }
+    run = {id: 'daily', t: {n: 1, t: 'Күнделікті сынақ'}, mode: 'test', list, i: 0, ok: 0, missed: [], back: () => { location.hash = '#map'; }};
+    question();
+  }
+
   // Бір жинақта сұрақтар қайталанбауы үшін
   function tasks(id, t, n) {
     const out = [], seen = new Set();
@@ -138,25 +176,27 @@
     }
     return out;
   }
-  function start(id, t, mode) {
-    try { run = {id, t, mode, list: tasks(id, t, mode === 'test' ? 10 : 8), i: 0, ok: 0, missed: []}; }
+  const COUNT = {train: 8, test: 10, game: 6, quiz: 5};
+  function start(id, t, mode, back) {
+    try { run = {id, t, mode, list: tasks(id, t, COUNT[mode]), i: 0, ok: 0, missed: [], back: back || (() => showIsland(id))}; }
     catch (e) { console.error(e); alert('Бұл тапсырма ашылмады. Басқа тақырыпты таңда.'); return; }
     question();
   }
   function question() {
     const r = run, q = r.list[r.i]; let first = true, locked = false;
+    const soft = r.mode === 'train' || r.mode === 'game';   // қате болса қайта таңдауға болады
     app.innerHTML = `<div class="play"><div class="ptop"><button class="back" aria-label="Шығу">✕</button><div class="bar"><i style="width:${r.i * 100 / r.list.length}%"></i></div><span>${r.i + 1}/${r.list.length}</span></div>
-      <div class="card"><h3>${esc(cap(q.q))}</h3><div class="vis">${q.v || ''}</div><div class="opts">${q.o.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+      <div class="card"><h3>${esc(cap(q.q))}</h3><div class="vis">${q.v || ''}</div><div class="opts ${r.mode === 'game' ? 'balloons' : ''}">${q.o.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
       <p class="say" role="status"></p><button class="big next" hidden>Келесі →</button></div></div>`;
-    app.querySelector('.ptop .back').onclick = () => { if (confirm('Тапсырмадан шығасың ба? Нәтиже сақталмайды.')) { run = null; showIsland(r.id); } };
+    app.querySelector('.ptop .back').onclick = () => { if (confirm('Тапсырмадан шығасың ба? Нәтиже сақталмайды.')) { const back = r.back; run = null; back(); } };
     const say = app.querySelector('.say'), next = app.querySelector('.next');
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (locked) return;
       const ok = +b.dataset.i === q.a;
       if (ok) { locked = true; b.classList.add('ok'); if (first) r.ok++; say.textContent = '🌟 ' + PRAISE[r.i % PRAISE.length]; next.hidden = false; }
-      else if (r.mode === 'train') { first = false; b.classList.add('no'); b.disabled = true; say.textContent = '💪 ' + TRY[r.i % TRY.length]; }
+      else if (soft) { first = false; b.classList.add('no'); b.disabled = true; say.textContent = '💪 ' + TRY[r.i % TRY.length]; }
       else { locked = true; b.classList.add('pick'); r.missed.push(q); say.textContent = 'Жауабың қабылданды'; next.hidden = false; }
-      if (r.mode === 'test' && ok) { b.classList.remove('ok'); b.classList.add('pick'); say.textContent = 'Жауабың қабылданды'; }
+      if (!soft && ok) { b.classList.remove('ok'); b.classList.add('pick'); say.textContent = 'Жауабың қабылданды'; }
     });
     next.onclick = () => { if (++r.i < r.list.length) question(); else finish(); };
   }
@@ -174,9 +214,9 @@
       ${j ? `<p class="won">+${j.stars + j.mission} ⭐${j.mission ? ' <small>күннің миссиясы орындалды!</small>' : ''}</p>${j.newBadges.map(c => `<p class="badge-new">${BADGES[c][0]} Жаңа марапат: ${BADGES[c][1]}</p>`).join('')}`
         : `<p class="err">${esc(err)}</p><button class="big gold" id="retry">Қайта сақтау</button>`}
       ${r.missed.length ? `<details open><summary>Қатемен жұмыс (${r.missed.length})</summary>${r.missed.map(q => `<div class="miss"><b>${esc(cap(q.q))}</b><div class="vis">${q.v || ''}</div><div>Дұрыс жауабы: <span class="ans">${q.o[q.a]}</span></div></div>`).join('')}</details>` : ''}
-      <button class="big" id="again">Тағы ойнау</button><button class="link" id="out">Аралға қайту</button></div></div>`;
-    $('#again').onclick = () => start(r.id, r.t, r.mode);
-    $('#out').onclick = () => { run = null; showIsland(r.id); };
+      <button class="big" id="again">Тағы ойнау</button><button class="link" id="out">Артқа қайту</button></div></div>`;
+    $('#again').onclick = () => r.id === 'daily' ? startDaily() : start(r.id, r.t, r.mode, r.back);
+    $('#out').onclick = () => { run = null; r.back(); };
     if ($('#retry')) $('#retry').onclick = finish;
   }
 
@@ -198,7 +238,7 @@
     document.querySelectorAll('.sheet').forEach(x => x.remove());
     header(); run = null; window.scrollTo(0, 0);
     const h = location.hash.slice(1);
-    if (h === 'math' || h === 'kaz') showIsland(h); else if (h === 'me') showMe(); else { quarter = 0; showMap(); }
+    if (h === 'math' || h === 'kaz') showIsland(h); else if (h === 'me') showMe(); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
   }
   window.addEventListener('hashchange', route);
 
