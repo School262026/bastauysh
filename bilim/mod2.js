@@ -13,16 +13,17 @@ window.MODS2 = function (ctx) {
     {t: 'Су — тіршілік көзі', body: 'Су — тіршіліктің көзі. Адам, жануар және өсімдік сусыз өмір сүре алмайды. Біз суды ішеміз, онымен жуынамыз, тамақ пісіреміз. Жер бетінде су көп болғанымен, ішуге жарамды тұщы су аз. Сондықтан әр тамшы суды үнемдеу керек. Тіс жуғанда шүмекті жауып қой. Өзен мен көлге қоқыс тастама.',
       q: [['Жер бетінде қандай су аз?', 'Тұщы су', ['Тұзды су', 'Жылы су', 'Теңіз суы']], ['Тіс жуғанда не істеу керек?', 'Шүмекті жауып қою', ['Суды ағызып қою', 'Ыстық су ашу', 'Шелек толтыру']], ['Мәтіннің негізгі ойы қандай?', 'Суды үнемдеп, таза сақтау керек', ['Суда ойнау қызық', 'Су өте көп', 'Өзенде балық бар']]]}
   ];
+  const pic = (k, c) => `<img class="${c}" src="img/t/${k}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
   const texts = () => window.RU.on ? window.RU.data.texts : TEXTS;
   const stories = () => window.RU.on ? window.RU.data.stories : STORIES;
   function read() {
     app.innerHTML = title('📖 Мәнерлеп оқы') + `<p class="hint">Мәтінді таңда. «Бастау» басылғанда уақыт жүреді, дауыстап әрі мәнерлеп оқы.</p>
-      <div class="list">${texts().map((x, i) => `<button data-n="${i}"><b>${x.t}</b><span>${x.body.match(/[^\s—]+/g).length} сөз</span></button>`).join('')}</div>`;
+      <div class="list">${texts().map((x, i) => `<button data-n="${i}">${pic('read-' + (i + 1), 'lthumb')}<b>${x.t}</b><span>${x.body.match(/[^\s—]+/g).length} сөз</span></button>`).join('')}</div>`;
     app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => reading(+b.dataset.n));
   }
   function reading(n) {
     const x = texts()[n], words = x.body.match(/[^\s—]+/g).length;
-    app.innerHTML = title('📖 Мәнерлеп оқы') + `<div class="play"><div class="card end"><h3>«${x.t}»</h3><div class="clock">00:00</div>
+    app.innerHTML = title('📖 Мәнерлеп оқы') + `<div class="play"><div class="card end"><h3>«${x.t}»</h3>${pic('read-' + (n + 1), 'bigimg')}<div class="clock">00:00</div>
       <div class="text" hidden>${x.body}</div><button class="big" id="go">▶ Оқуды бастау</button></div></div>`;
     let from = 0, timer = 0;
     $('#go').onclick = () => {
@@ -47,12 +48,12 @@ window.MODS2 = function (ctx) {
     {t: 'Кітапханада', s: ['Сабақтан кейін Мадина кітапханаға кірді.', 'Ол сөреден ертегі кітабын таңдады.', 'Кітапханашы кітапты оның атына жазып берді.', 'Мадина кітапты үйде сіңлісіне оқып берді.']}
   ];
   function comp() {
-    app.innerHTML = title('📚 Түсініп оқу') + `<p class="hint">Мәтінді зейін қойып оқы. Кейін оқиғаны ретімен жинайсың.</p><div class="list">${stories().map((x, i) => `<button data-n="${i}"><b>${x.t}</b><span>4 сөйлем</span></button>`).join('')}</div>`;
+    app.innerHTML = title('📚 Түсініп оқу') + `<p class="hint">Мәтінді зейін қойып оқы. Кейін оқиғаны ретімен жинайсың.</p><div class="list">${stories().map((x, i) => `<button data-n="${i}">${pic('comp-' + (i + 1), 'lthumb')}<b>${x.t}</b><span>4 сөйлем</span></button>`).join('')}</div>`;
     app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => story(+b.dataset.n));
   }
   function story(n) {
     const x = stories()[n];
-    app.innerHTML = title('📚 Түсініп оқу') + `<div class="play"><div class="card end"><h3>«${x.t}»</h3><div class="text">${x.s.join(' ')}</div><button class="big gold" id="go">Оқып болдым →</button></div></div>`;
+    app.innerHTML = title('📚 Түсініп оқу') + `<div class="play"><div class="card end"><h3>«${x.t}»</h3>${pic('comp-' + (n + 1), 'bigimg')}<div class="text">${x.s.join(' ')}</div><button class="big gold" id="go">Оқып болдым →</button></div></div>`;
     $('#go').onclick = () => {
       app.innerHTML = title('📚 Ретімен жина') + `<div class="play"><div class="card end"><h3>Алдымен не болды?</h3><div id="order"></div></div></div>`;
       const box = $('#order');

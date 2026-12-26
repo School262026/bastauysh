@@ -90,14 +90,15 @@ window.MODS = function (ctx) {
       ['Отан — туған айналам,', 'айналам', ['ауылым', 'мектебім', 'бақшам']],
       ['Отан — өскен ауылым.', 'ауылым', ['қалам', 'ауламыз', 'тауым']]]}
   ];
+  const pic = (k, c) => `<img class="${c}" src="img/t/${k}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
   const poems = () => window.RU.on ? window.RU.data.poems : POEMS;
   function poem() {
-    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="list">${poems().map((p, i) => `<button data-n="${i}"><b>«${p.t}»</b><span>4 жол</span></button>`).join('')}</div>`;
+    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="list">${poems().map((p, i) => `<button data-n="${i}">${pic('poem-' + (window.RU.on ? 'ru-' : '') + (i + 1), 'lthumb')}<b>«${p.t}»</b><span>4 жол</span></button>`).join('')}</div>`;
     app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => learn(+b.dataset.n));
   }
   function learn(n) {
     const p = poems()[n], file = i => p.audio + (i + 1);
-    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="play"><div class="card end"><h3>«${p.t}»</h3>
+    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="play"><div class="card end"><h3>«${p.t}»</h3>${pic('poem-' + (window.RU.on ? 'ru-' : '') + (n + 1), 'bigimg')}
       <p>1-кезең: тыңда және әр жолды қайтала.</p>${ear(p.lines.map((_, i) => file(i)).join(' '), 'Түгел тыңдау')}
       <div class="verse">${p.lines.map((l, i) => `<button type="button" data-say="${file(i)}">🔊 ${l[0]}</button>`).join('')}</div>
       <button class="big gold" id="go">2-кезең: жолдарды реттеу →</button></div></div>`;
