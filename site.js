@@ -201,10 +201,10 @@
     loadDayLive();
     var box = byId('dayCarousel'); if (!box) return;
     var items = get('day') || [];
-    LISTS.day = items.map(function(x){ return {t:'img', id:x.img, cap:L(x.cap)}; });
+    LISTS.day = items.map(function(x){ return {t: x.dv ? 'drive' : 'img', id:x.img, cap:L(x.cap)}; });
     box.innerHTML = items.map(function(x, i){
-      return '<div class="day-slide shrink-0 w-36 sm:w-44"><div class="day-photo aspect-[3/4] rounded-2xl ' + (i % 2 ? 'bg-gold-50' : 'bg-emerald-50') + ' border border-emerald-900/10 overflow-hidden cursor-pointer" onclick="uiOpenList(\'day\',' + i + ')">' +
-        (/^img\/[\w.-]+\.mp4$/.test(x.vid || '') ? '<video muted loop playsinline preload="none" poster="' + esc(x.img) + '" src="' + esc(x.vid) + '"></video>' : imgTag(x.img, 700, 'w-full h-full object-cover', L(x.cap))) + '</div><div class="mt-2 text-xs font-bold text-emerald-950 text-center">' + esc(L(x.cap)) + '</div></div>';
+      return '<div class="day-slide shrink-0 w-36 sm:w-44"><div class="day-photo relative aspect-[3/4] rounded-2xl ' + (i % 2 ? 'bg-gold-50' : 'bg-emerald-50') + ' border border-emerald-900/10 overflow-hidden cursor-pointer" onclick="uiOpenList(\'day\',' + i + ')">' +
+        (/^img\/[\w.-]+\.mp4$/.test(x.vid || '') ? '<video muted loop playsinline preload="none" poster="' + esc(x.img) + '" src="' + esc(x.vid) + '"></video>' : imgTag(x.img, 700, 'w-full h-full object-cover', L(x.cap))) + (x.dv ? '<span class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/45 text-white flex items-center justify-center text-xl">▶</span></span>' : '') + '</div><div class="mt-2 text-xs font-bold text-emerald-950 text-center">' + esc(L(x.cap)) + '</div></div>';
     }).join('') + (DAY_LIVE || []).map(function(f){
       LISTS.day.push({t: f.v ? 'drive' : 'img', id:f.id, cap:''});
       return '<div class="day-slide shrink-0 w-36 sm:w-44"><div class="day-photo relative aspect-[3/4] rounded-2xl bg-emerald-50 border border-emerald-900/10 overflow-hidden cursor-pointer" onclick="uiOpenList(\'day\',' + (LISTS.day.length - 1) + ')">' +
