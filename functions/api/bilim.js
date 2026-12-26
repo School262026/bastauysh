@@ -1,7 +1,7 @@
 // «Білім әлемі» сервері (Cloudflare Pages Function + D1). Барлық рұқсат осы жерде тексеріледі.
 // Қызметкер паролі сайттың негізгі серверінде (Apps Script) тексеріледі; мұнда сақталмайды.
 const APPS = 'https://script.google.com/macros/s/AKfycbzINkM8b7D-_gAe6NdUf9j2ZnQPzlqSBKWM_yuBeXIqD3b52ak48Lccc3csedH5y5jJ/exec';
-const SUBJECTS = ['math', 'kaz', 'daily', 'steps', 'poem', 'eng', 'write', 'read', 'speak', 'mem', 'comp'], SIZE = {train: 8, test: 10, game: 6, quiz: 5, steps: 3, poem: 4, eng: 5, write: 1, read: 3, speak: 5, mem: 6, comp: 4};
+const SUBJECTS = ['math', 'kaz', 'nat', 'lit', 'daily', 'steps', 'poem', 'eng', 'write', 'read', 'speak', 'mem', 'comp'], SIZE = {train: 8, test: 10, game: 6, quiz: 5, steps: 3, poem: 4, eng: 5, write: 1, read: 3, speak: 5, mem: 6, comp: 4};
 const PRICES = {a12: 40, a13: 50, a14: 60, a15: 80, bow: 30, hat: 50, glasses: 60, crown: 100}, FREE = 12;   // дүкен
 const OWN = ['steps', 'poem', 'eng', 'write', 'read', 'speak', 'mem', 'comp'];   // бұл бөлімдерде режим бөлім атымен бірдей
 const AVATARS = 16, SESSION = 90 * 864e5;

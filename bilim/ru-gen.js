@@ -131,7 +131,7 @@
         window.TOPICS_ALL['math' + g].forEach((t, i) => { if (names[i]) t.t = names[i]; });
         window.TOPICS_ALL['kaz' + g] = rusTopics(g);
       }
-      window.MAKE.math = math; window.MAKE.kaz = rus;
+      window.MAKE.math = math; window.MAKE.kaz = rus; window.BANKJS.build('ru');
     }
   };
 })();

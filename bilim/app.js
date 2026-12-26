@@ -16,11 +16,13 @@
     {id: 'speak', name: 'Қазақша сөйлеймін', icon: '💬', color: '#f2784b'},
     {id: 'eng', name: 'English World', icon: '🌍', color: '#5b7cfa'},
     {id: 'mem', name: 'Зерек бала', icon: '🧩', color: '#c9a227'},
-    {id: 'daily', name: 'Күнделікті сынақ', icon: '🏆', color: '#d9534f'}
+    {id: 'daily', name: 'Күнделікті сынақ', icon: '🏆', color: '#d9534f'},
+    {id: 'nat', name: 'Жаратылыстану', icon: '🌱', color: '#43b86b'},
+    {id: 'lit', name: 'Әдебиеттік оқу', icon: '📜', color: '#c0613a'}
   ];
   const BADGES = {first: ['🌱', 'Алғашқы қадам'], flawless: ['💎', 'Қатесіз'], week: ['🔥', '7 күн қатарынан'], five: ['🧭', '5 тақырып меңгерілді'], test: ['🏅', 'Сынақ шебері']};
   const PRAISE = ['Жарайсың!', 'Керемет!', 'Тамаша!', 'Дәл таптың!'], TRY = ['Тағы бір рет байқап көр!', 'Сенің қолыңнан келеді!', 'Асықпай ойлан, тағы көр!'];
-  const SUBJ = ['math', 'kaz'];   // тоқсандық тақырыптары бар пәндер
+  const SUBJ = ['math', 'kaz', 'nat', 'lit'];   // тоқсандық тақырыптары бар пәндер
   let mods = null, mods2 = null;
   let token = localStorage.getItem('bilim_t') || '', me = null, run = null, quarter = 0;
 
@@ -121,7 +123,8 @@
       <div class="space"><div class="sky"><img src="space.jpg" alt="Ғарыш: білім планеталары" width="977" height="548">
         <a class="spot rocket shop" href="#shop" style="--x:412;--y:400"><span>🛍️ Сиқырлы дүкен</span></a>
         <a class="spot rocket" href="#today" style="--x:533;--y:252"><span>💡 Бүгін мен не үйрендім?</span></a>
-        ${ISLANDS.map((x, i) => spot(x, i, 'spot')).join('')}</div>
+        ${ISLANDS.slice(0, 10).map((x, i) => spot(x, i, 'spot')).join('')}</div>
+      <div class="more-row">${ISLANDS.slice(10).map(x => `<a href="#${x.id}">${window.ICONS[x.id]}<b>${x.name}</b></a>`).join('')}</div>
       <a class="today" href="#today"><b>💡 Бүгін мен не үйрендім?</b><span>Сабақта өткен тақырыпты таңда: ойын, жаттығу, 5 сұрақ</span></a>
       <a class="today shop-m" href="#shop"><b>🛍️ Сиқырлы дүкен</b><span>Жұлдызыңа жаңа кейіпкер мен киім ал</span></a>
       <div class="planets">${ISLANDS.map((x, i) => spot(x, i, 'card-p')).join('')}</div></div>`;
@@ -130,7 +133,7 @@
   // Суреттегі планеталардың орталықтары (977×548), ISLANDS ретімен
   const PLANETS = [[84, 155], [204, 108], [345, 117], [464, 143], [578, 153], [705, 142], [827, 170], [914, 233], [875, 328], [766, 377]];
   function spot(x, i, kind) {
-    const open = !!x.id, [px, py] = PLANETS[i];
+    const open = !!x.id, [px, py] = PLANETS[i] || [0, 0];
     let label = 'жақында';
     if (open) label = SUBJ.includes(x.id) ? topics(x.id).filter(t => best(x.id, t.n) >= 50).length + '/' + topics(x.id).length : '▶ Бастау';
     const tag = open ? 'a href="#' + x.id + '"' : 'div';
@@ -156,7 +159,7 @@
       <div class="hero-space"><img src="space.jpg" alt="" width="977" height="548"><div class="hero-t"><b>Білім әлемі</b><span>Планеталарды бағындыр да, жұлдыз жина!</span></div></div>
       <section class="todaybox"><div><h3>💡 Бүгін мен не үйрендім?</h3><select id="tsel" aria-label="Бүгінгі сабақ тақырыбы">${opts}</select><a class="other" href="#today">Басқа тоқсанның тақырыбы →</a></div><button class="big" id="tgo">👉 Сабақты бастау</button></section>
       <div class="level">⚡ ${1 + Math.floor(me.stars / 100)}-деңгей<div class="bar"><i style="width:${me.stars % 100}%"></i></div><small>${me.stars % 100}/100</small></div>
-      <div class="mgrid">${ISLANDS.map(card).join('')}</div>
+      <div class="mgrid">${['math', 'kaz', 'nat', 'lit', 'read', 'poem', 'write', 'comp', 'speak', 'eng', 'mem', 'daily'].map(id => card(ISLANDS.find(x => x.id === id))).join('')}</div>
       <div class="extra"><a href="#shop">🛍️ Сиқырлы дүкен</a><a href="#me">🏅 Марапаттарым</a><a href="teacher.html">👩‍🏫 Мұғалімге</a></div></div>`;
     $('#tgo').onclick = () => { const [id, n] = $('#tsel').value.split(':'); lesson(id, topics(id).find(t => t.n === +n)); };
   }
@@ -306,7 +309,7 @@
       play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); },
       done: o => { run = {...o, t: {n: o.topic}, list: Array(o.total), missed: []}; finish(); }});
     const own = {steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing, read: mods2.read, speak: mods2.speak, mem: mods2.mem, shop: mods2.shop, comp: mods2.comp};
-    if (Object.hasOwn(own, h)) own[h](); else if (h === 'math' || h === 'kaz') showIsland(h); else if (h === 'me') showMe(); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
+    if (Object.hasOwn(own, h)) own[h](); else if (SUBJ.includes(h)) showIsland(h); else if (h === 'me') showMe(); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
   }
   window.addEventListener('hashchange', route);
 
