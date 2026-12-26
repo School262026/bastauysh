@@ -59,7 +59,6 @@ window.MODS2 = function (ctx) {
   }
 
   // ---------- қазақша сөйлеймін ----------
-  const WORDS = [['Мысық', 'Мы-сық', '🐱', 'Мысық сүт ішті.'], ['Қоян', 'Қо-ян', '🐰', 'Қоян сәбізді жақсы көреді.'], ['Алма', 'Ал-ма', '🍎', 'Бұл қызыл, тәтті алма.'], ['Кітап', 'Кі-тап', '📚', 'Мен қызықты кітап оқыдым.'], ['Мектеп', 'Мек-теп', '🏫', 'Біздің мектеп үлкен әрі әдемі.'], ['Қарлығаш', 'Қар-лы-ғаш', '🐦', 'Қарлығаш көктемде ұшып келеді.']];
   const TASKS = [
     ['Мақалды жалғастыр: «Отан — оттан да ...»', 'ыстық', ['жылы', 'жақсы', 'биік'], 'Оттың ең күшті қасиеті қандай?'],
     ['Жұмбақ: «Қабат-қабат қаттама, ақылың болса аттама». Ол не?', 'Кітап', ['Қырыққабат', 'Көрпе', 'Сөмке'], 'Одан білім аламыз!'],
@@ -70,16 +69,32 @@ window.MODS2 = function (ctx) {
     ['Жұмбақ: «Қолы жоқ, қыламы жоқ, терезеге сурет салады». Ол не?', 'Аяз', ['Жел', 'Күн', 'Жаңбыр'], 'Қыста болады.'],
     ['Мақалды жалғастыр: «Оқу — білім ...»', 'бұлағы', ['тауы', 'үйі', 'досы'], 'Су қайдан ағады?']
   ];
-  let tab = 'words';
+  let tab = 'words', set = 0;
   function speak() {
+    const sets = window.KZ_SETS, x = sets[set];
     app.innerHTML = title('💬 Қазақша сөйлеймін') + `<div class="tabs"><button data-tab="words" class="${tab === 'words' ? 'on' : ''}">📚 Сөздерді үйрену</button><button data-tab="games" class="${tab === 'games' ? 'on' : ''}">🎯 Мақал мен жұмбақ</button></div>`
       + (tab === 'words'
-        ? `<div class="words">${WORDS.map((w, i) => `<div class="word"><div class="pic">${w[2]}</div><h3>${w[0]}</h3><small>Буын: ${w[1]}</small>${ear('kk-' + (i + 1), 'Сөз')}<p>${w[3]}</p>${ear(`kk-${i + 1}-s`, 'Сөйлем')}</div>`).join('')}</div>`
-        : `<div class="play"><div class="card end"><div class="hero">🎯</div><p>Мақал, жұмбақ, буын — 4 тапсырма</p><button class="big gold" id="go">Бастау →</button></div></div>`);
+        ? `<div class="tabs sets">${sets.map((y, i) => `<button data-set="${i}" class="${i === set ? 'on' : ''}">${y.name}</button>`).join('')}</div>
+          <div class="words">${x.words.map((w, i) => `<div class="word"><div class="pic">${w[2]}</div><h3>${w[0]}</h3><small>Буын: ${w[1]}</small>${ear(`kz-${set + 1}-${i + 1}`, 'Сөз')}<p>${w[4]}</p>${ear(`kz-${set + 1}-${i + 1}-s`, 'Сөйлем')}</div>`).join('')}</div>
+          <button class="big gold" id="check">🎯 Өзіңді тексер (5 сұрақ)</button>`
+        : `<div class="play"><div class="card end"><div class="hero">🎯</div><p>Мақал, жұмбақ, буын — 5 тапсырма</p><button class="big gold" id="go">Бастау →</button></div></div>`);
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; speak(); });
+    app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { set = +b.dataset.set; speak(); });
     if ($('#go')) $('#go').onclick = game;
+    if ($('#check')) $('#check').onclick = quiz;
   }
-  function game() { ctx.play({id: 'speak', topic: 1, mode: 'speak', list: shuffle(TASKS).slice(0, 4).map(t => qa(t[0], t[1], t[2], '', t[3])), again: game, back: speak}); }
+  function game() { ctx.play({id: 'speak', topic: 1, mode: 'speak', list: shuffle(TASKS).slice(0, 5).map(t => qa(t[0], t[1], t[2], '', t[3])), again: game, back: speak}); }
+  // сурет → сөз, дыбыс → сурет, буын саны
+  function quiz() {
+    const words = window.KZ_SETS[set].words, n = set + 1;
+    const list = shuffle(words).slice(0, 5).map((w, i) => {
+      const others = shuffle(words.filter(y => y !== w)).slice(0, 3);
+      if (i === 4) { const c = w[1].split('-').length; return qa(`«${w[0]}» сөзінде неше буын бар?`, c + ' буын', [1, 2, 3, 4].filter(k => k !== c).map(k => k + ' буын'), '', 'Дауысты дыбыстарды сана.'); }
+      return i % 2 ? qa('Тыңда да, суретін тап', `<span class="pic">${w[2]}</span>`, others.map(y => `<span class="pic">${y[2]}</span>`), ear(`kz-${n}-${words.indexOf(w) + 1}`))
+        : qa('Бұл не?', w[0], others.map(y => y[0]), `<div class="pic big-pic">${w[2]}</div>`);
+    });
+    ctx.play({id: 'speak', topic: n + 1, mode: 'speak', list, again: quiz, back: speak});
+  }
 
   // ---------- зерек бала ----------
   function mem() {

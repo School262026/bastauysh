@@ -137,7 +137,7 @@
 
   // ---------- басты беттің екі көрінісі: карточкалар немесе ғарыш ----------
   let view = localStorage.getItem('bilim_view') || 'cards';
-  const TOTAL = {read: 3, poem: 2, eng: 8, write: 11, speak: 1, mem: 2, daily: 1, comp: 3};
+  const TOTAL = {read: 3, poem: 2, eng: 8, write: 11, speak: 7, mem: 2, daily: 1, comp: 3};
   const REWARD = {daily: 10, math: 10, kaz: 10};
   function card(x) {
     const all = SUBJ.includes(x.id) ? topics(x.id).length : TOTAL[x.id];
