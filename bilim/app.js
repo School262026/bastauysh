@@ -1,4 +1,4 @@
-// «Білім әлемі»: кіру → арал-карта → арал (тақырыптар жолы) → жаттығу/сынақ → нәтиже; жеке кабинет.
+// «Білім әлемі»: кіру → қалашық → бағыт (тақырыптар жолы) → жаттығу/сынақ → нәтиже; жеке кабинет.
 (function () {
   const $ = s => document.querySelector(s), app = $('#app'), top_ = $('#top');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -35,7 +35,7 @@
   function header() {
     top_.hidden = !me;
     if (!me) return;
-    top_.innerHTML = `<a class="home" href="#map">🏝️ <span>Білім әлемі</span></a><div class="pills"><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${AVATARS[me.avatar]}</b> <span>${esc(me.name)}</span></a></div>`;
+    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills"><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${AVATARS[me.avatar]}</b> <span>${esc(me.name)}</span></a></div>`;
   }
 
   // ---------- кіру: ата-ана коды → құпиясөз (алғаш рет жасайды) → ұмытса поштаға код ----------
@@ -47,7 +47,7 @@
   }
   function panel(title, text, fields, button, submit, links) {
     header();
-    app.innerHTML = `<section class="login"><div class="hero">🏝️✨</div><h1>${title}</h1><p>${text}</p>
+    app.innerHTML = `<section class="login"><div class="hero">🏰✨</div><h1>${title}</h1><p>${text}</p>
       <form id="f" autocomplete="off">${fields}<p class="err" role="alert"></p><button class="big">${button}</button></form>
       ${links || ''}<p class="small"><a href="../">← Мектеп сайтына</a> · <a href="teacher.html">Мұғалімге</a></p></section>`;
     const f = $('#f'), btn = f.querySelector('.big'), err = f.querySelector('.err');
@@ -96,11 +96,11 @@
   function showMap() {
     const left = Math.max(0, 3 - me.today);
     app.innerHTML = `<div class="mission ${left ? '' : 'done'}">${left ? `🎯 Күннің миссиясы: тағы <b>${left}</b> тапсырма орында — <b>+20 ⭐</b>` : '🎉 Бүгінгі миссия орындалды! Жарайсың!'}<div class="bar"><i style="width:${Math.min(3, me.today) * 100 / 3}%"></i></div></div>
-      <div class="sea">${ISLANDS.map((x, i) => {
+      <h2 class="city">Білім қалашығы</h2><div class="town">${ISLANDS.map((x, i) => {
         const open = !!x.id, done = open ? topics(x.id).filter(t => best(x.id, t.n) >= 50).length : 0;
-        return `<${open ? 'a href="#' + x.id + '"' : 'div'} class="island ${open ? 'open' : 'soon'}" style="--c:${x.color};--d:${(i % 5) * .4}s">
-          <span class="land"><span class="ico">${x.icon}</span><span class="tree">${open ? '🌴' : '🔒'}</span></span>
-          <span class="name">${x.name}</span><span class="sub">${open ? done + ' / ' + topics(x.id).length + ' тақырып' : 'жақында'}</span></${open ? 'a' : 'div'}>`;
+        return `<${open ? 'a href="#' + x.id + '"' : 'div'} class="place ${open ? 'open' : 'soon'}" style="--c:${x.color};--d:${(i % 5) * .4}s">
+          <span class="art">${window.ART[i]}</span><span class="name">${x.name}</span>
+          <span class="sub">${open ? '▶ Ойнау · ' + done + '/' + topics(x.id).length : '🔒 жақында'}</span></${open ? 'a' : 'div'}>`;
       }).join('')}</div>`;
   }
 

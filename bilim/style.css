@@ -32,21 +32,22 @@ main{max-width:900px;margin:0 auto;padding:14px}
 .mission{background:#fff7dd;border:3px solid #f3d27a;border-radius:18px;padding:12px 14px;margin-bottom:14px;font-weight:800}
 .mission.done{background:#e4f7ea;border-color:#9bd8ae}
 .mission .bar{margin-top:8px;--c:var(--gold)}
-/* арал-карта */
-.sea{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;background:radial-gradient(circle at 20% 15%,#bfe8ff,#7cc6ef 55%,#4aa9dc);border-radius:28px;padding:22px 14px}
-.island{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#08324a;text-align:center}
-.island:nth-child(even){margin-top:22px}
-.land{position:relative;width:120px;height:92px;display:grid;place-items:center;animation:float 5s ease-in-out infinite;animation-delay:var(--d)}
-.land:before{content:"";position:absolute;left:6px;right:6px;top:38px;bottom:0;background:linear-gradient(#a9713f,#6d4525);border-radius:10px 10px 60px 60px}
-.land:after{content:"";position:absolute;left:0;right:0;top:24px;height:38px;border-radius:50%;background:var(--c);box-shadow:inset 0 -7px #0002,0 0 0 4px #ffffff80}
-.ico{position:relative;z-index:1;font-size:46px;margin-top:-20px}
-.tree{position:absolute;z-index:1;right:8px;top:8px;font-size:24px}
-.name{font-weight:900;margin-top:4px;background:#fff;border-radius:99px;padding:3px 10px;font-size:14px}
-.sub{font-size:12px;font-weight:800;margin-top:3px}
-.island.open:hover .land{transform:scale(1.07)}
-.island.soon{filter:grayscale(.75);opacity:.7}
-@keyframes float{50%{transform:translateY(-7px)}}
-@media(prefers-reduced-motion:reduce){.land{animation:none}*{transition:none!important}}
+/* қалашық: аспан мен төбелер үстіндегі суреттер */
+.city{text-align:center;color:var(--g)}
+.town{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 10px;padding:18px 10px 26px;border-radius:28px;
+  background:radial-gradient(circle at 12% 9%,#fff 0 26px,#ffe27a 27px 40px,#ffe27a00 62px),linear-gradient(#aee0ff 0,#e3f6ff 30%,#c6ec9e 30.5%,#9fd97a 100%)}
+.place{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#2b2240}
+.place:nth-child(even){margin-top:20px}
+.art{display:block;width:100%;max-width:180px;transition:transform .2s}
+.art svg{display:block;width:100%;height:auto}
+.open .art{animation:bob 3.5s ease-in-out infinite;animation-delay:var(--d)}
+a.place:hover .art,a.place:focus-visible .art{transform:scale(1.08)}
+.name{font-weight:900;background:#fff;border-radius:99px;padding:4px 12px;font-size:14px;box-shadow:0 3px 0 #0002}
+.sub{margin-top:7px;font-size:12px;font-weight:900;border-radius:99px;padding:3px 11px;background:#ffffffb0}
+.open .sub{background:var(--c);color:#fff;font-size:14px;box-shadow:0 3px 0 #0003}
+.soon .art{filter:saturate(.55);opacity:.8}
+@keyframes bob{50%{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){.open .art{animation:none}*{transition:none!important}}
 /* арал іші */
 .title{display:flex;align-items:center;gap:10px;background:var(--c,var(--g));color:#fff;border-radius:20px;padding:8px 14px}
 .title h2{flex:1;font-size:20px}
