@@ -11,6 +11,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, day TEXT, subject TEXT, topic INTEGER, mode TEXT, correct INTEGER, total INTEGER, stars INTEGER, ts INTEGER)',
   'CREATE INDEX IF NOT EXISTS r_sid ON results(sid, day)',
   'CREATE TABLE IF NOT EXISTS badges(sid TEXT, code TEXT, day TEXT, PRIMARY KEY(sid, code))',
+  'CREATE TABLE IF NOT EXISTS works(id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, cls TEXT, name TEXT, label TEXT, img TEXT, ts INTEGER)',
   'CREATE TABLE IF NOT EXISTS class_topics(cls TEXT, day TEXT, subject TEXT, topic INTEGER, ts INTEGER, PRIMARY KEY(cls, day, subject))',
   'CREATE TABLE IF NOT EXISTS items(sid TEXT, item TEXT, price INTEGER, worn INTEGER DEFAULT 0, PRIMARY KEY(sid, item))'
 ];
@@ -37,7 +38,7 @@ export async function onRequestPost({request, env}) {
     if (!env.DB) fail('Дерекқор әлі қосылмаған. Әкімшіге хабарлаңыз.');
     const req = await request.json().catch(() => ({}));
     if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); ready = true; }
-    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic};
+    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic, sendwork, works, delwork};
     if (!Object.hasOwn(actions, req.a)) fail('Белгісіз сұраныс');
     const fn = actions[req.a];
     return reply({ok: true, ...await fn(req, env)});
@@ -235,6 +236,31 @@ async function settopic(req, env) {
     await env.DB.prepare('INSERT OR REPLACE INTO class_topics(cls,day,subject,topic,ts) VALUES(?,?,?,?,?)').bind(cls, day, subject, topic, Date.now()).run();
   }
   return {topics: await topicsOf(env, cls, day)};
+}
+// Баланың жазған жұмысы (әдемі жазу) тек сынып жетекшісіне көрінеді, 30 күннен кейін өшеді
+const KEEP_DAYS = 30, DAY_LIMIT = 3, KEEP_LAST = 5;
+async function sendwork(req, env) {
+  const sid = await auth(req, env), img = String(req.img || ''), label = String(req.label || '').slice(0, 30), now = Date.now();
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 160000) fail('Сурет қабылданбады');
+  const a = await env.DB.prepare('SELECT name,cls FROM accounts WHERE sid=?').bind(sid).first();
+  if (!a) fail('relogin');
+  await env.DB.prepare('DELETE FROM works WHERE ts<?').bind(now - KEEP_DAYS * 864e5).run();
+  const today = await env.DB.prepare('SELECT COUNT(*) n FROM works WHERE sid=? AND ts>?').bind(sid, now - 864e5).first();
+  if (today.n >= DAY_LIMIT) fail('Бүгін жеткілікті жұмыс жібердің. Ертең жалғастыр!');
+  await env.DB.prepare('INSERT INTO works(sid,cls,name,label,img,ts) VALUES(?,?,?,?,?,?)').bind(sid, a.cls, a.name, label, img, now).run();
+  await env.DB.prepare('DELETE FROM works WHERE sid=? AND id NOT IN (SELECT id FROM works WHERE sid=? ORDER BY ts DESC LIMIT ?)').bind(sid, sid, KEEP_LAST).run();
+  return {};
+}
+async function works(req, env) {
+  const s = await staff(req, env), cls = String(req.cls || '');
+  if (!s.classes.includes(cls)) fail('Бұл сыныпқа рұқсатыңыз жоқ');
+  return {works: (await env.DB.prepare('SELECT id,name,label,img,ts FROM works WHERE cls=? AND ts>? ORDER BY ts DESC LIMIT 40').bind(cls, Date.now() - KEEP_DAYS * 864e5).all()).results};
+}
+async function delwork(req, env) {
+  const s = await staff(req, env), cls = String(req.cls || '');
+  if (!s.classes.includes(cls)) fail('Бұл сыныпқа рұқсатыңыз жоқ');
+  await env.DB.prepare('DELETE FROM works WHERE id=? AND cls=?').bind(Number(req.id) || 0, cls).run();
+  return {};
 }
 // Поштасы жоқ бала құпиясөзін ұмытса: сынып жетекшісі өшіреді, бала кодымен жаңасын жасайды. Жұлдыздары сақталады.
 async function drop(req, env) {

@@ -186,9 +186,18 @@ window.MODS = function (ctx) {
     app.querySelectorAll('[data-ink]').forEach(b => b.onclick = () => { ink = b.dataset.ink; app.querySelectorAll('[data-ink]').forEach(x => x.classList.toggle('on', x === b)); });
     $('#clear').onclick = () => { paper(); $('.say').textContent = ''; };
     $('#save').onclick = () => { const l = document.createElement('a'); l.download = `jazu-${tpl + 1}.png`; l.href = c.toDataURL('image/png'); l.click(); };
-    $('#ready').onclick = () => {
+    $('#ready').onclick = async () => {
       if (length < h) { $('.say').textContent = '✏️ Алдымен әріпті толық жазып шық.'; return; }
-      ctx.done({id: 'write', topic: tpl + 1, mode: 'write', ok: 1, total: 1, again: () => { tpl = (tpl + 1) % TEMPLATES.length; writing(); }, back: writing, note: `«${esc(TEMPLATES[tpl])}» жазылды. Ата-анаңа не мұғаліміңе көрсет!`});
+      let sent = '';
+      if (confirm('Жазғаныңды сынып жетекшіңе жібересің бе? Оны тек сынып жетекшісі көреді, 30 күннен кейін өшеді.')) {
+        try {
+          const t = document.createElement('canvas'); t.width = 480; t.height = Math.round(480 * h / w);
+          t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+          await ctx.api('sendwork', {img: t.toDataURL('image/jpeg', .6), label: TEMPLATES[tpl]});
+          sent = ' Жұмыс мұғалімге жіберілді.';
+        } catch (e) { alert(e.message); }
+      }
+      ctx.done({id: 'write', topic: tpl + 1, mode: 'write', ok: 1, total: 1, again: () => { tpl = (tpl + 1) % TEMPLATES.length; writing(); }, back: writing, note: `«${esc(TEMPLATES[tpl])}» жазылды.${sent || ' Ата-анаңа не мұғаліміңе көрсет!'}`});
     };
   }
 

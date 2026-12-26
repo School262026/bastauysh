@@ -284,3 +284,35 @@ body:has(.home-cards){min-height:100vh}
 .list button:has(.lthumb) b{flex:1}
 .lthumb{width:68px;height:68px;border-radius:16px;object-fit:cover;flex:0 0 auto;box-shadow:0 3px 10px #0003}
 .bigimg{display:block;width:min(100%,300px);aspect-ratio:1;object-fit:cover;border-radius:20px;margin:8px auto 12px;box-shadow:0 6px 18px #0004}
+
+/* барлық ішкі беттер: ғарыш фоны, жарқын карточкалар */
+body:has(#top:not([hidden])){background:radial-gradient(ellipse at 20% 0,#1d2f86 0,#0b1650 45%,#070d33 100%) fixed}
+body:has(#top:not([hidden])) .hint,body:has(#top:not([hidden])) .wait,body:has(#top:not([hidden])) .ptop>span{color:#fff}
+body:has(#top:not([hidden])) .mission{background:#13226b;border-color:#f5b82e;color:#fff}
+body:has(#top:not([hidden])) .card,body:has(#top:not([hidden])) .word,body:has(#top:not([hidden])) .nums div{box-shadow:0 8px 24px #0009,0 0 0 2px #ffffff30}
+body:has(#top:not([hidden])) .list button{box-shadow:0 5px 14px #0007}
+body:has(#top:not([hidden])) .tabs button:not(.on){background:#ffffffee}
+/* нәтиже беті */
+.card.end .hero{font-size:76px;animation:pop .7s ease both}
+.card.end h2{font-size:28px;background:linear-gradient(90deg,#f5a800,#ff5f6d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card.end .won{display:inline-block;background:linear-gradient(135deg,#ffd34d,#f5a800);color:#3a2600;border-radius:999px;padding:8px 22px;font-size:24px;font-weight:900;box-shadow:0 5px 0 #9a7410;animation:pop .6s .2s ease both}
+.badge-new{background:#fff3c4;border:2px solid #f5b82e;border-radius:14px;padding:8px;font-weight:800}
+.card.end .big#again{background:linear-gradient(135deg,#2f6fd0,#6a3ad8);box-shadow:0 5px 0 #1b3f8a}
+/* дүкен */
+.word:has(.ear){transition:transform .2s}.word:has(.ear):hover{transform:translateY(-4px)}
+/* кабинет */
+.who{background:linear-gradient(160deg,#fff,#eaf1ff)}
+.who .ava{font-size:64px;filter:drop-shadow(0 4px 6px #0005)}
+.nums div{border-top:5px solid #f5b82e}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.works figure{margin:0;background:#f4f8ff;border-radius:14px;padding:8px}
+.works img{width:100%;border-radius:10px;border:1px solid #cfd9ea;background:#fff}
+.works figcaption{font-size:14px;margin-top:6px}
+
+/* пән беті */
+.islandhero{display:block;width:100%;height:clamp(140px,26vw,230px);object-fit:cover;object-position:50% 35%;border-radius:20px;margin:12px 0 0;box-shadow:0 8px 24px #0009,0 0 0 2px #ffffff30}
+body:has(#top:not([hidden])) .path{padding:8px 0}
+body:has(#top:not([hidden])) .node .lbl{background:#fff;box-shadow:0 5px 14px #0007}
+body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}

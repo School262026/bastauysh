@@ -185,6 +185,7 @@
     const next = list.find(t => best(id, t.n) < 50);
     if (!quarter) quarter = next ? next.q : 1;
     app.innerHTML = `<div class="title" style="--c:${x.color}"><a class="back" href="#map">←</a><h2>${x.icon} ${x.name}</h2><span>${me.grade}-сынып</span></div>
+      <img class="islandhero" src="img/${id}.jpg" alt="" onerror="this.remove()">
       <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === quarter ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
       ${id === 'math' ? '<a class="today steps-link" href="#steps"><b>🧮 Есепті қадамдап шығар</b><span>Белгілісі → бірінші амал → екінші амал</span></a>' : ''}
       <div class="path" style="--c:${x.color}">${list.filter(t => t.q === quarter).map((t, i) => {
@@ -319,7 +320,7 @@
     document.querySelectorAll('.sheet').forEach(x => x.remove());
     header(); run = null; window.scrollTo(0, 0);
     const h = location.hash.slice(1);
-    mods = mods || window.MODS({app, esc, me: () => me,
+    mods = mods || window.MODS({app, esc, me: () => me, api,
       play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); },
       done: o => { run = {...o, t: {n: o.topic}, list: Array(o.total), missed: []}; finish(); }});
     mods2 = mods2 || window.MODS2({app, esc, order: mods.order, me: () => me, title: mods.title, ear: mods.ear, shuffle: mods.shuffle, sound,

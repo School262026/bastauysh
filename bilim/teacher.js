@@ -44,6 +44,15 @@
     box.querySelectorAll('[data-del]').forEach(b => b.onclick = guard(async () => { await api('settopic', {cls, subject: b.dataset.del, topic: 0}); await load(); }));
   }
 
+  // Балалардың жіберген жұмыстары (30 күн сақталады)
+  const worksPanel = guard(async cls => {
+    const j = await api('works', {cls}), box = document.createElement('div'); box.className = 'card noprint';
+    box.innerHTML = `<h3>✍️ Балалардың жұмыстары — ${esc(cls)}</h3><p>Бала «Әдемі жазу» бөлімінен жіберген жұмыстар. 30 күннен кейін автоматты түрде өшеді.</p>` + (j.works.length
+      ? `<div class="works">${j.works.map(w => `<figure><img src="${esc(w.img)}" alt=""><figcaption><b>${esc(w.name)}</b> · ${esc(w.label)}<br><small>${new Date(w.ts).toLocaleString('kk-KZ')}</small> <button class="link" data-wdel="${w.id}">өшіру</button></figcaption></figure>`).join('')}</div>` : '<p>Әзірге жұмыс жоқ.</p>');
+    out.append(box);
+    box.querySelectorAll('[data-wdel]').forEach(b => b.onclick = guard(async () => { await api('delwork', {cls, id: +b.dataset.wdel}); await load(); }));
+  });
+
   async function load() {
     const cls = $('#cls').value, j = await api('roster', {cls}), n = j.students.filter(s => s.joined).length;
     out.innerHTML = `<div class="card"><p>${j.students.length} оқушының <b>${n}</b>-і кірді. <button class="link noprint" id="print">🖨️ Басып шығару</button></p>
@@ -51,6 +60,7 @@
       ${j.students.map(s => `<tr><td>${esc(s.name)}</td><td>${s.joined ? '✓' : '—'}</td><td>${s.stars}</td><td>${s.sets}</td><td>${esc(s.last) || '—'}</td><td class="noprint">${s.joined ? `<button class="link" data-s="${esc(s.sid)}" data-n="${esc(s.name)}">паролін өшіру</button>` : ''}</td></tr>`).join('')}</table></div>`;
     $('#print').onclick = () => window.print();
     topicPanel(cls, j);
+    worksPanel(cls);
     $('#print').onclick = () => window.print();
     out.querySelectorAll('[data-s]').forEach(b => b.onclick = guard(async () => { if (confirm(b.dataset.n + ': құпиясөзі өшірілсін бе? Бала кодымен кіріп, жаңасын жасайды. Жұлдыздары сақталады.')) { await api('drop', {cls, sid: b.dataset.s}); await load(); } }));
   }
