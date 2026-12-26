@@ -205,3 +205,5 @@ body:has(.space) .mission{margin-bottom:12px}
 .spot.open:hover>.ico{transform:scale(1.15) rotate(-4deg)}
 .card-p i{display:flex;align-items:center;justify-content:center}
 .card-p i .ico{width:58px;height:58px}
+
+.tabs.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
