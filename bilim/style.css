@@ -184,3 +184,24 @@ body:has(.space) .mission{margin-bottom:12px}
 /* жазуы планетаның үстінде тұратындар: зымыранды және көрші планетаны жаппау үшін */
 .spot.up span{top:auto;bottom:90%}
 .planets .card-p{margin:0;transform:none}
+
+/* мәнерлеп оқу, жұптар, дүкен */
+.clock{font-size:2rem;font-weight:800;color:#0f766e;margin:6px 0}
+.text{background:#fffbeb;border:2px solid #fde68a;border-radius:18px;padding:16px;font-size:1.25rem;line-height:1.7;font-weight:600;text-align:left;margin-bottom:12px}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;margin:0 auto}
+.memory button{aspect-ratio:1;border:4px solid #fff;border-radius:18px;background:#6366f1;color:#fff;font-size:2rem;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #0003}
+.memory button.open{background:#fff;color:#222}
+.memory button.got{background:#dcfce7}
+.pill sup{font-size:.7em}button.pill{border:0;cursor:pointer;font:inherit;color:inherit}
+.ava sup{font-size:.55em}
+.ear:disabled{opacity:.45;cursor:default}
+.spot.shop{width:11%}.spot.shop span{background:#7c3aed;color:#fff;top:90%}
+@media (min-width:760px){.shop-m{display:none!important}}
+.shop-m{display:block;margin-top:10px}
+
+/* планета үстіндегі суретшелер */
+.ico{filter:drop-shadow(0 3px 5px #0007);pointer-events:none}
+.spot>.ico{position:absolute;left:18%;top:18%;width:64%;height:64%;transition:transform .25s}
+.spot.open:hover>.ico{transform:scale(1.15) rotate(-4deg)}
+.card-p i{display:flex;align-items:center;justify-content:center}
+.card-p i .ico{width:58px;height:58px}

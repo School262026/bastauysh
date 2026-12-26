@@ -1,15 +1,17 @@
 // «Білім әлемі» сервері (Cloudflare Pages Function + D1). Барлық рұқсат осы жерде тексеріледі.
 // Қызметкер паролі сайттың негізгі серверінде (Apps Script) тексеріледі; мұнда сақталмайды.
 const APPS = 'https://script.google.com/macros/s/AKfycbzINkM8b7D-_gAe6NdUf9j2ZnQPzlqSBKWM_yuBeXIqD3b52ak48Lccc3csedH5y5jJ/exec';
-const SUBJECTS = ['math', 'kaz', 'daily', 'steps', 'poem', 'eng', 'write'], SIZE = {train: 8, test: 10, game: 6, quiz: 5, steps: 3, poem: 4, eng: 5, write: 1};
-const OWN = ['steps', 'poem', 'eng', 'write'];   // бұл бөлімдерде режим бөлім атымен бірдей
-const AVATARS = 12, SESSION = 90 * 864e5;
+const SUBJECTS = ['math', 'kaz', 'daily', 'steps', 'poem', 'eng', 'write', 'read', 'speak', 'mem'], SIZE = {train: 8, test: 10, game: 6, quiz: 5, steps: 3, poem: 4, eng: 5, write: 1, read: 3, speak: 4, mem: 6};
+const PRICES = {a12: 40, a13: 50, a14: 60, a15: 80, bow: 30, hat: 50, glasses: 60, crown: 100}, FREE = 12;   // дүкен
+const OWN = ['steps', 'poem', 'eng', 'write', 'read', 'speak', 'mem'];   // бұл бөлімдерде режим бөлім атымен бірдей
+const AVATARS = 16, SESSION = 90 * 864e5;
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS accounts(sid TEXT PRIMARY KEY, code TEXT UNIQUE, salt TEXT, hash TEXT, name TEXT, cls TEXT, avatar INTEGER DEFAULT 0, stars INTEGER DEFAULT 0, streak INTEGER DEFAULT 0, last_day TEXT, fails INTEGER DEFAULT 0, locked INTEGER DEFAULT 0, created INTEGER)',
   'CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, sid TEXT, exp INTEGER)',
   'CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, day TEXT, subject TEXT, topic INTEGER, mode TEXT, correct INTEGER, total INTEGER, stars INTEGER, ts INTEGER)',
   'CREATE INDEX IF NOT EXISTS r_sid ON results(sid, day)',
-  'CREATE TABLE IF NOT EXISTS badges(sid TEXT, code TEXT, day TEXT, PRIMARY KEY(sid, code))'
+  'CREATE TABLE IF NOT EXISTS badges(sid TEXT, code TEXT, day TEXT, PRIMARY KEY(sid, code))',
+  'CREATE TABLE IF NOT EXISTS items(sid TEXT, item TEXT, price INTEGER, worn INTEGER DEFAULT 0, PRIMARY KEY(sid, item))'
 ];
 let ready = false;
 
@@ -30,7 +32,7 @@ export async function onRequestPost({request, env}) {
     if (!env.DB) fail('Дерекқор әлі қосылмаған. Әкімшіге хабарлаңыз.');
     const req = await request.json().catch(() => ({}));
     if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); ready = true; }
-    const actions = {check, create, login, forgot, reset, me, result, avatar, logout, roster, drop};
+    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop};
     if (!Object.hasOwn(actions, req.a)) fail('Белгісіз сұраныс');
     const fn = actions[req.a];
     return reply({ok: true, ...await fn(req, env)});
@@ -126,7 +128,8 @@ async function profile(env, sid) {
   const badges = (await env.DB.prepare('SELECT code FROM badges WHERE sid=?').bind(sid).all()).results.map(x => x.code);
   const t = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=? AND day=? AND stars>0').bind(sid, today).first();
   const all = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=?').bind(sid).first();
-  return {name: a.name, cls: a.cls, grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
+  const own = (await env.DB.prepare('SELECT item,price,worn FROM items WHERE sid=?').bind(sid).all()).results;
+  return {balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
     streak: a.last_day === today || a.last_day === yesterday ? a.streak : 0, today: t.n, sets: all.n, best, badges};
 }
 async function me(req, env) { return {me: await profile(env, await auth(req, env))}; }
@@ -134,7 +137,24 @@ async function logout(req, env) { await env.DB.prepare('DELETE FROM sessions WHE
 async function avatar(req, env) {
   const sid = await auth(req, env), n = Number(req.avatar);
   if (!Number.isInteger(n) || n < 0 || n >= AVATARS) fail('Кейіпкер табылмады');
+  if (n >= FREE && !await owns(env, sid, 'a' + n)) fail('Бұл кейіпкерді алдымен дүкеннен ал');
   await env.DB.prepare('UPDATE accounts SET avatar=? WHERE sid=?').bind(n, sid).run();
+  return {me: await profile(env, sid)};
+}
+// Дүкен: баланс = жиналған жұлдыз − сатып алынғандардың бағасы (деңгей төмендемейді)
+const owns = (env, sid, item) => env.DB.prepare('SELECT 1 x FROM items WHERE sid=? AND item=?').bind(sid, item).first();
+async function buy(req, env) {
+  const sid = await auth(req, env), item = String(req.item || '');
+  if (!Object.hasOwn(PRICES, item)) fail('Мұндай зат жоқ');
+  // бір сұраныспен тексеріп жазамыз: қатар басылса да баланстан артық кетпейді
+  await env.DB.prepare('INSERT OR IGNORE INTO items(sid,item,price) SELECT ?1,?2,?3 WHERE (SELECT stars FROM accounts WHERE sid=?1) - COALESCE((SELECT SUM(price) FROM items WHERE sid=?1),0) >= ?3').bind(sid, item, PRICES[item]).run();
+  if (!await owns(env, sid, item)) fail('Жұлдыз жетпейді');
+  return {me: await profile(env, sid)};
+}
+async function wear(req, env) {
+  const sid = await auth(req, env), item = String(req.item || '');
+  if (item && (/^a\d/.test(item) || !await owns(env, sid, item))) fail('Бұл зат сенде жоқ');
+  await env.DB.prepare('UPDATE items SET worn=(item=?) WHERE sid=?').bind(item, sid).run();
   return {me: await profile(env, sid)};
 }
 // 1 тапсырма жинағы = 5 жұлдыз (сынақта жартысы дұрыс болуы керек), қатесіз +5, күніне 3 жинақ = +20.

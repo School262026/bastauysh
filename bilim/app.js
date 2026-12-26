@@ -3,25 +3,42 @@
   const $ = s => document.querySelector(s), app = $('#app'), top_ = $('#top');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const cap = s => { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const AVATARS = ['🦊', '🐼', '🦁', '🐯', '🐰', '🐸', '🦄', '🐧', '🐨', '🦉', '🐬', '🐲'];
+  const AVATARS = ['🦊', '🐼', '🦁', '🐯', '🐰', '🐸', '🦄', '🐧', '🐨', '🦉', '🐬', '🐲', '🚀', '🦖', '🐙', '🧚'];   // соңғы төртеуі дүкеннен алынады
+  const FREE = 12, WEAR = {bow: '🎀', hat: '🎩', glasses: '🕶️', crown: '👑'};
+  const face = () => AVATARS[me.avatar] + (me.wear ? `<sup>${WEAR[me.wear]}</sup>` : '');
   const ISLANDS = [
     {id: 'math', name: 'Математика әлемі', icon: '🔢', color: '#ff9f43'},
     {id: 'kaz', name: 'Қазақ тілі', icon: '🔤', color: '#2e9e6b'},
-    {name: 'Мәнерлеп оқу', icon: '📖', color: '#4aa3df'},
+    {id: 'read', name: 'Мәнерлеп оқу', icon: '📖', color: '#4aa3df'},
     {id: 'poem', name: 'Тақпақ жаттаймын', icon: '🎤', color: '#e0699a'},
     {id: 'write', name: 'Әдемі жазу', icon: '✏️', color: '#9b7ede'},
     {name: 'Түсініп оқу', icon: '📚', color: '#3bb8a8'},
-    {name: 'Өз ойыңды жеткіз', icon: '💬', color: '#f2784b'},
+    {id: 'speak', name: 'Қазақша сөйлеймін', icon: '💬', color: '#f2784b'},
     {id: 'eng', name: 'English World', icon: '🌍', color: '#5b7cfa'},
-    {name: 'Зерек бала', icon: '🧩', color: '#c9a227'},
+    {id: 'mem', name: 'Зерек бала', icon: '🧩', color: '#c9a227'},
     {id: 'daily', name: 'Күнделікті сынақ', icon: '🏆', color: '#d9534f'}
   ];
   const BADGES = {first: ['🌱', 'Алғашқы қадам'], flawless: ['💎', 'Қатесіз'], week: ['🔥', '7 күн қатарынан'], five: ['🧭', '5 тақырып меңгерілді'], test: ['🏅', 'Сынақ шебері']};
   const PRAISE = ['Жарайсың!', 'Керемет!', 'Тамаша!', 'Дәл таптың!'], TRY = ['Тағы бір рет байқап көр!', 'Сенің қолыңнан келеді!', 'Асықпай ойлан, тағы көр!'];
   const SUBJ = ['math', 'kaz'];   // тоқсандық тақырыптары бар пәндер
-  let mods = null;
+  let mods = null, mods2 = null;
   let token = localStorage.getItem('bilim_t') || '', me = null, run = null, quarter = 0;
 
+  // дыбыс эффектілері (Web Audio), өшіруге болады
+  let ac = null, mute = localStorage.getItem('bilim_mute') === '1';
+  const TUNES = {ok: [660, 880], no: [240, 200], win: [523, 659, 784, 1047]};
+  function sound(kind) {
+    if (mute) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+      TUNES[kind].forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11;
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .2);
+      });
+    } catch (e) {}
+  }
   async function api(a, body) {
     let j;
     try { const r = await fetch('/api/bilim', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({a, token, ...body})}); j = await r.json(); }
@@ -37,7 +54,8 @@
   function header() {
     top_.hidden = !me;
     if (!me) return;
-    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills"><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${AVATARS[me.avatar]}</b> <span>${esc(me.name)}</span></a></div>`;
+    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills"><button class="pill" id="snd" aria-label="Дыбыс">${mute ? '🔇' : '🔊'}</button><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${face()}</b> <span>${esc(me.name)}</span></a></div>`;
+    $('#snd').onclick = () => { mute = !mute; localStorage.setItem('bilim_mute', mute ? '1' : '0'); header(); };
   }
 
   // ---------- кіру: ата-ана коды → құпиясөз (алғаш рет жасайды) → ұмытса поштаға код ----------
@@ -99,9 +117,11 @@
     const left = Math.max(0, 3 - me.today);
     app.innerHTML = `<div class="mission ${left ? '' : 'done'}">${left ? `🎯 Күннің миссиясы: тағы <b>${left}</b> тапсырма орында — <b>+20 ⭐</b>` : '🎉 Бүгінгі миссия орындалды! Жарайсың!'}<div class="bar"><i style="width:${Math.min(3, me.today) * 100 / 3}%"></i></div></div>
       <div class="space"><div class="sky"><img src="space.jpg" alt="Ғарыш: білім планеталары" width="977" height="548">
+        <a class="spot rocket shop" href="#shop" style="--x:412;--y:400"><span>🛍️ Сиқырлы дүкен</span></a>
         <a class="spot rocket" href="#today" style="--x:533;--y:252"><span>💡 Бүгін мен не үйрендім?</span></a>
         ${ISLANDS.map((x, i) => spot(x, i, 'spot')).join('')}</div>
       <a class="today" href="#today"><b>💡 Бүгін мен не үйрендім?</b><span>Сабақта өткен тақырыпты таңда: ойын, жаттығу, 5 сұрақ</span></a>
+      <a class="today shop-m" href="#shop"><b>🛍️ Сиқырлы дүкен</b><span>Жұлдызыңа жаңа кейіпкер мен киім ал</span></a>
       <div class="planets">${ISLANDS.map((x, i) => spot(x, i, 'card-p')).join('')}</div></div>`;
   }
   // Суреттегі планеталардың орталықтары (977×548), ISLANDS ретімен
@@ -111,7 +131,7 @@
     let label = 'жақында';
     if (open) label = SUBJ.includes(x.id) ? topics(x.id).filter(t => best(x.id, t.n) >= 50).length + '/' + topics(x.id).length : '▶ Бастау';
     const tag = open ? 'a href="#' + x.id + '"' : 'div';
-    return `<${tag} class="${kind} place ${open ? 'open' : 'soon'} ${[3, 6, 7].includes(i) ? 'up' : ''}" style="--x:${px};--y:${py}">${kind === 'card-p' ? '<i></i>' : ''}<span><b>${x.name}</b><small>${open ? label : '🔒 ' + label}</small></span></${open ? 'a' : 'div'}>`;
+    return `<${tag} class="${kind} place ${open ? 'open' : 'soon'} ${[3, 6, 7].includes(i) ? 'up' : ''}" style="--x:${px};--y:${py}">${kind === 'card-p' ? '<i>' + (window.ICONS[x.id] || '') + '</i>' : window.ICONS[x.id] || ''}<span><b>${x.name}</b><small>${open ? label : '🔒 ' + label}</small></span></${open ? 'a' : 'div'}>`;
   }
 
   function showIsland(id) {
@@ -203,8 +223,9 @@
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (locked) return;
       const ok = +b.dataset.i === q.a;
+      if (soft) sound(ok ? 'ok' : 'no');
       if (ok) { locked = true; b.classList.add('ok'); if (first) r.ok++; say.textContent = '🌟 ' + PRAISE[r.i % PRAISE.length]; next.hidden = false; }
-      else if (soft) { first = false; b.classList.add('no'); b.disabled = true; say.textContent = '💪 ' + TRY[r.i % TRY.length]; }
+      else if (soft) { first = false; b.classList.add('no'); b.disabled = true; say.textContent = '💪 ' + TRY[r.i % TRY.length] + (q.hint ? ' Кеңес: ' + q.hint : ''); }
       else { locked = true; b.classList.add('pick'); r.missed.push(q); say.textContent = 'Жауабың қабылданды'; next.hidden = false; }
       if (!soft && ok) { b.classList.remove('ok'); b.classList.add('pick'); say.textContent = 'Жауабың қабылданды'; }
     });
@@ -215,7 +236,7 @@
     let j = null, err = '';
     try { j = await api('result', {subject: r.id, topic: r.t.n, mode: r.mode, correct: r.ok, total: r.list.length}); me = j.me; }
     catch (e) { err = e.message; if (!token) return; }
-    header();
+    header(); if (j && j.stars) sound('win');
     const p = Math.round(r.ok * 100 / r.list.length);
     app.innerHTML = `<div class="play"><div class="card end">
       <div class="hero">${p >= 80 ? '🎉' : p >= 50 ? '👏' : '💪'}</div>
@@ -233,11 +254,11 @@
   function showMe() {
     const level = 1 + Math.floor(me.stars / 100), into = me.stars % 100;
     app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>Менің кабинетім</h2><span>${esc(me.cls)} сыныбы</span></div>
-      <div class="cab"><section class="card who"><div class="ava">${AVATARS[me.avatar]}</div><h3>${esc(me.name)}</h3><p>${level}-деңгей</p><div class="bar"><i style="width:${into}%"></i></div><small>келесі деңгейге ${100 - into} ⭐</small></section>
+      <div class="cab"><section class="card who"><div class="ava">${face()}</div><h3>${esc(me.name)}</h3><p>${level}-деңгей</p><div class="bar"><i style="width:${into}%"></i></div><small>келесі деңгейге ${100 - into} ⭐</small></section>
       <section class="nums"><div><b>⭐ ${me.stars}</b>жұлдыз</div><div><b>✅ ${me.sets}</b>тапсырма</div><div><b>🔥 ${me.streak}</b>күн қатарынан</div></section>
       <section class="card"><h3>Менің дамуым</h3>${ISLANDS.filter(x => SUBJ.includes(x.id)).map(x => { const all = topics(x.id), d = all.filter(t => best(x.id, t.n) >= 50).length; return `<div class="row"><span>${x.icon} ${x.name}</span><div class="bar" style="--c:${x.color}"><i style="width:${all.length ? d * 100 / all.length : 0}%"></i></div><small>${d}/${all.length}</small></div>`; }).join('')}</section>
       <section class="card"><h3>Марапаттарым</h3><div class="badges">${Object.entries(BADGES).map(([c, [i, n]]) => `<div class="${me.badges.includes(c) ? '' : 'off'}"><b>${i}</b>${n}</div>`).join('')}</div></section>
-      <section class="card"><h3>Кейіпкерімді таңдаймын</h3><div class="avas">${AVATARS.map((a, i) => `<button class="${i === me.avatar ? 'on' : ''}" data-i="${i}">${a}</button>`).join('')}</div></section>
+      <section class="card"><h3>Кейіпкерімді таңдаймын</h3><div class="avas">${AVATARS.map((a, i) => i < FREE || me.items.includes('a' + i) ? `<button class="${i === me.avatar ? 'on' : ''}" data-i="${i}">${a}</button>` : '').join('')}</div><a class="link" href="#shop">🛍️ Сиқырлы дүкен</a></section>
       <button class="link" id="exit">Шығу</button></div>`;
     app.querySelectorAll('.avas button').forEach(b => b.onclick = async () => { try { me = (await api('avatar', {avatar: +b.dataset.i})).me; header(); showMe(); } catch (e) { alert(e.message); } });
     $('#exit').onclick = async () => { try { await api('logout'); } catch (e) {} signOut(); };
@@ -251,7 +272,11 @@
     mods = mods || window.MODS({app, esc, me: () => me,
       play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); },
       done: o => { run = {...o, t: {n: o.topic}, list: Array(o.total), missed: []}; finish(); }});
-    const own = {steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing};
+    mods2 = mods2 || window.MODS2({app, esc, me: () => me, title: mods.title, ear: mods.ear, shuffle: mods.shuffle, sound,
+      save: async (a, body) => { me = (await api(a, body)).me; header(); },
+      play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); },
+      done: o => { run = {...o, t: {n: o.topic}, list: Array(o.total), missed: []}; finish(); }});
+    const own = {steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing, read: mods2.read, speak: mods2.speak, mem: mods2.mem, shop: mods2.shop};
     if (Object.hasOwn(own, h)) own[h](); else if (h === 'math' || h === 'kaz') showIsland(h); else if (h === 'me') showMe(); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
   }
   window.addEventListener('hashchange', route);

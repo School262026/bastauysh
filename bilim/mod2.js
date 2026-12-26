@@ -1,0 +1,118 @@
+// «Білім әлемі»: мәнерлеп оқу, қазақша сөйлеймін, зерек бала, сиқырлы дүкен.
+window.MODS2 = function (ctx) {
+  const {app, esc, title, ear, shuffle} = ctx, $ = s => app.querySelector(s);
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const qa = (q, right, wrong, v, hint) => { const o = shuffle([right, ...wrong]); return {q, v: v || '', o, a: o.indexOf(right), hint}; };
+
+  // ---------- мәнерлеп оқу ----------
+  const TEXTS = [
+    {t: 'Менің досым', body: 'Менің досымның аты Әлия. Біз бір сыныпта оқимыз. Әлия өте мейірімді қыз. Ол кітап оқығанды жақсы көреді. Сабақтан кейін екеуміз аулада ойнаймыз. Кешке үй тапсырмасын орындаймыз.',
+      q: [['Досының аты кім?', 'Әлия', ['Айнұр', 'Мадина', 'Аружан']], ['Әлия нені жақсы көреді?', 'Кітап оқуды', ['Ән салуды', 'Сурет салуды', 'Жүгіруді']], ['Сабақтан кейін олар қайда ойнайды?', 'Аулада', ['Саябақта', 'Мектепте', 'Дүкенде']]]},
+    {t: 'Ақылды қарлығаш', body: 'Көктем келді. Қарлығаштар жылы жақтан ұшып келді. Олар мектеп ауласындағы ескі ағаштың бұтағына ұя сала бастады. Балалар оларды қызықтап қарап тұрды. Айнұр мен Марат ұяға тиіспеу керек екенін айтты. Қарлығаш — адамның досы. Ол егін мен бау-бақшаны зиянды жәндіктерден қорғайды.',
+      q: [['Қарлығаштар қай мезгілде ұшып келді?', 'Көктемде', ['Қыста', 'Күзде', 'Жазда']], ['Олар ұяны қайда сала бастады?', 'Ағаштың бұтағына', ['Үйдің төбесіне', 'Терезе алдына', 'Жердің үстіне']], ['Қарлығаш адамға қандай пайда әкеледі?', 'Зиянды жәндіктерден қорғайды', ['Ән салады', 'Жеміс әкеледі', 'Үй күзетеді']]]},
+    {t: 'Су — тіршілік көзі', body: 'Су — тіршіліктің көзі. Адам, жануар және өсімдік сусыз өмір сүре алмайды. Біз суды ішеміз, онымен жуынамыз, тамақ пісіреміз. Жер бетінде су көп болғанымен, ішуге жарамды тұщы су аз. Сондықтан әр тамшы суды үнемдеу керек. Тіс жуғанда шүмекті жауып қой. Өзен мен көлге қоқыс тастама.',
+      q: [['Жер бетінде қандай су аз?', 'Тұщы су', ['Тұзды су', 'Жылы су', 'Теңіз суы']], ['Тіс жуғанда не істеу керек?', 'Шүмекті жауып қою', ['Суды ағызып қою', 'Ыстық су ашу', 'Шелек толтыру']], ['Мәтіннің негізгі ойы қандай?', 'Суды үнемдеп, таза сақтау керек', ['Суда ойнау қызық', 'Су өте көп', 'Өзенде балық бар']]]}
+  ];
+  function read() {
+    app.innerHTML = title('📖 Мәнерлеп оқы') + `<p class="hint">Мәтінді таңда. «Бастау» басылғанда уақыт жүреді, дауыстап әрі мәнерлеп оқы.</p>
+      <div class="list">${TEXTS.map((x, i) => `<button data-n="${i}"><b>${x.t}</b><span>${x.body.match(/[^\s—]+/g).length} сөз</span></button>`).join('')}</div>`;
+    app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => reading(+b.dataset.n));
+  }
+  function reading(n) {
+    const x = TEXTS[n], words = x.body.match(/[^\s—]+/g).length;
+    app.innerHTML = title('📖 Мәнерлеп оқы') + `<div class="play"><div class="card end"><h3>«${x.t}»</h3><div class="clock">00:00</div>
+      <div class="text" hidden>${x.body}</div><button class="big" id="go">▶ Оқуды бастау</button></div></div>`;
+    let from = 0, timer = 0;
+    $('#go').onclick = () => {
+      const clock = $('.clock');
+      if (!from) {
+        from = Date.now(); $('.text').hidden = false; $('#go').textContent = '⏹ Оқып болдым!';
+        timer = setInterval(() => { if (!clock.isConnected) return clearInterval(timer); const s = Math.floor((Date.now() - from) / 1000); clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
+        return;
+      }
+      clearInterval(timer);
+      const sec = Math.max(1, Math.round((Date.now() - from) / 1000)), wpm = Math.round(words * 60 / sec);
+      const speed = wpm > 220 ? 'Өте жылдам! Әр сөзді анық оқып шыққаныңды тексер.' : `Жылдамдығың: <b>${wpm}</b> сөз/мин.`;
+      app.innerHTML = title('📖 Мәнерлеп оқы') + `<div class="play"><div class="card end"><div class="hero">⏱️</div><h3>${speed}</h3><p>${words} сөз, ${sec} секунд</p><button class="big gold" id="ask">Түсінгенімді тексеру →</button></div></div>`;
+      $('#ask').onclick = () => ctx.play({id: 'read', topic: n + 1, mode: 'read', list: x.q.map(q => qa(q[0], q[1], q[2], '', 'Мәтінді еске түсір.')), again: () => reading(n), back: read});
+    };
+  }
+
+  // ---------- қазақша сөйлеймін ----------
+  const WORDS = [['Мысық', 'Мы-сық', '🐱', 'Мысық сүт ішті.'], ['Қоян', 'Қо-ян', '🐰', 'Қоян сәбізді жақсы көреді.'], ['Алма', 'Ал-ма', '🍎', 'Бұл қызыл, тәтті алма.'], ['Кітап', 'Кі-тап', '📚', 'Мен қызықты кітап оқыдым.'], ['Мектеп', 'Мек-теп', '🏫', 'Біздің мектеп үлкен әрі әдемі.'], ['Қарлығаш', 'Қар-лы-ғаш', '🐦', 'Қарлығаш көктемде ұшып келеді.']];
+  const TASKS = [
+    ['Мақалды жалғастыр: «Отан — оттан да ...»', 'ыстық', ['жылы', 'жақсы', 'биік'], 'Оттың ең күшті қасиеті қандай?'],
+    ['Жұмбақ: «Қабат-қабат қаттама, ақылың болса аттама». Ол не?', 'Кітап', ['Қырыққабат', 'Көрпе', 'Сөмке'], 'Одан білім аламыз!'],
+    ['«Қарлығаш» сөзінде неше буын бар?', '3 буын', ['2 буын', '4 буын', '1 буын'], 'Дауысты дыбыстарды сана.'],
+    ['Жалғастыр: «Еңбек етсең ерінбей, тояды қарның ...»', 'тіленбей', ['ойнамай', 'жүгірмей', 'күлмей'], 'Ешкімнен сұрамай тойсаң, қалай айтасың?'],
+    ['Мақалды жалғастыр: «Білекті бірді жығады, білімді ... жығады».', 'мыңды', ['екіні', 'онды', 'бесті'], 'Білім өте күшті!'],
+    ['«Мектеп» сөзінде неше буын бар?', '2 буын', ['1 буын', '3 буын', '4 буын'], 'Дауысты дыбыстарды сана.'],
+    ['Жұмбақ: «Қолы жоқ, қыламы жоқ, терезеге сурет салады». Ол не?', 'Аяз', ['Жел', 'Күн', 'Жаңбыр'], 'Қыста болады.'],
+    ['Мақалды жалғастыр: «Оқу — білім ...»', 'бұлағы', ['тауы', 'үйі', 'досы'], 'Су қайдан ағады?']
+  ];
+  let tab = 'words';
+  function speak() {
+    app.innerHTML = title('💬 Қазақша сөйлеймін') + `<div class="tabs"><button data-tab="words" class="${tab === 'words' ? 'on' : ''}">📚 Сөздерді үйрену</button><button data-tab="games" class="${tab === 'games' ? 'on' : ''}">🎯 Мақал мен жұмбақ</button></div>`
+      + (tab === 'words'
+        ? `<div class="words">${WORDS.map((w, i) => `<div class="word"><div class="pic">${w[2]}</div><h3>${w[0]}</h3><small>Буын: ${w[1]}</small>${ear('kk-' + (i + 1), 'Сөз')}<p>${w[3]}</p>${ear(`kk-${i + 1}-s`, 'Сөйлем')}</div>`).join('')}</div>`
+        : `<div class="play"><div class="card end"><div class="hero">🎯</div><p>Мақал, жұмбақ, буын — 4 тапсырма</p><button class="big gold" id="go">Бастау →</button></div></div>`);
+    app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; speak(); });
+    if ($('#go')) $('#go').onclick = game;
+  }
+  function game() { ctx.play({id: 'speak', topic: 1, mode: 'speak', list: shuffle(TASKS).slice(0, 4).map(t => qa(t[0], t[1], t[2], '', t[3])), again: game, back: speak}); }
+
+  // ---------- зерек бала ----------
+  function mem() {
+    app.innerHTML = title('🧩 Зерек бала') + `<div class="play"><div class="card end"><button class="big" id="pairs">🃏 Жұптарды тап <small>есте сақтау</small></button><button class="big gold" id="logic">🧠 Ойлан тап <small>артық зат және сандар қатары, 6 сұрақ</small></button></div></div>`;
+    $('#pairs').onclick = pairs; $('#logic').onclick = logic;
+  }
+  function pairs() {
+    const pics = shuffle(['🍎', '🚀', '🐼', '⭐', '📚', '🎨', '⚽', '🐬', '🌷', '🎈']).slice(0, 6), cards = shuffle([...pics, ...pics]);
+    let open = [], found = 0, moves = 0;
+    app.innerHTML = title('🃏 Жұптарды тап') + `<p class="hint">Бірдей екі суретті тап. <b id="score">0 / 6</b></p><div class="memory">${cards.map((_, i) => `<button data-i="${i}" aria-label="Карточка ${i + 1}">?</button>`).join('')}</div>`;
+    app.querySelectorAll('.memory button').forEach(b => b.onclick = () => {
+      if (open.length === 2 || b.classList.contains('open')) return;
+      b.classList.add('open'); b.textContent = cards[+b.dataset.i]; open.push(b);
+      if (open.length < 2) return;
+      moves++;
+      const [x, y] = open;
+      if (x.textContent === y.textContent) {
+        open = []; x.classList.add('got'); y.classList.add('got'); ctx.sound('ok'); $('#score').textContent = ++found + ' / 6';
+        if (found === 6) setTimeout(() => { if (x.isConnected) ctx.done({id: 'mem', topic: 1, mode: 'mem', ok: moves <= 10 ? 6 : 5, total: 6, again: pairs, back: mem, note: `Барлық жұпты <b>${moves}</b> жүрісте таптың!`}); }, 700);
+      } else setTimeout(() => { x.classList.remove('open'); y.classList.remove('open'); x.textContent = y.textContent = '?'; open = []; }, 800);
+    });
+  }
+  const ODD = [[['🍎', '🍌', '🍐'], '🚗'], [['🐶', '🐱', '🐮'], '🌳'], [['✏️', '📏', '📘'], '🍩'], [['🚌', '🚲', '✈️'], '🛏️'], [['🌹', '🌷', '🌻'], '🐟'], [['👕', '👖', '🧦'], '🥄'], [['⚽', '🏀', '🎾'], '🎻']];
+  function logic() {
+    const list = shuffle(ODD).slice(0, 3).map(([same, other]) => qa('Қайсысы артық?', other, same, '', 'Үшеуі бір топқа жатады.'));
+    for (let i = 0; i < 3; i++) {
+      const d = rnd(2, 5), s = rnd(1, 10), r = s + d * 4;
+      list.push(qa('Сандар қатарын жалғастыр', String(r), [String(r + 1), String(r - 1), String(r + d)], `<div class="verse one">${[0, 1, 2, 3].map(k => s + d * k).join(', ')}, …</div>`, 'Әр сан қаншаға өсіп жатыр?'));
+    }
+    ctx.play({id: 'mem', topic: 2, mode: 'mem', list: shuffle(list), again: logic, back: mem});
+  }
+
+  // ---------- сиқырлы дүкен ----------
+  const GOODS = [['a12', 'Зымыран', '🚀', 40], ['a13', 'Динозавр', '🦖', 50], ['a14', 'Сегізаяқ', '🐙', 60], ['a15', 'Пері қыз', '🧚', 80], ['bow', 'Бантик', '🎀', 30], ['hat', 'Қалпақ', '🎩', 50], ['glasses', 'Көзілдірік', '🕶️', 60], ['crown', 'Тәж', '👑', 100]];
+  function shop() {
+    const me = ctx.me();
+    app.innerHTML = title('🛍️ Сиқырлы дүкен') + `<p class="hint">Жұмсауға болатын жұлдыз: <b>⭐ ${me.balance}</b>. Сатып алу деңгейіңді төмендетпейді.</p>
+      <div class="words">${GOODS.map(([id, name, pic, price]) => {
+        const has = me.items.includes(id), av = id[0] === 'a' && id.length === 3, on = av ? me.avatar === +id.slice(1) : me.wear === id;
+        return `<div class="word"><div class="pic">${pic}</div><h3>${name}</h3><button class="ear" data-id="${id}" ${!has && me.balance < price ? 'disabled' : ''}>${has ? (on ? (av ? '✓ Таңдалды' : 'Шешу') : 'Кию') : '⭐ ' + price}</button></div>`;
+      }).join('')}</div>`;
+    app.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.id, me = ctx.me(), av = id[0] === 'a' && id.length === 3;
+      if (!me.items.includes(id) && !confirm(`Сатып аласың ба? Бағасы ⭐ ${GOODS.find(g => g[0] === id)[3]}`)) return;
+      b.disabled = true;
+      try {
+        if (!me.items.includes(id)) { await ctx.save('buy', {item: id}); ctx.sound('win'); }
+        else if (av) await ctx.save('avatar', {avatar: +id.slice(1)});
+        else await ctx.save('wear', {item: me.wear === id ? '' : id});
+        shop();
+      } catch (e) { alert(e.message); b.disabled = false; }
+    });
+  }
+
+  return {read, speak, mem, shop};
+};
