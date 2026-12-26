@@ -144,7 +144,7 @@
   function card(x) {
     const all = SUBJ.includes(x.id) ? topics(x.id).length : TOTAL[x.id];
     const done = SUBJ.includes(x.id) ? topics(x.id).filter(t => best(x.id, t.n) >= 50).length : new Set(me.best.filter(b => b.subject === x.id && b.p >= 50).map(b => b.topic)).size;
-    return `<a class="mcard" href="#${x.id}" style="--c:${x.color}"><div class="mpic">${window.ICONS[x.id] || `<span>${x.icon}</span>`}</div><b>${x.name}</b><div class="mfoot"><div class="bar"><i style="width:${Math.min(100, done * 100 / all)}%"></i></div><small>+${REWARD[x.id] || 10} ⭐</small></div></a>`;
+    return `<a class="mcard" href="#${x.id}" style="--c:${x.color}"><div class="mpic"><img class="mimg" src="img/${x.id}.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:window.ICONS['${x.id}']||''}).firstChild||'')"></div><b>${x.name}</b><div class="mfoot"><div class="bar"><i style="width:${Math.min(100, done * 100 / all)}%"></i></div><small>+${REWARD[x.id] || 10} ⭐</small></div></a>`;
   }
   function decorateMap() {
     const space = app.querySelector('.space');

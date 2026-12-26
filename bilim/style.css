@@ -259,3 +259,6 @@ body:has(.home-cards) .mission{background:#13226b;border-color:#f5b82e;color:#ff
 .home-cards .mfoot .bar{background:#ffffff26}
 .home-cards .mfoot small{color:#ffe27a}
 .home-cards .extra a{background:#ffffff1f;border-color:#ffffff44;color:#fff}
+
+.mpic:has(.mimg){padding:0;overflow:hidden}.mimg{width:100%;height:100%;object-fit:cover;display:block}
+.home-cards .mpic{height:clamp(110px,16vw,150px)}
