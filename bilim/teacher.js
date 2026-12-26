@@ -29,7 +29,7 @@
   // Бүгінгі сабақ тақырыбы
   function topicPanel(cls, j) {
     const ru = j.lang === 'ru', T = ru ? window.TOPICS_RU : window.TOPICS_KK, grade = parseInt(cls, 10);
-    const NAMES = {math: ru ? 'Математика (рус.)' : 'Математика', kaz: ru ? 'Русский язык' : 'Қазақ тілі', nat: 'Жаратылыстану', lit: ru ? 'Литературное чтение' : 'Әдебиеттік оқу', inf: ru ? 'Цифровая грамотность' : 'Цифрлық сауаттылық'};
+    const NAMES = {math: ru ? 'Математика (рус.)' : 'Математика', kaz: ru ? 'Русский язык' : 'Қазақ тілі', nat: 'Жаратылыстану', lit: ru ? 'Литературное чтение' : 'Әдебиеттік оқу', inf: ru ? 'Цифровая грамотность' : 'Цифрлық сауаттылық', mus: ru ? 'Музыка' : 'Музыка', art: ru ? 'Изобразительное искусство' : 'Бейнелеу өнері', pe: ru ? 'Физическая культура' : 'Дене шынықтыру'};
     if (!ru) NAMES.rus = 'Орыс тілі (қазақ сыныбы)';
     const title = (s, n) => { const t = (T[s + grade] || []).find(x => x.n === n); return t ? t.t : '#' + n; };
     const box = document.createElement('div'); box.className = 'card noprint';

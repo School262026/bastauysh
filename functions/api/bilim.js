@@ -1,7 +1,7 @@
 // «Білім әлемі» сервері (Cloudflare Pages Function + D1). Барлық рұқсат осы жерде тексеріледі.
 // Қызметкер паролі сайттың негізгі серверінде (Apps Script) тексеріледі; мұнда сақталмайды.
 const APPS = 'https://script.google.com/macros/s/AKfycbzINkM8b7D-_gAe6NdUf9j2ZnQPzlqSBKWM_yuBeXIqD3b52ak48Lccc3csedH5y5jJ/exec';
-const SUBJECTS = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'daily', 'steps', 'poem', 'eng', 'write', 'read', 'speak', 'mem', 'comp'], SIZE = {train: 8, test: 10, game: 6, quiz: 5, steps: 3, poem: 4, eng: 5, write: 1, read: 3, speak: 5, mem: 6, comp: 4};
+const SUBJECTS = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'mus', 'art', 'pe', 'daily', 'steps', 'poem', 'eng', 'write', 'read', 'speak', 'mem', 'comp'], SIZE = {train: 8, test: 10, game: 6, quiz: 5, steps: 3, poem: 4, eng: 5, write: 1, read: 3, speak: 5, mem: 6, comp: 4};
 const PRICES = {a12: 40, a13: 50, a14: 60, a15: 80, bow: 30, hat: 50, glasses: 60, crown: 100}, FREE = 12;   // дүкен
 const OWN = ['steps', 'poem', 'eng', 'write', 'read', 'speak', 'mem', 'comp'];   // бұл бөлімдерде режим бөлім атымен бірдей
 const AVATARS = 16, SESSION = 90 * 864e5;
@@ -26,7 +26,7 @@ const hashPin = async (pin, salt) => { let h = salt + ':' + pin; for (let i = 0;
 // Қазақ тілді 1–4 сыныптар; қалғаны орыс сыныбы
 const KK = ['1A', '1B', '2A', '2B', '3A', '4A', '4B'];
 const langOf = cls => KK.includes(String(cls || '').toUpperCase().replace(/[АБВСЕ]/g, c => ({'А': 'A', 'Б': 'B', 'В': 'B', 'С': 'C', 'Е': 'E'}[c]))) ? 'kk' : 'ru';
-const TOPIC_SUBJ = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf'];
+const TOPIC_SUBJ = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'mus', 'art', 'pe'];
 const gradeOf = cls => { const m = /^([1-4])[A-ZА-Я]$/i.exec(cls || ''); return m ? +m[1] : 0; };
 // «Тегі Аты Әкесінің аты» → «Аты Т.»: толық аты-жөні бұл базада сақталмайды
 const shortName = full => { const p = String(full || '').trim().split(/\s+/); return p.length > 1 ? p[1] + ' ' + p[0][0] + '.' : p[0] || ''; };

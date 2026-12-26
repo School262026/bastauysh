@@ -20,11 +20,14 @@
     {id: 'nat', name: 'Жаратылыстану', icon: '🌱', color: '#43b86b'},
     {id: 'lit', name: 'Әдебиеттік оқу', icon: '📜', color: '#c0613a'},
     {id: 'rus', name: 'Орыс тілі', icon: '🗣️', color: '#d64d5b'},
-    {id: 'inf', name: 'Цифрлық сауаттылық', icon: '💻', color: '#3a7bd5'}
+    {id: 'inf', name: 'Цифрлық сауаттылық', icon: '💻', color: '#3a7bd5'},
+    {id: 'mus', name: 'Музыка', icon: '🎵', color: '#9b59d0'},
+    {id: 'art', name: 'Бейнелеу өнері', icon: '🎨', color: '#e8833a'},
+    {id: 'pe', name: 'Дене шынықтыру', icon: '⚽', color: '#2fa84f'}
   ];
   const BADGES = {first: ['🌱', 'Алғашқы қадам'], flawless: ['💎', 'Қатесіз'], week: ['🔥', '7 күн қатарынан'], five: ['🧭', '5 тақырып меңгерілді'], test: ['🏅', 'Сынақ шебері']};
   const PRAISE = ['Жарайсың!', 'Керемет!', 'Тамаша!', 'Дәл таптың!'], TRY = ['Тағы бір рет байқап көр!', 'Сенің қолыңнан келеді!', 'Асықпай ойлан, тағы көр!'];
-  const SUBJ = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf'];
+  const SUBJ = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'mus', 'art', 'pe'];
   const vis = x => !(x.id === 'rus' && me.lang === 'ru');   // орыс тілі тек қазақ сыныптарына   // тоқсандық тақырыптары бар пәндер
   let mods = null, mods2 = null;
   let token = localStorage.getItem('bilim_t') || '', me = null, run = null, quarter = 0;
@@ -167,12 +170,12 @@
     space.insertAdjacentHTML('beforebegin', `<div class="views"><button data-view="cards" class="${view === 'cards' ? 'on' : ''}">🗂️ Бөлімдер</button><button data-view="space" class="${view === 'space' ? 'on' : ''}">🚀 Ғарыш</button></div>`);
     app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; localStorage.setItem('bilim_view', view); showMap(); });
     if (view !== 'cards') return;
-    const q = quarterNow(), opts = SUBJ.filter(id => vis({id})).map(id => `<optgroup label="${ISLANDS.find(x => x.id === id).name}">${topics(id).filter(t => t.q === q).map(t => `<option value="${id}:${t.n}">${esc(t.t)}</option>`).join('')}</optgroup>`).join('');
+    const q = quarterNow(), opts = SUBJ.filter(id => vis({id})).map(id => `<optgroup label="${ISLANDS.find(x => x.id === id).name}">${(topics(id).filter(t => t.q === q).length ? topics(id).filter(t => t.q === q) : topics(id)).map(t => `<option value="${id}:${t.n}">${esc(t.t)}</option>`).join('')}</optgroup>`).join('');
     space.outerHTML = `<div class="home-cards">
       <div class="hero-space"><img src="space.jpg" alt="" width="977" height="548"><div class="hero-t"><b>Білім әлемі</b><span>Планеталарды бағындыр да, жұлдыз жина!</span></div></div>
       <section class="todaybox"><div><h3>💡 Бүгін мен не үйрендім?</h3><select id="tsel" aria-label="Бүгінгі сабақ тақырыбы">${opts}</select><a class="other" href="#today">Басқа тоқсанның тақырыбы →</a></div><button class="big" id="tgo">👉 Сабақты бастау</button></section>
       <div class="level">⚡ ${1 + Math.floor(me.stars / 100)}-деңгей<div class="bar"><i style="width:${me.stars % 100}%"></i></div><small>${me.stars % 100}/100</small></div>
-      <div class="mgrid">${['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'read', 'poem', 'write', 'comp', 'speak', 'eng', 'mem', 'daily'].map(id => ISLANDS.find(x => x.id === id)).filter(vis).map(card).join('')}</div>
+      <div class="mgrid">${['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'mus', 'art', 'pe', 'read', 'poem', 'write', 'comp', 'speak', 'eng', 'mem', 'daily'].map(id => ISLANDS.find(x => x.id === id)).filter(vis).map(card).join('')}</div>
       <div class="extra"><a href="#shop">🛍️ Сиқырлы дүкен</a><a href="#me">🏅 Марапаттарым</a><a href="teacher.html">👩‍🏫 Мұғалімге</a></div></div>`;
     $('#tgo').onclick = () => { const [id, n] = $('#tsel').value.split(':'); lesson(id, topics(id).find(t => t.n === +n)); };
   }
@@ -212,7 +215,7 @@
       <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === pick.q ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
       ${teacherBar()}
       <p class="hint">Бүгін сабақта қай тақырыпты өттіңдер?</p>
-      <div class="list">${topics(pick.id).filter(t => t.q === pick.q).map(t => `<button data-n="${t.n}"><b>${esc(t.t)}</b><span>${'★'.repeat(starsOf(best(pick.id, t.n)))}</span></button>`).join('')}</div>`;
+      <div class="list">${(topics(pick.id).filter(t => t.q === pick.q).length ? topics(pick.id).filter(t => t.q === pick.q) : topics(pick.id)).map(t => `<button data-n="${t.n}"><b>${esc(t.t)}</b><span>${'★'.repeat(starsOf(best(pick.id, t.n)))}</span></button>`).join('')}</div>`;
     bindTeacherBar();
     app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { pick.id = b.dataset.id; showToday(); });
     app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { pick.q = +b.dataset.q; showToday(); });

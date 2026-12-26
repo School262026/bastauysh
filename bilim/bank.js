@@ -1,6 +1,14 @@
 // Жаратылыстану (nat) және Әдебиеттік оқу (lit): дайын сұрақ банктерінен тақырыптар мен тапсырмалар жасайды.
 (function () {
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // more.js: қосымша сұрақтарды банкке бір рет қосады
+  if (window.MORE && !window.MORE.done) {
+    window.MORE.done = true;
+    for (const L of ['kk', 'ru']) for (const s of Object.keys(window.MORE[L] || {})) for (const g of Object.keys(window.MORE[L][s])) for (const e of window.MORE[L][s][g]) {
+      const t = window.BANK[L][s] && window.BANK[L][s][g] && window.BANK[L][s][g][e[0] - 1];
+      if (t) t.push(...e.slice(1));
+    }
+  }
   const decks = {};
   let lang = 'kk';
   function make(subject) {
@@ -15,7 +23,7 @@
   }
   function build(l) {
     lang = l;
-    for (const s of ['nat', 'lit', 'rus', 'inf']) {
+    for (const s of ['nat', 'lit', 'rus', 'inf', 'mus', 'art', 'pe']) {
       if (!window.BANK[l][s]) { for (const g of [1, 2, 3, 4]) delete window.TOPICS_ALL[s + g]; continue; }
       for (const g of [1, 2, 3, 4]) {
         const list = window.BANK[l][s][g];
