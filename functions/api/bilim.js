@@ -135,7 +135,7 @@ async function avatar(req, env) {
   await env.DB.prepare('UPDATE accounts SET avatar=? WHERE sid=?').bind(n, sid).run();
   return {me: await profile(env, sid)};
 }
-// 1 тапсырма жинағы = 5 жұлдыз (жартысынан көбі дұрыс болса), қатесіз +5, күніне 3 жинақ = +20.
+// 1 тапсырма жинағы = 5 жұлдыз (сынақта жартысы дұрыс болуы керек), қатесіз +5, күніне 3 жинақ = +20.
 // Бір тақырыпты бір күнде 3 реттен артық қайталаса, жұлдыз берілмейді.
 async function result(req, env) {
   const sid = await auth(req, env);
@@ -144,7 +144,7 @@ async function result(req, env) {
   const now = Date.now(), today = dayOf(now);
   const a = await env.DB.prepare('SELECT streak,last_day FROM accounts WHERE sid=?').bind(sid).first();
   const rep = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=? AND day=? AND subject=? AND topic=? AND mode=? AND stars>0').bind(sid, today, subject, topic, mode).first();
-  let stars = correct * 2 >= total && rep.n < 3 ? (correct === total ? 10 : 5) : 0;
+  let stars = (mode === 'train' || correct * 2 >= total) && rep.n < 3 ? (correct === total ? 10 : 5) : 0;
   const done = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=? AND day=? AND stars>0').bind(sid, today).first();
   const mission = stars > 0 && done.n === 2 ? 20 : 0;
   const streak = a.last_day === today ? a.streak : a.last_day === dayOf(now - 864e5) ? a.streak + 1 : 1;
@@ -165,7 +165,11 @@ async function apps(env, body) {
   const r = await fetch(env.APPS_URL || APPS, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body), redirect: 'follow'});
   const j = await r.json().catch(() => null);
   if (!j) fail('Мектеп сервері жауап бермеді. Қайталап көріңіз.');
-  if (!j.ok) fail(j.error === 'CODE' ? 'Код дұрыс емес. Ата-анаңнан қайта сұра.' : j.error || 'Кіру мүмкін болмады');
+  if (!j.ok) {
+    const e = String(j.err || j.error || '');
+    if (body.a.startsWith('bilim') && e.includes('пароль қате')) fail('Жүйе әлі іске қосылып болмады. Мұғалімге айт.');   // мектеп сервері жаңартылмаған
+    fail(e === 'CODE' ? 'Код дұрыс емес. Ата-анаңнан қайта сұра.' : e || 'Кіру мүмкін болмады');
+  }
   return j;
 }
 async function staff(req, env) {
