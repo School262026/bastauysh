@@ -29,7 +29,8 @@
   // Бүгінгі сабақ тақырыбы
   function topicPanel(cls, j) {
     const ru = j.lang === 'ru', T = ru ? window.TOPICS_RU : window.TOPICS_KK, grade = parseInt(cls, 10);
-    const NAMES = {math: ru ? 'Математика (рус.)' : 'Математика', kaz: ru ? 'Русский язык' : 'Қазақ тілі', nat: 'Жаратылыстану', lit: ru ? 'Литературное чтение' : 'Әдебиеттік оқу'};
+    const NAMES = {math: ru ? 'Математика (рус.)' : 'Математика', kaz: ru ? 'Русский язык' : 'Қазақ тілі', nat: 'Жаратылыстану', lit: ru ? 'Литературное чтение' : 'Әдебиеттік оқу', inf: ru ? 'Информатика' : 'Цифрлық сауаттылық'};
+    if (!ru) NAMES.rus = 'Орыс тілі (қазақ сыныбы)';
     const title = (s, n) => { const t = (T[s + grade] || []).find(x => x.n === n); return t ? t.t : '#' + n; };
     const box = document.createElement('div'); box.className = 'card noprint';
     box.innerHTML = `<h3>📌 Бүгінгі тақырып — ${esc(cls)}</h3><p>Белгілеген тақырып бүгін балалардың басты бетінде көрінеді.</p>

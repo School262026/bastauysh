@@ -18,11 +18,14 @@
     {id: 'mem', name: 'Зерек бала', icon: '🧩', color: '#c9a227'},
     {id: 'daily', name: 'Күнделікті сынақ', icon: '🏆', color: '#d9534f'},
     {id: 'nat', name: 'Жаратылыстану', icon: '🌱', color: '#43b86b'},
-    {id: 'lit', name: 'Әдебиеттік оқу', icon: '📜', color: '#c0613a'}
+    {id: 'lit', name: 'Әдебиеттік оқу', icon: '📜', color: '#c0613a'},
+    {id: 'rus', name: 'Орыс тілі', icon: '🗣️', color: '#d64d5b'},
+    {id: 'inf', name: 'Цифрлық сауаттылық', icon: '💻', color: '#3a7bd5'}
   ];
   const BADGES = {first: ['🌱', 'Алғашқы қадам'], flawless: ['💎', 'Қатесіз'], week: ['🔥', '7 күн қатарынан'], five: ['🧭', '5 тақырып меңгерілді'], test: ['🏅', 'Сынақ шебері']};
   const PRAISE = ['Жарайсың!', 'Керемет!', 'Тамаша!', 'Дәл таптың!'], TRY = ['Тағы бір рет байқап көр!', 'Сенің қолыңнан келеді!', 'Асықпай ойлан, тағы көр!'];
-  const SUBJ = ['math', 'kaz', 'nat', 'lit'];   // тоқсандық тақырыптары бар пәндер
+  const SUBJ = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf'];
+  const vis = x => !(x.id === 'rus' && me.lang === 'ru');   // орыс тілі тек қазақ сыныптарына   // тоқсандық тақырыптары бар пәндер
   let mods = null, mods2 = null;
   let token = localStorage.getItem('bilim_t') || '', me = null, run = null, quarter = 0;
 
@@ -133,10 +136,10 @@
         <a class="spot rocket shop" href="#shop" style="--x:412;--y:400"><span>🛍️ Сиқырлы дүкен</span></a>
         <a class="spot rocket" href="#today" style="--x:533;--y:252"><span>💡 Бүгін мен не үйрендім?</span></a>
         ${ISLANDS.slice(0, 10).map((x, i) => spot(x, i, 'spot')).join('')}</div>
-      <div class="more-row">${ISLANDS.slice(10).map(x => `<a href="#${x.id}">${window.ICONS[x.id]}<b>${x.name}</b></a>`).join('')}</div>
+      <div class="more-row">${ISLANDS.slice(10).filter(vis).map(x => `<a href="#${x.id}">${window.ICONS[x.id]}<b>${x.name}</b></a>`).join('')}</div>
       <a class="today" href="#today"><b>💡 Бүгін мен не үйрендім?</b><span>Сабақта өткен тақырыпты таңда: ойын, жаттығу, 5 сұрақ</span></a>
       <a class="today shop-m" href="#shop"><b>🛍️ Сиқырлы дүкен</b><span>Жұлдызыңа жаңа кейіпкер мен киім ал</span></a>
-      <div class="planets">${ISLANDS.map((x, i) => spot(x, i, 'card-p')).join('')}</div></div>`;
+      <div class="planets">${ISLANDS.map((x, i) => vis(x) ? spot(x, i, 'card-p') : '').join('')}</div></div>`;
     decorateMap();
   }
   // Суреттегі планеталардың орталықтары (977×548), ISLANDS ретімен
@@ -164,12 +167,12 @@
     space.insertAdjacentHTML('beforebegin', `<div class="views"><button data-view="cards" class="${view === 'cards' ? 'on' : ''}">🗂️ Бөлімдер</button><button data-view="space" class="${view === 'space' ? 'on' : ''}">🚀 Ғарыш</button></div>`);
     app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; localStorage.setItem('bilim_view', view); showMap(); });
     if (view !== 'cards') return;
-    const q = quarterNow(), opts = SUBJ.map(id => `<optgroup label="${ISLANDS.find(x => x.id === id).name}">${topics(id).filter(t => t.q === q).map(t => `<option value="${id}:${t.n}">${esc(t.t)}</option>`).join('')}</optgroup>`).join('');
+    const q = quarterNow(), opts = SUBJ.filter(id => vis({id})).map(id => `<optgroup label="${ISLANDS.find(x => x.id === id).name}">${topics(id).filter(t => t.q === q).map(t => `<option value="${id}:${t.n}">${esc(t.t)}</option>`).join('')}</optgroup>`).join('');
     space.outerHTML = `<div class="home-cards">
       <div class="hero-space"><img src="space.jpg" alt="" width="977" height="548"><div class="hero-t"><b>Білім әлемі</b><span>Планеталарды бағындыр да, жұлдыз жина!</span></div></div>
       <section class="todaybox"><div><h3>💡 Бүгін мен не үйрендім?</h3><select id="tsel" aria-label="Бүгінгі сабақ тақырыбы">${opts}</select><a class="other" href="#today">Басқа тоқсанның тақырыбы →</a></div><button class="big" id="tgo">👉 Сабақты бастау</button></section>
       <div class="level">⚡ ${1 + Math.floor(me.stars / 100)}-деңгей<div class="bar"><i style="width:${me.stars % 100}%"></i></div><small>${me.stars % 100}/100</small></div>
-      <div class="mgrid">${['math', 'kaz', 'nat', 'lit', 'read', 'poem', 'write', 'comp', 'speak', 'eng', 'mem', 'daily'].map(id => card(ISLANDS.find(x => x.id === id))).join('')}</div>
+      <div class="mgrid">${['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'read', 'poem', 'write', 'comp', 'speak', 'eng', 'mem', 'daily'].map(id => ISLANDS.find(x => x.id === id)).filter(vis).map(card).join('')}</div>
       <div class="extra"><a href="#shop">🛍️ Сиқырлы дүкен</a><a href="#me">🏅 Марапаттарым</a><a href="teacher.html">👩‍🏫 Мұғалімге</a></div></div>`;
     $('#tgo').onclick = () => { const [id, n] = $('#tsel').value.split(':'); lesson(id, topics(id).find(t => t.n === +n)); };
   }
@@ -205,7 +208,7 @@
   let pick = {id: 'math', q: quarterNow()};
   function showToday() {
     app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>💡 Бүгін мен не үйрендім?</h2><span>${me.grade}-сынып</span></div>
-      <div class="tabs">${ISLANDS.filter(x => SUBJ.includes(x.id)).map(x => `<button data-id="${x.id}" class="${x.id === pick.id ? 'on' : ''}">${x.icon} ${x.name}</button>`).join('')}</div>
+      <div class="tabs">${ISLANDS.filter(x => SUBJ.includes(x.id) && vis(x)).map(x => `<button data-id="${x.id}" class="${x.id === pick.id ? 'on' : ''}">${x.icon} ${x.name}</button>`).join('')}</div>
       <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === pick.q ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
       ${teacherBar()}
       <p class="hint">Бүгін сабақта қай тақырыпты өттіңдер?</p>
@@ -298,7 +301,7 @@
     app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>Менің кабинетім</h2><span>${esc(me.cls)} сыныбы</span></div>
       <div class="cab"><section class="card who"><div class="ava">${face()}</div><h3 data-kk>${esc(me.name)}</h3><p>${level}-деңгей</p><div class="bar"><i style="width:${into}%"></i></div><small>келесі деңгейге ${100 - into} ⭐</small></section>
       <section class="nums"><div><b>⭐ ${me.stars}</b>жұлдыз</div><div><b>✅ ${me.sets}</b>тапсырма</div><div><b>🔥 ${me.streak}</b>күн қатарынан</div></section>
-      <section class="card"><h3>Менің дамуым</h3>${ISLANDS.filter(x => SUBJ.includes(x.id)).map(x => { const all = topics(x.id), d = all.filter(t => best(x.id, t.n) >= 50).length; return `<div class="row"><span>${x.icon} ${x.name}</span><div class="bar" style="--c:${x.color}"><i style="width:${all.length ? d * 100 / all.length : 0}%"></i></div><small>${d}/${all.length}</small></div>`; }).join('')}</section>
+      <section class="card"><h3>Менің дамуым</h3>${ISLANDS.filter(x => SUBJ.includes(x.id) && vis(x)).map(x => { const all = topics(x.id), d = all.filter(t => best(x.id, t.n) >= 50).length; return `<div class="row"><span>${x.icon} ${x.name}</span><div class="bar" style="--c:${x.color}"><i style="width:${all.length ? d * 100 / all.length : 0}%"></i></div><small>${d}/${all.length}</small></div>`; }).join('')}</section>
       <section class="card"><h3>Марапаттарым</h3><div class="badges">${Object.entries(BADGES).map(([c, [i, n]]) => `<div class="${me.badges.includes(c) ? '' : 'off'}"><b>${i}</b>${n}</div>`).join('')}</div></section>
       <section class="card"><h3>Кейіпкерімді таңдаймын</h3><div class="avas">${AVATARS.map((a, i) => i < FREE || me.items.includes('a' + i) ? `<button class="${i === me.avatar ? 'on' : ''}" data-i="${i}">${a}</button>` : '').join('')}</div><a class="link" href="#shop">🛍️ Сиқырлы дүкен</a></section>
       <button class="link" id="exit">Шығу</button></div>`;
