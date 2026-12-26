@@ -153,7 +153,7 @@
     if (view !== 'cards') return;
     const q = quarterNow(), opts = SUBJ.map(id => `<optgroup label="${ISLANDS.find(x => x.id === id).name}">${topics(id).filter(t => t.q === q).map(t => `<option value="${id}:${t.n}">${esc(t.t)}</option>`).join('')}</optgroup>`).join('');
     space.outerHTML = `<div class="home-cards">
-      <div class="hero-space"><img src="space.jpg" alt="" width="977" height="548"><div class="hero-t"><b>Білім әлемі</b><span>Планеталарды бағында, жұлдыз жина!</span></div></div>
+      <div class="hero-space"><img src="space.jpg" alt="" width="977" height="548"><div class="hero-t"><b>Білім әлемі</b><span>Планеталарды бағындыр да, жұлдыз жина!</span></div></div>
       <section class="todaybox"><div><h3>💡 Бүгін мен не үйрендім?</h3><select id="tsel" aria-label="Бүгінгі сабақ тақырыбы">${opts}</select><a class="other" href="#today">Басқа тоқсанның тақырыбы →</a></div><button class="big" id="tgo">👉 Сабақты бастау</button></section>
       <div class="level">⚡ ${1 + Math.floor(me.stars / 100)}-деңгей<div class="bar"><i style="width:${me.stars % 100}%"></i></div><small>${me.stars % 100}/100</small></div>
       <div class="mgrid">${ISLANDS.map(card).join('')}</div>
