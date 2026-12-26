@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Білім әлемі — мұғалімге</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="card noprint">
+    <h2>Білім әлемі: мұғалімге</h2>
+    <p>Балалар ата-анасының кодымен кіреді, құпиясөзді өздері жасайды. Мұнда олардың жетістігін көресіз.</p><p>Админ бетіндегі өз логиніңіз бен пароліңізді жазыңыз (бас әкімші немесе сынып жетекшісі).</p>
+    <form id="f"><input name="login" placeholder="Логин" required> <input name="pw" type="password" placeholder="Пароль" required> <button class="link">Кіру</button></form>
+    <p id="pick" hidden><select id="cls"></select></p>
+    <p class="err" id="msg" role="alert"></p>
+  </section>
+  <section id="out"></section>
+</main>
+<script src="teacher.js"></script>
+</body>
+</html>

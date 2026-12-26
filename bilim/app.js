@@ -1,0 +1,210 @@
+// «Білім әлемі»: кіру → арал-карта → арал (тақырыптар жолы) → жаттығу/сынақ → нәтиже; жеке кабинет.
+(function () {
+  const $ = s => document.querySelector(s), app = $('#app'), top_ = $('#top');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const cap = s => { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const AVATARS = ['🦊', '🐼', '🦁', '🐯', '🐰', '🐸', '🦄', '🐧', '🐨', '🦉', '🐬', '🐲'];
+  const ISLANDS = [
+    {id: 'math', name: 'Математика әлемі', icon: '🔢', color: '#ff9f43'},
+    {id: 'kaz', name: 'Қазақ тілі', icon: '🔤', color: '#2e9e6b'},
+    {name: 'Мәнерлеп оқу', icon: '📖', color: '#4aa3df'},
+    {name: 'Тақпақ жаттаймын', icon: '🎤', color: '#e0699a'},
+    {name: 'Әдемі жазу', icon: '✏️', color: '#9b7ede'},
+    {name: 'Түсініп оқу', icon: '📚', color: '#3bb8a8'},
+    {name: 'Өз ойыңды жеткіз', icon: '💬', color: '#f2784b'},
+    {name: 'English World', icon: '🌍', color: '#5b7cfa'},
+    {name: 'Зерек бала', icon: '🧩', color: '#c9a227'},
+    {name: 'Күнделікті сынақ', icon: '🏆', color: '#d9534f'}
+  ];
+  const BADGES = {first: ['🌱', 'Алғашқы қадам'], flawless: ['💎', 'Қатесіз'], week: ['🔥', '7 күн қатарынан'], five: ['🧭', '5 тақырып меңгерілді'], test: ['🏅', 'Сынақ шебері']};
+  const PRAISE = ['Жарайсың!', 'Керемет!', 'Тамаша!', 'Дәл таптың!'], TRY = ['Тағы бір рет байқап көр!', 'Сенің қолыңнан келеді!', 'Асықпай ойлан, тағы көр!'];
+  let token = localStorage.getItem('bilim_t') || '', me = null, run = null, quarter = 0;
+
+  async function api(a, body) {
+    let j;
+    try { const r = await fetch('/api/bilim', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({a, token, ...body})}); j = await r.json(); }
+    catch (e) { throw new Error('Байланыс үзілді. Интернетті тексеріп, қайталап көр.'); }
+    if (!j.ok) { if (j.error === 'relogin') { signOut(); throw new Error('Қайта кір'); } throw new Error(j.error); }
+    return j;
+  }
+  function signOut() { token = ''; me = null; run = null; localStorage.removeItem('bilim_t'); showLogin(); }
+  const topics = s => window.TOPICS_ALL[s + me.grade] || [];
+  const best = (s, n, mode) => { const x = me.best.find(b => b.subject === s && b.topic === n && (!mode || b.mode === mode)); return x ? Math.max(...me.best.filter(b => b.subject === s && b.topic === n && (!mode || b.mode === mode)).map(b => b.p)) : -1; };
+  const starsOf = p => p >= 100 ? 3 : p >= 80 ? 2 : p >= 50 ? 1 : 0;
+
+  function header() {
+    top_.hidden = !me;
+    if (!me) return;
+    top_.innerHTML = `<a class="home" href="#map">🏝️ <span>Білім әлемі</span></a><div class="pills"><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${AVATARS[me.avatar]}</b> <span>${esc(me.name)}</span></a></div>`;
+  }
+
+  // ---------- кіру: ата-ана коды → құпиясөз (алғаш рет жасайды) → ұмытса поштаға код ----------
+  let kid = {code: '', name: ''};
+  function savedCode() {
+    const m = location.hash.match(/^#c=([A-Za-z0-9]+)/);
+    if (m) return m[1];
+    try { const l = JSON.parse(localStorage.getItem('bs_codes') || '[]'); return localStorage.getItem('bilim_c') || (l.length === 1 ? l[0].code : ''); } catch (e) { return ''; }
+  }
+  function panel(title, text, fields, button, submit, links) {
+    header();
+    app.innerHTML = `<section class="login"><div class="hero">🏝️✨</div><h1>${title}</h1><p>${text}</p>
+      <form id="f" autocomplete="off">${fields}<p class="err" role="alert"></p><button class="big">${button}</button></form>
+      ${links || ''}<p class="small"><a href="../">← Мектеп сайтына</a> · <a href="teacher.html">Мұғалімге</a></p></section>`;
+    const f = $('#f'), btn = f.querySelector('.big'), err = f.querySelector('.err');
+    f.onsubmit = async e => {
+      e.preventDefault(); btn.disabled = true; err.textContent = 'Күте тұр…';
+      try { await submit(f); } catch (x) { err.textContent = x.message; btn.disabled = false; }
+    };
+    const first = f.querySelector('input'); if (first && !first.value) first.focus();
+  }
+  const pwField = (name, label) => `<label>${label}<input name="${name}" type="password" minlength="4" maxlength="30" required></label>`;
+  const twice = f => { if (f.pw.value.trim() !== f.pw2.value.trim()) throw new Error('Екі құпиясөз бірдей емес. Қайта жаз.'); return f.pw.value; };
+  function enter(j) { token = j.token; me = j.me; localStorage.setItem('bilim_t', token); localStorage.setItem('bilim_c', kid.code); location.hash = '#map'; route(); }
+
+  function showLogin() {
+    panel('Білім әлемі', 'Ата-анаң берген кодты жаз', `<label>Код<input name="code" maxlength="16" value="${esc(savedCode())}" autocapitalize="characters" required></label>`, 'Әрі қарай →', async f => {
+      kid.code = f.code.value.trim(); const j = await api('check', {code: kid.code}); kid.name = j.name; kid.hasMail = j.hasMail;
+      j.exists ? askPassword() : newPassword();
+    });
+  }
+  function askPassword() {
+    panel('Сәлем, ' + esc(kid.name) + '!', 'Құпиясөзіңді жаз', pwField('pw', 'Құпиясөз'), 'Саяхатқа шығу 🚀',
+      async f => enter(await api('login', {code: kid.code, pw: f.pw.value})),
+      '<button class="link" id="forgot">Құпиясөзді ұмыттым</button><button class="link" id="other">Бұл мен емеспін</button>');
+    $('#forgot').onclick = forgot; $('#other').onclick = other;
+  }
+  function other() { localStorage.removeItem('bilim_c'); history.replaceState(null, '', location.pathname); showLogin(); const i = $('#f input'); i.value = ''; i.focus(); }
+  function newPassword() {
+    panel('Сәлем, ' + esc(kid.name) + '!', 'Өзіңе құпиясөз ойлап тап. Оны есіңде сақта!' + (kid.hasMail === false ? '<br><small>Ата-анаң мектеп сайтында поштасымен тіркелсе, ұмытқанда өзің қалпына келтіре аласың.</small>' : ''),
+      pwField('pw', 'Жаңа құпиясөз (кемінде 4 белгі)') + pwField('pw2', 'Тағы бір рет жаз'), 'Дайын ✓',
+      async f => enter(await api('create', {code: kid.code, pw: twice(f)})), '<button class="link" id="other">Бұл мен емеспін</button>');
+    $('#other').onclick = other;
+  }
+  function forgot() {
+    panel('Құпиясөзді ұмыттым', 'Ата-анаң мектеп сайтына жазған поштаны жаз. Сол поштаға код жібереміз.', '<label>Электрондық пошта<input name="email" type="email" maxlength="120" required></label>', 'Код жіберу ✉️',
+      async f => { const j = await api('forgot', {code: kid.code, email: f.email.value}); resetPassword(j.mail); },
+      '<button class="link" id="back">← Артқа</button>');
+    $('#back').onclick = askPassword;
+  }
+  function resetPassword(mail) {
+    panel('Поштаны қара ✉️', `<b>${esc(mail)}</b> поштасына 6 санды код жібердік. Келмесе, «Спам» бумасын да қара.`,
+      '<label>Поштадағы код<input name="otp" inputmode="numeric" maxlength="6" required></label>' + pwField('pw', 'Жаңа құпиясөз') + pwField('pw2', 'Тағы бір рет жаз'), 'Сақтау ✓',
+      async f => enter(await api('reset', {code: kid.code, otp: f.otp.value, pw: twice(f)})), '<button class="link" id="back">← Артқа</button>');
+    $('#back').onclick = forgot;
+  }
+
+  function showMap() {
+    const left = Math.max(0, 3 - me.today);
+    app.innerHTML = `<div class="mission ${left ? '' : 'done'}">${left ? `🎯 Күннің миссиясы: тағы <b>${left}</b> тапсырма орында — <b>+20 ⭐</b>` : '🎉 Бүгінгі миссия орындалды! Жарайсың!'}<div class="bar"><i style="width:${Math.min(3, me.today) * 100 / 3}%"></i></div></div>
+      <div class="sea">${ISLANDS.map((x, i) => {
+        const open = !!x.id, done = open ? topics(x.id).filter(t => best(x.id, t.n) >= 50).length : 0;
+        return `<${open ? 'a href="#' + x.id + '"' : 'div'} class="island ${open ? 'open' : 'soon'}" style="--c:${x.color};--d:${(i % 5) * .4}s">
+          <span class="land"><span class="ico">${x.icon}</span><span class="tree">${open ? '🌴' : '🔒'}</span></span>
+          <span class="name">${x.name}</span><span class="sub">${open ? done + ' / ' + topics(x.id).length + ' тақырып' : 'жақында'}</span></${open ? 'a' : 'div'}>`;
+      }).join('')}</div>`;
+  }
+
+  function showIsland(id) {
+    const x = ISLANDS.find(i => i.id === id), list = topics(id);
+    const next = list.find(t => best(id, t.n) < 50);
+    if (!quarter) quarter = next ? next.q : 1;
+    app.innerHTML = `<div class="title" style="--c:${x.color}"><a class="back" href="#map">←</a><h2>${x.icon} ${x.name}</h2><span>${me.grade}-сынып</span></div>
+      <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === quarter ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
+      <div class="path" style="--c:${x.color}">${list.filter(t => t.q === quarter).map((t, i) => {
+        const p = best(id, t.n), s = starsOf(p);
+        return `<button class="node ${p >= 50 ? 'done' : ''} ${next && next.n === t.n ? 'next' : ''}" style="--x:${[0, 1, 2, 1][i % 4]}" data-n="${t.n}">
+          <span class="dot">${p >= 100 ? '👑' : p >= 50 ? '✓' : t.n}</span><span class="lbl"><b>${esc(t.t)}</b><small>${'★'.repeat(s)}<em>${'★'.repeat(3 - s)}</em></small></span></button>`;
+      }).join('')}</div>`;
+    app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { quarter = +b.dataset.q; showIsland(id); });
+    app.querySelectorAll('.node').forEach(b => b.onclick = () => choose(id, list.find(t => t.n === +b.dataset.n)));
+  }
+
+  function choose(id, t) {
+    const d = document.createElement('div'); d.className = 'sheet';
+    d.innerHTML = `<div class="box"><h3>${esc(t.t)}</h3>
+      <button class="big" data-m="train">🎮 Жаттығу <small>8 тапсырма, қателессең қайта көресің</small></button>
+      <button class="big gold" data-m="test">📝 Сынақ <small>10 сұрақ, әрқайсысына бір мүмкіндік</small></button>
+      <button class="link">Жабу</button></div>`;
+    document.body.append(d);
+    d.onclick = e => { const b = e.target.closest('button'); if (e.target === d || (b && b.className === 'link')) d.remove(); else if (b) { d.remove(); start(id, t, b.dataset.m); } };
+  }
+
+  // Бір жинақта сұрақтар қайталанбауы үшін
+  function tasks(id, t, n) {
+    const out = [], seen = new Set();
+    for (let i = 0, tries = 0; out.length < n && tries < n * 20; tries++) {
+      const task = window.MAKE[id](t.gens[i % t.gens.length]), key = task.q + task.v + task.o.join();
+      if (!seen.has(key) || tries > n * 8) { seen.add(key); out.push(task); i++; }
+    }
+    return out;
+  }
+  function start(id, t, mode) {
+    try { run = {id, t, mode, list: tasks(id, t, mode === 'test' ? 10 : 8), i: 0, ok: 0, missed: []}; }
+    catch (e) { console.error(e); alert('Бұл тапсырма ашылмады. Басқа тақырыпты таңда.'); return; }
+    question();
+  }
+  function question() {
+    const r = run, q = r.list[r.i]; let first = true, locked = false;
+    app.innerHTML = `<div class="play"><div class="ptop"><button class="back" aria-label="Шығу">✕</button><div class="bar"><i style="width:${r.i * 100 / r.list.length}%"></i></div><span>${r.i + 1}/${r.list.length}</span></div>
+      <div class="card"><h3>${esc(cap(q.q))}</h3><div class="vis">${q.v || ''}</div><div class="opts">${q.o.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+      <p class="say" role="status"></p><button class="big next" hidden>Келесі →</button></div></div>`;
+    app.querySelector('.ptop .back').onclick = () => { if (confirm('Тапсырмадан шығасың ба? Нәтиже сақталмайды.')) { run = null; showIsland(r.id); } };
+    const say = app.querySelector('.say'), next = app.querySelector('.next');
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (locked) return;
+      const ok = +b.dataset.i === q.a;
+      if (ok) { locked = true; b.classList.add('ok'); if (first) r.ok++; say.textContent = '🌟 ' + PRAISE[r.i % PRAISE.length]; next.hidden = false; }
+      else if (r.mode === 'train') { first = false; b.classList.add('no'); b.disabled = true; say.textContent = '💪 ' + TRY[r.i % TRY.length]; }
+      else { locked = true; b.classList.add('pick'); r.missed.push(q); say.textContent = 'Жауабың қабылданды'; next.hidden = false; }
+      if (r.mode === 'test' && ok) { b.classList.remove('ok'); b.classList.add('pick'); say.textContent = 'Жауабың қабылданды'; }
+    });
+    next.onclick = () => { if (++r.i < r.list.length) question(); else finish(); };
+  }
+  async function finish() {
+    const r = run; app.innerHTML = '<p class="wait">Нәтиже сақталуда…</p>';
+    let j = null, err = '';
+    try { j = await api('result', {subject: r.id, topic: r.t.n, mode: r.mode, correct: r.ok, total: r.list.length}); me = j.me; }
+    catch (e) { err = e.message; if (!token) return; }
+    header();
+    const p = Math.round(r.ok * 100 / r.list.length);
+    app.innerHTML = `<div class="play"><div class="card end">
+      <div class="hero">${p >= 80 ? '🎉' : p >= 50 ? '👏' : '💪'}</div>
+      <h2>${p >= 80 ? 'Керемет!' : p >= 50 ? 'Жарайсың!' : 'Тағы бір рет байқап көр!'}</h2>
+      <p>${r.list.length} сұрақтан <b>${r.ok}</b> дұрыс (${p}%)</p>
+      ${j ? `<p class="won">+${j.stars + j.mission} ⭐${j.mission ? ' <small>күннің миссиясы орындалды!</small>' : ''}</p>${j.newBadges.map(c => `<p class="badge-new">${BADGES[c][0]} Жаңа марапат: ${BADGES[c][1]}</p>`).join('')}`
+        : `<p class="err">${esc(err)}</p><button class="big gold" id="retry">Қайта сақтау</button>`}
+      ${r.missed.length ? `<details open><summary>Қатемен жұмыс (${r.missed.length})</summary>${r.missed.map(q => `<div class="miss"><b>${esc(cap(q.q))}</b><div class="vis">${q.v || ''}</div><div>Дұрыс жауабы: <span class="ans">${q.o[q.a]}</span></div></div>`).join('')}</details>` : ''}
+      <button class="big" id="again">Тағы ойнау</button><button class="link" id="out">Аралға қайту</button></div></div>`;
+    $('#again').onclick = () => start(r.id, r.t, r.mode);
+    $('#out').onclick = () => { run = null; showIsland(r.id); };
+    if ($('#retry')) $('#retry').onclick = finish;
+  }
+
+  function showMe() {
+    const level = 1 + Math.floor(me.stars / 100), into = me.stars % 100;
+    app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>Менің кабинетім</h2><span>${esc(me.cls)} сыныбы</span></div>
+      <div class="cab"><section class="card who"><div class="ava">${AVATARS[me.avatar]}</div><h3>${esc(me.name)}</h3><p>${level}-деңгей</p><div class="bar"><i style="width:${into}%"></i></div><small>келесі деңгейге ${100 - into} ⭐</small></section>
+      <section class="nums"><div><b>⭐ ${me.stars}</b>жұлдыз</div><div><b>✅ ${me.sets}</b>тапсырма</div><div><b>🔥 ${me.streak}</b>күн қатарынан</div></section>
+      <section class="card"><h3>Менің дамуым</h3>${ISLANDS.filter(x => x.id).map(x => { const all = topics(x.id), d = all.filter(t => best(x.id, t.n) >= 50).length; return `<div class="row"><span>${x.icon} ${x.name}</span><div class="bar" style="--c:${x.color}"><i style="width:${all.length ? d * 100 / all.length : 0}%"></i></div><small>${d}/${all.length}</small></div>`; }).join('')}</section>
+      <section class="card"><h3>Марапаттарым</h3><div class="badges">${Object.entries(BADGES).map(([c, [i, n]]) => `<div class="${me.badges.includes(c) ? '' : 'off'}"><b>${i}</b>${n}</div>`).join('')}</div></section>
+      <section class="card"><h3>Кейіпкерімді таңдаймын</h3><div class="avas">${AVATARS.map((a, i) => `<button class="${i === me.avatar ? 'on' : ''}" data-i="${i}">${a}</button>`).join('')}</div></section>
+      <button class="link" id="exit">Шығу</button></div>`;
+    app.querySelectorAll('.avas button').forEach(b => b.onclick = async () => { try { me = (await api('avatar', {avatar: +b.dataset.i})).me; header(); showMe(); } catch (e) { alert(e.message); } });
+    $('#exit').onclick = async () => { try { await api('logout'); } catch (e) {} signOut(); };
+  }
+
+  function route() {
+    if (!me) return showLogin();
+    document.querySelectorAll('.sheet').forEach(x => x.remove());
+    header(); run = null; window.scrollTo(0, 0);
+    const h = location.hash.slice(1);
+    if (h === 'math' || h === 'kaz') showIsland(h); else if (h === 'me') showMe(); else { quarter = 0; showMap(); }
+  }
+  window.addEventListener('hashchange', route);
+
+  (async () => {
+    if (!token) return showLogin();
+    try { me = (await api('me')).me; route(); }
+    catch (e) { if (token) { app.innerHTML = `<div class="play"><div class="card end"><p>${esc(e.message)}</p><button class="big" onclick="location.reload()">Қайталау</button></div></div>`; } }
+  })();
+})();

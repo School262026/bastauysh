@@ -1,0 +1,118 @@
+:root{--g:#0f5132;--gold:#d4a017;--ink:#1f2a33;--bg:#f3f8ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--ink);background:linear-gradient(180deg,#dff1ff,#f3f8ff 40%,#eafaf1);min-height:100vh}
+h1,h2,h3{font-weight:900;margin:.3em 0}
+a{color:var(--g)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #5b7cfa;outline-offset:2px}
+[hidden]{display:none!important}
+#top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--g);color:#fff;position:sticky;top:0;z-index:5}
+.home{color:#fff;text-decoration:none;font-weight:900;font-size:18px;white-space:nowrap}
+.pills{display:flex;gap:6px;align-items:center;min-width:0}
+.pill{background:#ffffff26;border-radius:99px;padding:5px 11px;font-weight:800;color:#fff;text-decoration:none;white-space:nowrap}
+.pill.me{background:#fff;color:var(--g);overflow:hidden;max-width:150px;text-overflow:ellipsis}
+@media(max-width:520px){.home span,.pill.me span{display:none}}
+main{max-width:900px;margin:0 auto;padding:14px}
+.wait{text-align:center;padding:60px 10px}
+.big{display:block;width:100%;border:0;border-radius:18px;padding:15px;margin-top:12px;background:var(--g);color:#fff;font-weight:900;font-size:19px;box-shadow:0 5px 0 #0a3a23}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #0a3a23}
+.big:disabled{opacity:.6}
+.big.gold{background:var(--gold);box-shadow:0 5px 0 #9a7410}
+.big small{display:block;font-size:13px;font-weight:700;opacity:.9}
+.link{display:block;margin:14px auto 0;border:0;background:none;color:var(--g);text-decoration:underline;font-weight:800}
+.err{color:#b3261e;font-weight:800;min-height:1.2em}
+.small{font-size:14px;text-align:center}
+.hero{font-size:64px;text-align:center}
+.login{max-width:380px;margin:24px auto;background:#fff;border-radius:28px;padding:24px;box-shadow:0 12px 30px #0f513222;text-align:center}
+.login label{display:block;text-align:left;font-weight:800;margin-top:10px}
+.login input{display:block;width:100%;font:inherit;font-size:22px;padding:12px;border-radius:14px;border:3px solid #cfe3d8;margin-top:4px}
+.card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 8px 24px #1f2a3314}
+.bar{height:12px;border-radius:99px;background:#e3e9ef;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--c,#2e9e6b);transition:width .4s}
+.mission{background:#fff7dd;border:3px solid #f3d27a;border-radius:18px;padding:12px 14px;margin-bottom:14px;font-weight:800}
+.mission.done{background:#e4f7ea;border-color:#9bd8ae}
+.mission .bar{margin-top:8px;--c:var(--gold)}
+/* арал-карта */
+.sea{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;background:radial-gradient(circle at 20% 15%,#bfe8ff,#7cc6ef 55%,#4aa9dc);border-radius:28px;padding:22px 14px}
+.island{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#08324a;text-align:center}
+.island:nth-child(even){margin-top:22px}
+.land{position:relative;width:120px;height:92px;display:grid;place-items:center;animation:float 5s ease-in-out infinite;animation-delay:var(--d)}
+.land:before{content:"";position:absolute;left:6px;right:6px;top:38px;bottom:0;background:linear-gradient(#a9713f,#6d4525);border-radius:10px 10px 60px 60px}
+.land:after{content:"";position:absolute;left:0;right:0;top:24px;height:38px;border-radius:50%;background:var(--c);box-shadow:inset 0 -7px #0002,0 0 0 4px #ffffff80}
+.ico{position:relative;z-index:1;font-size:46px;margin-top:-20px}
+.tree{position:absolute;z-index:1;right:8px;top:8px;font-size:24px}
+.name{font-weight:900;margin-top:4px;background:#fff;border-radius:99px;padding:3px 10px;font-size:14px}
+.sub{font-size:12px;font-weight:800;margin-top:3px}
+.island.open:hover .land{transform:scale(1.07)}
+.island.soon{filter:grayscale(.75);opacity:.7}
+@keyframes float{50%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.land{animation:none}*{transition:none!important}}
+/* арал іші */
+.title{display:flex;align-items:center;gap:10px;background:var(--c,var(--g));color:#fff;border-radius:20px;padding:8px 14px}
+.title h2{flex:1;font-size:20px}
+.title .back{color:#fff;text-decoration:none;font-size:30px;line-height:1}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;border:0;border-radius:14px;padding:10px 4px;background:#fff;font-weight:800;color:var(--ink)}
+.tabs button.on{background:var(--g);color:#fff}
+.path{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:8px 0 40px}
+.node{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:0;margin-left:calc(var(--x)*12%);width:76%}
+.dot{flex:0 0 62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#fff;border:6px solid var(--c);font-weight:900;font-size:21px;box-shadow:0 5px 0 #0002}
+.node.done .dot{background:var(--c);color:#fff;border-color:#fff}
+.node.next .dot{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #f3d27a99}}
+.lbl{background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 4px 12px #1f2a3312;flex:1}
+.lbl b{display:block;font-size:15px}
+.lbl small{color:var(--gold);font-size:18px}
+.lbl em{color:#d5dbe1;font-style:normal}
+.sheet{position:fixed;inset:0;background:#0b243899;display:grid;place-items:center;padding:16px;z-index:10}
+.sheet .box{background:#fff;border-radius:26px;padding:20px;width:100%;max-width:380px;text-align:center}
+/* ойын */
+.play{max-width:620px;margin:0 auto}
+.ptop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ptop .bar{flex:1}
+.ptop .back{border:0;background:#fff;border-radius:50%;width:40px;height:40px;font-weight:900}
+.play h3{text-align:center;font-size:22px}
+.vis{text-align:center;margin:8px 0;overflow-x:auto}
+.seq{font-size:40px;font-weight:900;letter-spacing:3px;margin:10px}
+.bigd{font-size:42px;font-weight:900}
+.objs{font-size:36px;line-height:1.5}
+.vis svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
+.opt{border:3px solid #d5e2ee;background:#fff;border-radius:18px;padding:14px 8px;font-size:22px;min-height:80px;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.ok{border-color:#2e9e6b;background:#e4f7ea}
+.opt.no{border-color:#e8a15c;background:#fff1e3;opacity:.55;animation:shake .3s}
+.opt.pick{border-color:#5b7cfa;background:#eaefff}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.say{text-align:center;font-weight:900;font-size:19px;min-height:1.4em}
+.end{text-align:center}
+.won{font-size:34px;font-weight:900;color:var(--gold);margin:6px 0}
+.won small{display:block;font-size:14px}
+.badge-new{background:#fff7dd;border-radius:12px;padding:8px}
+.miss{border-top:2px dashed #e3e9ef;padding:10px 0}
+.miss .bigd{font-size:28px}
+.ans .bigd{font-size:24px}
+details summary{cursor:pointer;font-weight:900;margin:10px 0}
+/* кабинет */
+.cab{display:grid;gap:12px;margin-top:12px}
+.who{text-align:center}
+.ava{font-size:84px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nums div{background:#fff;border-radius:18px;padding:12px 4px;text-align:center;font-size:13px}
+.nums b{display:block;font-size:22px}
+.row{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;gap:8px;align-items:center;margin:10px 0}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.badges div{text-align:center;background:#fff7dd;border-radius:16px;padding:10px 4px;font-size:13px}
+.badges b{display:block;font-size:36px}
+.badges .off{background:#eef1f4;filter:grayscale(1);opacity:.5}
+.avas{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.avas button{font-size:32px;border:3px solid #e3e9ef;background:#fff;border-radius:16px;padding:6px}
+.avas button.on{border-color:var(--gold);background:#fff7dd}
+/* мұғалім беті */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{border-bottom:1px solid #e3e9ef;padding:7px 5px;text-align:left}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0}
+.cards div{border:2px dashed #9bbfae;border-radius:14px;padding:10px;break-inside:avoid;background:#fff}
+.cards code{font-size:20px;font-weight:900}
+select{font:inherit;padding:10px;border-radius:12px;border:3px solid #cfe3d8}
+@media print{body{background:#fff}.noprint,#top{display:none!important}.card{box-shadow:none;padding:0}}
