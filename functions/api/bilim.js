@@ -11,6 +11,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, day TEXT, subject TEXT, topic INTEGER, mode TEXT, correct INTEGER, total INTEGER, stars INTEGER, ts INTEGER)',
   'CREATE INDEX IF NOT EXISTS r_sid ON results(sid, day)',
   'CREATE TABLE IF NOT EXISTS badges(sid TEXT, code TEXT, day TEXT, PRIMARY KEY(sid, code))',
+  'CREATE TABLE IF NOT EXISTS class_topics(cls TEXT, day TEXT, subject TEXT, topic INTEGER, ts INTEGER, PRIMARY KEY(cls, day, subject))',
   'CREATE TABLE IF NOT EXISTS items(sid TEXT, item TEXT, price INTEGER, worn INTEGER DEFAULT 0, PRIMARY KEY(sid, item))'
 ];
 let ready = false;
@@ -25,6 +26,7 @@ const hashPin = async (pin, salt) => { let h = salt + ':' + pin; for (let i = 0;
 // Қазақ тілді 1–4 сыныптар; қалғаны орыс сыныбы
 const KK = ['1A', '1B', '2A', '2B', '3A', '4A', '4B'];
 const langOf = cls => KK.includes(String(cls || '').toUpperCase().replace(/[АБВСЕ]/g, c => ({'А': 'A', 'Б': 'B', 'В': 'B', 'С': 'C', 'Е': 'E'}[c]))) ? 'kk' : 'ru';
+const TOPIC_SUBJ = ['math', 'kaz', 'nat', 'lit'];
 const gradeOf = cls => { const m = /^([1-4])[A-ZА-Я]$/i.exec(cls || ''); return m ? +m[1] : 0; };
 // «Тегі Аты Әкесінің аты» → «Аты Т.»: толық аты-жөні бұл базада сақталмайды
 const shortName = full => { const p = String(full || '').trim().split(/\s+/); return p.length > 1 ? p[1] + ' ' + p[0][0] + '.' : p[0] || ''; };
@@ -35,7 +37,7 @@ export async function onRequestPost({request, env}) {
     if (!env.DB) fail('Дерекқор әлі қосылмаған. Әкімшіге хабарлаңыз.');
     const req = await request.json().catch(() => ({}));
     if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); ready = true; }
-    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop};
+    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic};
     if (!Object.hasOwn(actions, req.a)) fail('Белгісіз сұраныс');
     const fn = actions[req.a];
     return reply({ok: true, ...await fn(req, env)});
@@ -132,8 +134,9 @@ async function profile(env, sid) {
   const t = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=? AND day=? AND stars>0').bind(sid, today).first();
   const all = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=?').bind(sid).first();
   const own = (await env.DB.prepare('SELECT item,price,worn FROM items WHERE sid=?').bind(sid).all()).results;
+  const topicsToday = await topicsOf(env, a.cls, today);
   return {balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, lang: langOf(a.cls), grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
-    streak: a.last_day === today || a.last_day === yesterday ? a.streak : 0, today: t.n, sets: all.n, best, badges};
+    streak: a.last_day === today || a.last_day === yesterday ? a.streak : 0, today: t.n, sets: all.n, best, badges, topicsToday};
 }
 async function me(req, env) { return {me: await profile(env, await auth(req, env))}; }
 async function logout(req, env) { await env.DB.prepare('DELETE FROM sessions WHERE token=?').bind(await sha(String(req.token || ''))).run(); return {}; }
@@ -218,7 +221,20 @@ async function roster(req, env) {
   const {cls, list} = await students(req, env);
   const rows = (await env.DB.prepare('SELECT a.sid,a.hash IS NOT NULL ok,a.stars,(SELECT COUNT(*) FROM results r WHERE r.sid=a.sid) sets,a.last_day FROM accounts a').all()).results;
   const by = Object.fromEntries(rows.map(x => [x.sid, x]));
-  return {cls, students: list.map(s => { const a = by[s.id] || {}; return {sid: s.id, name: s.name, code: s.code || '', joined: !!a.ok, stars: a.stars || 0, sets: a.sets || 0, last: a.last_day || ''}; })};
+  return {cls, lang: langOf(cls), topics: await topicsOf(env, cls, dayOf(Date.now())), students: list.map(s => { const a = by[s.id] || {}; return {sid: s.id, name: s.name, code: s.code || '', joined: !!a.ok, stars: a.stars || 0, sets: a.sets || 0, last: a.last_day || ''}; })};
+}
+// Сынып жетекшісі бүгінгі сабақ тақырыбын белгілейді: балалар басты бетте көреді
+const topicsOf = async (env, cls, day) => (await env.DB.prepare('SELECT subject,topic FROM class_topics WHERE cls=? AND day=? ORDER BY ts').bind(String(cls || ''), day).all()).results;
+async function settopic(req, env) {
+  const s = await staff(req, env), cls = String(req.cls || ''), subject = String(req.subject || ''), topic = Number(req.topic), day = dayOf(Date.now());
+  if (!s.classes.includes(cls)) fail('Бұл сыныпқа рұқсатыңыз жоқ');
+  if (!TOPIC_SUBJ.includes(subject)) fail('Пән дұрыс емес');
+  if (!topic) await env.DB.prepare('DELETE FROM class_topics WHERE cls=? AND day=? AND subject=?').bind(cls, day, subject).run();
+  else {
+    if (!Number.isInteger(topic) || topic < 1 || topic > 40) fail('Тақырып дұрыс емес');
+    await env.DB.prepare('INSERT OR REPLACE INTO class_topics(cls,day,subject,topic,ts) VALUES(?,?,?,?,?)').bind(cls, day, subject, topic, Date.now()).run();
+  }
+  return {topics: await topicsOf(env, cls, day)};
 }
 // Поштасы жоқ бала құпиясөзін ұмытса: сынып жетекшісі өшіреді, бала кодымен жаңасын жасайды. Жұлдыздары сақталады.
 async function drop(req, env) {

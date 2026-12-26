@@ -26,11 +26,30 @@
   try { const a = JSON.parse(sessionStorage.getItem('adm_auth') || localStorage.getItem('adm_auth') || 'null'); if (a && a.pw) enter({login: a.login || 'admin', pw: a.pw}); } catch (e) {}
   $('#cls').onchange = guard(async () => { out.innerHTML = ''; if ($('#cls').value) await load(); });
 
+  // Бүгінгі сабақ тақырыбы
+  function topicPanel(cls, j) {
+    const ru = j.lang === 'ru', T = ru ? window.TOPICS_RU : window.TOPICS_KK, grade = parseInt(cls, 10);
+    const NAMES = {math: ru ? 'Математика (рус.)' : 'Математика', kaz: ru ? 'Русский язык' : 'Қазақ тілі', nat: 'Жаратылыстану', lit: ru ? 'Литературное чтение' : 'Әдебиеттік оқу'};
+    const title = (s, n) => { const t = (T[s + grade] || []).find(x => x.n === n); return t ? t.t : '#' + n; };
+    const box = document.createElement('div'); box.className = 'card noprint';
+    box.innerHTML = `<h3>📌 Бүгінгі тақырып — ${esc(cls)}</h3><p>Белгілеген тақырып бүгін балалардың басты бетінде көрінеді.</p>
+      <div id="tt">${j.topics.length ? j.topics.map(x => `<p>${esc(NAMES[x.subject])}: <b>${esc(title(x.subject, x.topic))}</b> <button class="link" data-del="${esc(x.subject)}">алып тастау</button></p>`).join('') : '<p>Әлі белгіленген жоқ.</p>'}</div>
+      <select id="ts">${Object.keys(NAMES).map(s => `<option value="${s}">${esc(NAMES[s])}</option>`).join('')}</select>
+      <select id="tn"></select> <button class="link" id="tset">Белгілеу</button>`;
+    out.prepend(box);
+    const fill = () => { $('#tn').innerHTML = (T[$('#ts').value + grade] || []).map(x => `<option value="${x.n}">${x.q}-тоқсан · ${esc(x.t)}</option>`).join(''); };
+    $('#ts').onchange = fill; fill();
+    $('#tset').onclick = guard(async () => { await api('settopic', {cls, subject: $('#ts').value, topic: +$('#tn').value}); await load(); });
+    box.querySelectorAll('[data-del]').forEach(b => b.onclick = guard(async () => { await api('settopic', {cls, subject: b.dataset.del, topic: 0}); await load(); }));
+  }
+
   async function load() {
     const cls = $('#cls').value, j = await api('roster', {cls}), n = j.students.filter(s => s.joined).length;
     out.innerHTML = `<div class="card"><p>${j.students.length} оқушының <b>${n}</b>-і кірді. <button class="link noprint" id="print">🖨️ Басып шығару</button></p>
       <table class="tbl"><tr><th>Оқушы</th><th>Кірген бе</th><th>⭐</th><th>Тапсырма</th><th>Соңғы кірген күні</th><th class="noprint"></th></tr>
       ${j.students.map(s => `<tr><td>${esc(s.name)}</td><td>${s.joined ? '✓' : '—'}</td><td>${s.stars}</td><td>${s.sets}</td><td>${esc(s.last) || '—'}</td><td class="noprint">${s.joined ? `<button class="link" data-s="${esc(s.sid)}" data-n="${esc(s.name)}">паролін өшіру</button>` : ''}</td></tr>`).join('')}</table></div>`;
+    $('#print').onclick = () => window.print();
+    topicPanel(cls, j);
     $('#print').onclick = () => window.print();
     out.querySelectorAll('[data-s]').forEach(b => b.onclick = guard(async () => { if (confirm(b.dataset.n + ': құпиясөзі өшірілсін бе? Бала кодымен кіріп, жаңасын жасайды. Жұлдыздары сақталады.')) { await api('drop', {cls, sid: b.dataset.s}); await load(); } }));
   }

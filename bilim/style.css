@@ -274,3 +274,7 @@ body:has(.home-cards){min-height:100vh}
 @media (max-width:1000px){.mgrid{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:760px){.mgrid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:520px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+
+.teachbar{background:linear-gradient(135deg,#f5a800,#ff7a29);color:#2a1a00;border-radius:18px;padding:12px 14px;margin:12px 0;box-shadow:0 6px 18px #0005}
+.teachbar>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.teachbar button{border:0;background:#fff;color:#2a1a00;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}

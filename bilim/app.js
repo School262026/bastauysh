@@ -117,9 +117,18 @@
     $('#back').onclick = forgot;
   }
 
+  // мұғалім бүгінге белгілеген тақырыптар
+  const todayTopics = () => (me.topicsToday || []).map(x => { const t = topics(x.subject).find(y => y.n === x.topic); return t && {id: x.subject, t}; }).filter(Boolean);
+  function teacherBar() {
+    const l = todayTopics();
+    return l.length ? `<section class="teachbar"><b>👩‍🏫 Мұғалім бүгінге белгіледі:</b><div>${l.map((x, i) => `<button data-tt="${i}">${ISLANDS.find(s => s.id === x.id).icon} ${esc(x.t.t)}</button>`).join('')}</div></section>` : '';
+  }
+  const bindTeacherBar = () => app.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { const x = todayTopics()[+b.dataset.tt]; lesson(x.id, x.t); });
+
   function showMap() {
     const left = Math.max(0, 3 - me.today);
     app.innerHTML = `<div class="mission ${left ? '' : 'done'}">${left ? `🎯 Күннің миссиясы: тағы <b>${left}</b> тапсырма орында — <b>+20 ⭐</b>` : '🎉 Бүгінгі миссия орындалды! Жарайсың!'}<div class="bar"><i style="width:${Math.min(3, me.today) * 100 / 3}%"></i></div></div>
+      ${teacherBar()}
       <div class="space"><div class="sky"><img src="space.jpg" alt="Ғарыш: білім планеталары" width="977" height="548">
         <a class="spot rocket shop" href="#shop" style="--x:412;--y:400"><span>🛍️ Сиқырлы дүкен</span></a>
         <a class="spot rocket" href="#today" style="--x:533;--y:252"><span>💡 Бүгін мен не үйрендім?</span></a>
@@ -150,6 +159,7 @@
     return `<a class="mcard" href="#${x.id}" style="--c:${x.color}"><div class="mpic"><img class="mimg" src="img/${x.id}.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:window.ICONS['${x.id}']||''}).firstChild||'')"></div><b>${x.name}</b><div class="mfoot"><div class="bar"><i style="width:${Math.min(100, done * 100 / all)}%"></i></div><small>+${REWARD[x.id] || 10} ⭐</small></div></a>`;
   }
   function decorateMap() {
+    bindTeacherBar();
     const space = app.querySelector('.space');
     space.insertAdjacentHTML('beforebegin', `<div class="views"><button data-view="cards" class="${view === 'cards' ? 'on' : ''}">🗂️ Бөлімдер</button><button data-view="space" class="${view === 'space' ? 'on' : ''}">🚀 Ғарыш</button></div>`);
     app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; localStorage.setItem('bilim_view', view); showMap(); });
@@ -197,8 +207,10 @@
     app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>💡 Бүгін мен не үйрендім?</h2><span>${me.grade}-сынып</span></div>
       <div class="tabs">${ISLANDS.filter(x => SUBJ.includes(x.id)).map(x => `<button data-id="${x.id}" class="${x.id === pick.id ? 'on' : ''}">${x.icon} ${x.name}</button>`).join('')}</div>
       <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === pick.q ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
+      ${teacherBar()}
       <p class="hint">Бүгін сабақта қай тақырыпты өттіңдер?</p>
       <div class="list">${topics(pick.id).filter(t => t.q === pick.q).map(t => `<button data-n="${t.n}"><b>${esc(t.t)}</b><span>${'★'.repeat(starsOf(best(pick.id, t.n)))}</span></button>`).join('')}</div>`;
+    bindTeacherBar();
     app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { pick.id = b.dataset.id; showToday(); });
     app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { pick.q = +b.dataset.q; showToday(); });
     app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => lesson(pick.id, topics(pick.id).find(t => t.n === +b.dataset.n)));
