@@ -60,24 +60,56 @@ window.MODS = function (ctx) {
     step();
   }
 
+  // ---------- жолдарды дұрыс ретімен жинау (тақпақ, түсініп оқу) ----------
+  // done(бірден дұрыс басылған жолдар саны)
+  function order(box, lines, done) {
+    let at = 0, good = 0, miss = false;
+    let mix = shuffle(lines.map((_, i) => i));
+    if (mix.every((v, i) => v === i)) mix = mix.reverse();
+    box.innerHTML = `<div class="picked"></div><div class="verse pool">${mix.map(i => `<button type="button" data-i="${i}">${lines[i]}</button>`).join('')}</div><p class="say" role="status">Бірінші жолды бас</p>`;
+    box.querySelectorAll('.pool button').forEach(btn => btn.onclick = () => {
+      if (+btn.dataset.i !== at) { miss = true; box.querySelector('.say').textContent = '💪 Бұл емес. Келесі жолды ойлап тап.'; return; }
+      if (!miss) good++;
+      miss = false; at++; btn.remove();
+      box.querySelector('.picked').insertAdjacentHTML('beforeend', `<p>${lines[+btn.dataset.i]}</p>`);
+      box.querySelector('.say').textContent = at < lines.length ? '🌟 Дұрыс! Келесісі?' : '🎉 Керемет!';
+      if (at === lines.length) done(good);
+    });
+  }
+
   // ---------- тақпақ ----------
-  const POEM = {t: 'Отан', lines: [
-    ['Мен оның түнін сүйем, күнін сүйем,', 'түнін', ['айын', 'көлін', 'тауын']],
-    ['Ағынды өзен, асқар тау, гүлін сүйем.', 'өзен', ['бұлақ', 'теңіз', 'дала']],
-    ['Мен оның қасиетті тілін сүйем,', 'тілін', ['жырын', 'әнін', 'сөзін']],
-    ['Мен оның құдіретті үнін сүйем.', 'үнін', ['көзін', 'сәнін', 'бағын']]]};
-  const all = POEM.lines.map((_, i) => 'poem-' + (i + 1)).join(' ');
+  const POEMS = [
+    {t: 'Отан', audio: 'poem-', lines: [
+      ['Мен оның түнін сүйем, күнін сүйем,', 'түнін', ['айын', 'көлін', 'тауын']],
+      ['Ағынды өзен, асқар тау, гүлін сүйем.', 'өзен', ['бұлақ', 'теңіз', 'дала']],
+      ['Мен оның қасиетті тілін сүйем,', 'тілін', ['жырын', 'әнін', 'сөзін']],
+      ['Мен оның құдіретті үнін сүйем.', 'үнін', ['көзін', 'сәнін', 'бағын']]]},
+    {t: 'Отан — менің ата-анам', audio: 'poem2-', lines: [
+      ['Отан — менің ата-анам,', 'ата-анам', ['досым', 'ұстазым', 'сыныбым']],
+      ['Отан — досым, бауырым.', 'бауырым', ['көршім', 'қалам', 'үйім']],
+      ['Отан — туған айналам,', 'айналам', ['ауылым', 'мектебім', 'бақшам']],
+      ['Отан — өскен ауылым.', 'ауылым', ['қалам', 'ауламыз', 'тауым']]]}
+  ];
   function poem() {
-    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="play"><div class="card end"><h3>«${POEM.t}»</h3>
-      <p>1) Тыңда. 2) Әр жолды қайтала. 3) Жасырын сөздерді тап.</p>${ear(all, 'Түгел тыңдау')}
-      <div class="verse">${POEM.lines.map((l, i) => `<button type="button" data-say="poem-${i + 1}">🔊 ${l[0]}</button>`).join('')}</div>
-      <button class="big gold" id="go">Жасырын сөздерді табу →</button></div></div>`;
+    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="list">${POEMS.map((p, i) => `<button data-n="${i}"><b>«${p.t}»</b><span>4 жол</span></button>`).join('')}</div>`;
+    app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => learn(+b.dataset.n));
+  }
+  function learn(n) {
+    const p = POEMS[n], file = i => p.audio + (i + 1);
+    app.innerHTML = title('🎤 Тақпақ жаттаймын') + `<div class="play"><div class="card end"><h3>«${p.t}»</h3>
+      <p>1-кезең: тыңда және әр жолды қайтала.</p>${ear(p.lines.map((_, i) => file(i)).join(' '), 'Түгел тыңдау')}
+      <div class="verse">${p.lines.map((l, i) => `<button type="button" data-say="${file(i)}">🔊 ${l[0]}</button>`).join('')}</div>
+      <button class="big gold" id="go">2-кезең: жолдарды реттеу →</button></div></div>`;
     $('#go').onclick = () => {
-      const list = POEM.lines.map((l, i) => {
-        const o = shuffle([l[1], ...l[2]]);
-        return {q: 'Түсіп қалған сөзді тап', v: `<div class="verse one">${l[0].replace(l[1], '______')}</div>${ear('poem-' + (i + 1))}`, o, a: o.indexOf(l[1])};
-      });
-      ctx.play({id: 'poem', topic: 1, mode: 'poem', list, again: poem, back: poem});
+      app.innerHTML = title('🎤 Жолдарды реттеу') + `<div class="play"><div class="card end"><h3>«${p.t}»</h3><div id="order"></div><button class="big gold" id="next" hidden>3-кезең: жасырын сөздер →</button></div></div>`;
+      order($('#order'), p.lines.map(l => l[0]), () => { $('#next').hidden = false; });
+      $('#next').onclick = () => {
+        const list = p.lines.map((l, i) => {
+          const o = shuffle([l[1], ...l[2]]);
+          return {q: 'Түсіп қалған сөзді тап', v: `<div class="verse one">${l[0].replace(l[1], '______')}</div>${ear(file(i))}`, o, a: o.indexOf(l[1])};
+        });
+        ctx.play({id: 'poem', topic: n + 1, mode: 'poem', list, again: () => learn(n), back: poem});
+      };
     };
   }
 
@@ -162,5 +194,5 @@ window.MODS = function (ctx) {
     1: [ready('Айдос 4 алма жеді, ал Марат одан 2 алма артық жеді. Марат неше алма жеді?', ['2', '5', '6', '7'], '6'), ready('Қай сан 8-ден 3-ке кем?', ['4', '5', '6', '11'], '5')],
     2: [ready('Қай сөз «Кім?» деген сұраққа жауап береді?', ['Кітап', 'Қоян', 'Дәрігер', 'Ағаш'], 'Дәрігер'), ready('Анам дүкеннен жаңа ... сатып алды. «Не?» сұрағына жауап беретін сөзді қой.', ['көйлек', 'ұстаз', 'оқушы', 'ата'], 'көйлек')]
   };
-  return {steps, poem, english, writing, title, ear, shuffle, extra: g => shuffle(EXTRA[g] || []).slice(0, 1)};
+  return {order, steps, poem, english, writing, title, ear, shuffle, extra: g => shuffle(EXTRA[g] || []).slice(0, 1)};
 };

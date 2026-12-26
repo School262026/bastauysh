@@ -207,3 +207,28 @@ body:has(.space) .mission{margin-bottom:12px}
 .card-p i .ico{width:58px;height:58px}
 
 .tabs.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+
+/* карточкалы басты бет */
+.views{display:flex;justify-content:center;gap:8px;margin:0 0 12px}
+.views button{border:2px solid #cbd8f5;background:#fff;color:#2b3a8c;border-radius:999px;padding:8px 18px;font:inherit;font-weight:800;cursor:pointer}
+.views button.on{background:#2f6fd0;border-color:#2f6fd0;color:#fff}
+.home-cards{margin:0 calc(50% - min(50vw - 8px, 540px))}
+.todaybox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#e8f3ff;border:2px solid #bcdcff;border-radius:20px;padding:14px;color:#1b2a4a}
+.todaybox>div{flex:1 1 260px;min-width:0}.todaybox h3{margin:0 0 8px}
+.todaybox select{width:100%;font:inherit;padding:9px;border-radius:12px;border:2px solid #bcdcff;background:#fff;color:#1b2a4a}
+.todaybox .other{display:inline-block;margin-top:6px;font-size:.85rem;color:#2f6fd0}
+.todaybox .big{width:auto;margin:0;flex:0 0 auto}
+.level{display:flex;align-items:center;gap:10px;margin:12px 4px;font-weight:800;color:#2b3a8c}
+.level .bar{flex:1}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media (max-width:860px){.mgrid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+.mcard{display:flex;flex-direction:column;gap:8px;background:#fff;color:#1b2a4a;text-decoration:none;border-radius:20px;padding:10px;border-bottom:6px solid var(--c);box-shadow:0 8px 18px rgba(20,40,90,.12);transition:transform .2s}
+.mcard:hover{transform:translateY(-4px)}
+.mpic{height:92px;border-radius:14px;background:var(--c);background:color-mix(in srgb,var(--c) 28%,#fff);display:flex;align-items:center;justify-content:center}
+.mpic .ico{width:72px;height:72px;transition:transform .25s}.mpic span{font-size:3rem}
+.mcard:hover .ico{transform:scale(1.14) rotate(-4deg)}
+.mfoot{display:flex;align-items:center;gap:8px;margin-top:auto}.mfoot .bar{flex:1;--c:#2f6fd0}.mfoot small{font-weight:800;white-space:nowrap}
+.extra{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0}
+.extra a{background:#fff;border:2px solid #cbd8f5;border-radius:999px;padding:8px 16px;text-decoration:none;color:#2b3a8c;font-weight:800}
+.picked p{background:#dcfce7;border-radius:12px;padding:8px 10px;margin:6px 0;text-align:left;font-weight:700;color:#14532d}

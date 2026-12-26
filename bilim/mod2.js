@@ -1,6 +1,6 @@
 // «Білім әлемі»: мәнерлеп оқу, қазақша сөйлеймін, зерек бала, сиқырлы дүкен.
 window.MODS2 = function (ctx) {
-  const {app, esc, title, ear, shuffle} = ctx, $ = s => app.querySelector(s);
+  const {app, esc, title, ear, shuffle, order} = ctx, $ = s => app.querySelector(s);
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const qa = (q, right, wrong, v, hint) => { const o = shuffle([right, ...wrong]); return {q, v: v || '', o, a: o.indexOf(right), hint}; };
 
@@ -35,6 +35,26 @@ window.MODS2 = function (ctx) {
       const speed = wpm > 220 ? 'Өте жылдам! Әр сөзді анық оқып шыққаныңды тексер.' : `Жылдамдығың: <b>${wpm}</b> сөз/мин.`;
       app.innerHTML = title('📖 Мәнерлеп оқы') + `<div class="play"><div class="card end"><div class="hero">⏱️</div><h3>${speed}</h3><p>${words} сөз, ${sec} секунд</p><button class="big gold" id="ask">Түсінгенімді тексеру →</button></div></div>`;
       $('#ask').onclick = () => ctx.play({id: 'read', topic: n + 1, mode: 'read', list: x.q.map(q => qa(q[0], q[1], q[2], '', 'Мәтінді еске түсір.')), again: () => reading(n), back: read});
+    };
+  }
+
+  // ---------- түсініп оқу: мәтінді оқы, жауып, оқиғаны ретімен жина ----------
+  const STORIES = [
+    {t: 'Көшет', s: ['Дана атасымен бақшаға барды.', 'Олар жерден шұңқыр қазды.', 'Шұңқырға алма көшетін отырғызды.', 'Соңында көшетке су құйды.']},
+    {t: 'Мысықтың баласы', s: ['Арман аулада мысықтың баласын көрді.', 'Мысық баласы тоңып, мияулап тұрды.', 'Арман оны үйге алып келді.', 'Анасы екеуі оған жылы сүт берді.']},
+    {t: 'Кітапханада', s: ['Сабақтан кейін Мадина кітапханаға кірді.', 'Ол сөреден ертегі кітабын таңдады.', 'Кітапханашы кітапты оның атына жазып берді.', 'Мадина кітапты үйде сіңлісіне оқып берді.']}
+  ];
+  function comp() {
+    app.innerHTML = title('📚 Түсініп оқу') + `<p class="hint">Мәтінді зейін қойып оқы. Кейін оқиғаны ретімен жинайсың.</p><div class="list">${STORIES.map((x, i) => `<button data-n="${i}"><b>${x.t}</b><span>4 сөйлем</span></button>`).join('')}</div>`;
+    app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => story(+b.dataset.n));
+  }
+  function story(n) {
+    const x = STORIES[n];
+    app.innerHTML = title('📚 Түсініп оқу') + `<div class="play"><div class="card end"><h3>«${x.t}»</h3><div class="text">${x.s.join(' ')}</div><button class="big gold" id="go">Оқып болдым →</button></div></div>`;
+    $('#go').onclick = () => {
+      app.innerHTML = title('📚 Ретімен жина') + `<div class="play"><div class="card end"><h3>Алдымен не болды?</h3><div id="order"></div></div></div>`;
+      const box = $('#order');
+      order(box, x.s, good => setTimeout(() => { if (box.isConnected) ctx.done({id: 'comp', topic: n + 1, mode: 'comp', ok: good, total: 4, again: () => story(n), back: comp, note: `Оқиғаны дұрыс жинадың! 4 сөйлемнің <b>${good}</b> бірден таптың.`}); }, 800));
     };
   }
 
@@ -114,5 +134,5 @@ window.MODS2 = function (ctx) {
     });
   }
 
-  return {read, speak, mem, shop};
+  return {read, comp, speak, mem, shop};
 };
