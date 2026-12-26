@@ -1,7 +1,9 @@
 // «Білім әлемі» сервері (Cloudflare Pages Function + D1). Барлық рұқсат осы жерде тексеріледі.
 // Қызметкер паролі сайттың негізгі серверінде (Apps Script) тексеріледі; мұнда сақталмайды.
 const APPS = 'https://script.google.com/macros/s/AKfycbzINkM8b7D-_gAe6NdUf9j2ZnQPzlqSBKWM_yuBeXIqD3b52ak48Lccc3csedH5y5jJ/exec';
-const SUBJECTS = ['math', 'kaz', 'daily'], SIZE = {train: 8, test: 10, game: 6, quiz: 5}, AVATARS = 12, SESSION = 90 * 864e5;
+const SUBJECTS = ['math', 'kaz', 'daily', 'steps', 'poem', 'eng', 'write'], SIZE = {train: 8, test: 10, game: 6, quiz: 5, steps: 3, poem: 4, eng: 5, write: 1};
+const OWN = ['steps', 'poem', 'eng', 'write'];   // бұл бөлімдерде режим бөлім атымен бірдей
+const AVATARS = 12, SESSION = 90 * 864e5;
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS accounts(sid TEXT PRIMARY KEY, code TEXT UNIQUE, salt TEXT, hash TEXT, name TEXT, cls TEXT, avatar INTEGER DEFAULT 0, stars INTEGER DEFAULT 0, streak INTEGER DEFAULT 0, last_day TEXT, fails INTEGER DEFAULT 0, locked INTEGER DEFAULT 0, created INTEGER)',
   'CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, sid TEXT, exp INTEGER)',
@@ -140,11 +142,11 @@ async function avatar(req, env) {
 async function result(req, env) {
   const sid = await auth(req, env);
   const {subject, mode} = req, topic = Number(req.topic), correct = Number(req.correct), total = Number(req.total);
-  if (!SUBJECTS.includes(subject) || !Object.hasOwn(SIZE, mode) || total !== SIZE[mode] || !Number.isInteger(topic) || topic < 1 || topic > 60 || !Number.isInteger(correct) || correct < 0 || correct > total) fail('Нәтиже қабылданбады');
+  if (!SUBJECTS.includes(subject) || !Object.hasOwn(SIZE, mode) || (OWN.includes(subject) || OWN.includes(mode)) && subject !== mode || total !== SIZE[mode] || !Number.isInteger(topic) || topic < 1 || topic > 60 || !Number.isInteger(correct) || correct < 0 || correct > total) fail('Нәтиже қабылданбады');
   const now = Date.now(), today = dayOf(now);
   const a = await env.DB.prepare('SELECT streak,last_day FROM accounts WHERE sid=?').bind(sid).first();
   const rep = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=? AND day=? AND subject=? AND topic=? AND mode=? AND stars>0').bind(sid, today, subject, topic, mode).first();
-  let stars = (mode === 'train' || mode === 'game' || correct * 2 >= total) && rep.n < (subject === 'daily' ? 1 : 3) ? (correct === total ? 10 : 5) : 0;
+  let stars = (mode !== 'test' && mode !== 'quiz' || correct * 2 >= total) && rep.n < (subject === 'daily' || subject === 'write' ? 1 : 3) ? (correct === total ? 10 : 5) : 0;
   const done = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=? AND day=? AND stars>0').bind(sid, today).first();
   const mission = stars > 0 && done.n === 2 ? 20 : 0;
   const streak = a.last_day === today ? a.streak : a.last_day === dayOf(now - 864e5) ? a.streak + 1 : 1;
@@ -153,8 +155,8 @@ async function result(req, env) {
     env.DB.prepare('UPDATE accounts SET stars=stars+?, streak=?, last_day=? WHERE sid=?').bind(stars + mission, streak, today, sid)
   ]);
   const before = (await env.DB.prepare('SELECT code FROM badges WHERE sid=?').bind(sid).all()).results.map(x => x.code);
-  const topics = await env.DB.prepare('SELECT COUNT(DISTINCT subject||topic) n FROM results WHERE sid=? AND subject<>\'daily\' AND correct*100>=total*80').bind(sid).first();
-  const got = [['first', true], ['flawless', correct === total], ['week', streak >= 7], ['five', topics.n >= 5], ['test', mode === 'test' && correct >= 9]]
+  const topics = await env.DB.prepare('SELECT COUNT(DISTINCT subject||topic) n FROM results WHERE sid=? AND subject NOT IN (\'daily\',\'write\') AND correct*100>=total*80').bind(sid).first();
+  const got = [['first', true], ['flawless', correct === total && subject !== 'write'], ['week', streak >= 7], ['five', topics.n >= 5], ['test', mode === 'test' && correct >= 9]]
     .filter(([c, ok]) => ok && !before.includes(c)).map(([c]) => c);
   if (got.length) await env.DB.batch(got.map(c => env.DB.prepare('INSERT OR IGNORE INTO badges VALUES(?,?,?)').bind(sid, c, today)));
   return {stars, mission, newBadges: got, me: await profile(env, sid)};

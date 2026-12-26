@@ -8,16 +8,18 @@
     {id: 'math', name: 'Математика әлемі', icon: '🔢', color: '#ff9f43'},
     {id: 'kaz', name: 'Қазақ тілі', icon: '🔤', color: '#2e9e6b'},
     {name: 'Мәнерлеп оқу', icon: '📖', color: '#4aa3df'},
-    {name: 'Тақпақ жаттаймын', icon: '🎤', color: '#e0699a'},
-    {name: 'Әдемі жазу', icon: '✏️', color: '#9b7ede'},
+    {id: 'poem', name: 'Тақпақ жаттаймын', icon: '🎤', color: '#e0699a'},
+    {id: 'write', name: 'Әдемі жазу', icon: '✏️', color: '#9b7ede'},
     {name: 'Түсініп оқу', icon: '📚', color: '#3bb8a8'},
     {name: 'Өз ойыңды жеткіз', icon: '💬', color: '#f2784b'},
-    {name: 'English World', icon: '🌍', color: '#5b7cfa'},
+    {id: 'eng', name: 'English World', icon: '🌍', color: '#5b7cfa'},
     {name: 'Зерек бала', icon: '🧩', color: '#c9a227'},
     {id: 'daily', name: 'Күнделікті сынақ', icon: '🏆', color: '#d9534f'}
   ];
   const BADGES = {first: ['🌱', 'Алғашқы қадам'], flawless: ['💎', 'Қатесіз'], week: ['🔥', '7 күн қатарынан'], five: ['🧭', '5 тақырып меңгерілді'], test: ['🏅', 'Сынақ шебері']};
   const PRAISE = ['Жарайсың!', 'Керемет!', 'Тамаша!', 'Дәл таптың!'], TRY = ['Тағы бір рет байқап көр!', 'Сенің қолыңнан келеді!', 'Асықпай ойлан, тағы көр!'];
+  const SUBJ = ['math', 'kaz'];   // тоқсандық тақырыптары бар пәндер
+  let mods = null;
   let token = localStorage.getItem('bilim_t') || '', me = null, run = null, quarter = 0;
 
   async function api(a, body) {
@@ -96,14 +98,20 @@
   function showMap() {
     const left = Math.max(0, 3 - me.today);
     app.innerHTML = `<div class="mission ${left ? '' : 'done'}">${left ? `🎯 Күннің миссиясы: тағы <b>${left}</b> тапсырма орында — <b>+20 ⭐</b>` : '🎉 Бүгінгі миссия орындалды! Жарайсың!'}<div class="bar"><i style="width:${Math.min(3, me.today) * 100 / 3}%"></i></div></div>
+      <div class="space"><div class="sky"><img src="space.jpg" alt="Ғарыш: білім планеталары" width="977" height="548">
+        <a class="spot rocket" href="#today" style="--x:533;--y:252"><span>💡 Бүгін мен не үйрендім?</span></a>
+        ${ISLANDS.map((x, i) => spot(x, i, 'spot')).join('')}</div>
       <a class="today" href="#today"><b>💡 Бүгін мен не үйрендім?</b><span>Сабақта өткен тақырыпты таңда: ойын, жаттығу, 5 сұрақ</span></a>
-      <h2 class="city">Білім қалашығы</h2><div class="town">${ISLANDS.map((x, i) => {
-        const open = !!x.id, done = open ? topics(x.id).filter(t => best(x.id, t.n) >= 50).length : 0;
-        const label = x.id === 'daily' ? (best('daily', 1) < 0 ? '▶ Бастау' : '▶ Тағы байқау') : '▶ Ойнау · ' + done + '/' + (open ? topics(x.id).length : 0);
-        return `<${open ? 'a href="#' + x.id + '"' : 'div'} class="place ${open ? 'open' : 'soon'}" style="--c:${x.color};--d:${(i % 5) * .4}s">
-          <span class="art">${window.ART[i]}</span><span class="name">${x.name}</span>
-          <span class="sub">${open ? label : '🔒 жақында'}</span></${open ? 'a' : 'div'}>`;
-      }).join('')}</div>`;
+      <div class="planets">${ISLANDS.map((x, i) => spot(x, i, 'card-p')).join('')}</div></div>`;
+  }
+  // Суреттегі планеталардың орталықтары (977×548), ISLANDS ретімен
+  const PLANETS = [[84, 155], [204, 108], [345, 117], [464, 143], [578, 153], [705, 142], [827, 170], [914, 233], [875, 328], [766, 377]];
+  function spot(x, i, kind) {
+    const open = !!x.id, [px, py] = PLANETS[i];
+    let label = 'жақында';
+    if (open) label = SUBJ.includes(x.id) ? topics(x.id).filter(t => best(x.id, t.n) >= 50).length + '/' + topics(x.id).length : '▶ Бастау';
+    const tag = open ? 'a href="#' + x.id + '"' : 'div';
+    return `<${tag} class="${kind} place ${open ? 'open' : 'soon'} ${[3, 6, 7].includes(i) ? 'up' : ''}" style="--x:${px};--y:${py}">${kind === 'card-p' ? '<i></i>' : ''}<span><b>${x.name}</b><small>${open ? label : '🔒 ' + label}</small></span></${open ? 'a' : 'div'}>`;
   }
 
   function showIsland(id) {
@@ -112,6 +120,7 @@
     if (!quarter) quarter = next ? next.q : 1;
     app.innerHTML = `<div class="title" style="--c:${x.color}"><a class="back" href="#map">←</a><h2>${x.icon} ${x.name}</h2><span>${me.grade}-сынып</span></div>
       <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === quarter ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
+      ${id === 'math' ? '<a class="today steps-link" href="#steps"><b>🧮 Есепті қадамдап шығар</b><span>Белгілісі → бірінші амал → екінші амал</span></a>' : ''}
       <div class="path" style="--c:${x.color}">${list.filter(t => t.q === quarter).map((t, i) => {
         const p = best(id, t.n), s = starsOf(p);
         return `<button class="node ${p >= 50 ? 'done' : ''} ${next && next.n === t.n ? 'next' : ''}" style="--x:${[0, 1, 2, 1][i % 4]}" data-n="${t.n}">
@@ -136,7 +145,7 @@
   let pick = {id: 'math', q: quarterNow()};
   function showToday() {
     app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>💡 Бүгін мен не үйрендім?</h2><span>${me.grade}-сынып</span></div>
-      <div class="tabs">${ISLANDS.filter(x => x.id && x.id !== 'daily').map(x => `<button data-id="${x.id}" class="${x.id === pick.id ? 'on' : ''}">${x.icon} ${x.name}</button>`).join('')}</div>
+      <div class="tabs">${ISLANDS.filter(x => SUBJ.includes(x.id)).map(x => `<button data-id="${x.id}" class="${x.id === pick.id ? 'on' : ''}">${x.icon} ${x.name}</button>`).join('')}</div>
       <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === pick.q ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
       <p class="hint">Бүгін сабақта қай тақырыпты өттіңдер?</p>
       <div class="list">${topics(pick.id).filter(t => t.q === pick.q).map(t => `<button data-n="${t.n}"><b>${esc(t.t)}</b><span>${'★'.repeat(starsOf(best(pick.id, t.n)))}</span></button>`).join('')}</div>`;
@@ -163,6 +172,7 @@
       const now = pool.filter(t => t.q === q), use = (now.length >= 5 ? now : pool).slice(0, 5);
       use.forEach(t => list.push(...tasks(id, t, 1)));
     }
+    const extra = mods.extra(me.grade); list.splice(0, extra.length, ...extra);
     run = {id: 'daily', t: {n: 1, t: 'Күнделікті сынақ'}, mode: 'test', list, i: 0, ok: 0, missed: [], back: () => { location.hash = '#map'; }};
     question();
   }
@@ -184,7 +194,7 @@
   }
   function question() {
     const r = run, q = r.list[r.i]; let first = true, locked = false;
-    const soft = r.mode === 'train' || r.mode === 'game';   // қате болса қайта таңдауға болады
+    const soft = r.mode !== 'test' && r.mode !== 'quiz';   // қате болса қайта таңдауға болады
     app.innerHTML = `<div class="play"><div class="ptop"><button class="back" aria-label="Шығу">✕</button><div class="bar"><i style="width:${r.i * 100 / r.list.length}%"></i></div><span>${r.i + 1}/${r.list.length}</span></div>
       <div class="card"><h3>${esc(cap(q.q))}</h3><div class="vis">${q.v || ''}</div><div class="opts ${r.mode === 'game' ? 'balloons' : ''}">${q.o.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
       <p class="say" role="status"></p><button class="big next" hidden>Келесі →</button></div></div>`;
@@ -210,12 +220,12 @@
     app.innerHTML = `<div class="play"><div class="card end">
       <div class="hero">${p >= 80 ? '🎉' : p >= 50 ? '👏' : '💪'}</div>
       <h2>${p >= 80 ? 'Керемет!' : p >= 50 ? 'Жарайсың!' : 'Тағы бір рет байқап көр!'}</h2>
-      <p>${r.list.length} сұрақтан <b>${r.ok}</b> дұрыс (${p}%)</p>
+      <p>${r.note || `${r.list.length} сұрақтан <b>${r.ok}</b> дұрыс (${p}%)`}</p>
       ${j ? `<p class="won">+${j.stars + j.mission} ⭐${j.mission ? ' <small>күннің миссиясы орындалды!</small>' : ''}</p>${j.newBadges.map(c => `<p class="badge-new">${BADGES[c][0]} Жаңа марапат: ${BADGES[c][1]}</p>`).join('')}`
         : `<p class="err">${esc(err)}</p><button class="big gold" id="retry">Қайта сақтау</button>`}
       ${r.missed.length ? `<details open><summary>Қатемен жұмыс (${r.missed.length})</summary>${r.missed.map(q => `<div class="miss"><b>${esc(cap(q.q))}</b><div class="vis">${q.v || ''}</div><div>Дұрыс жауабы: <span class="ans">${q.o[q.a]}</span></div></div>`).join('')}</details>` : ''}
       <button class="big" id="again">Тағы ойнау</button><button class="link" id="out">Артқа қайту</button></div></div>`;
-    $('#again').onclick = () => r.id === 'daily' ? startDaily() : start(r.id, r.t, r.mode, r.back);
+    $('#again').onclick = () => r.again ? r.again() : r.id === 'daily' ? startDaily() : start(r.id, r.t, r.mode, r.back);
     $('#out').onclick = () => { run = null; r.back(); };
     if ($('#retry')) $('#retry').onclick = finish;
   }
@@ -225,7 +235,7 @@
     app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>Менің кабинетім</h2><span>${esc(me.cls)} сыныбы</span></div>
       <div class="cab"><section class="card who"><div class="ava">${AVATARS[me.avatar]}</div><h3>${esc(me.name)}</h3><p>${level}-деңгей</p><div class="bar"><i style="width:${into}%"></i></div><small>келесі деңгейге ${100 - into} ⭐</small></section>
       <section class="nums"><div><b>⭐ ${me.stars}</b>жұлдыз</div><div><b>✅ ${me.sets}</b>тапсырма</div><div><b>🔥 ${me.streak}</b>күн қатарынан</div></section>
-      <section class="card"><h3>Менің дамуым</h3>${ISLANDS.filter(x => x.id).map(x => { const all = topics(x.id), d = all.filter(t => best(x.id, t.n) >= 50).length; return `<div class="row"><span>${x.icon} ${x.name}</span><div class="bar" style="--c:${x.color}"><i style="width:${all.length ? d * 100 / all.length : 0}%"></i></div><small>${d}/${all.length}</small></div>`; }).join('')}</section>
+      <section class="card"><h3>Менің дамуым</h3>${ISLANDS.filter(x => SUBJ.includes(x.id)).map(x => { const all = topics(x.id), d = all.filter(t => best(x.id, t.n) >= 50).length; return `<div class="row"><span>${x.icon} ${x.name}</span><div class="bar" style="--c:${x.color}"><i style="width:${all.length ? d * 100 / all.length : 0}%"></i></div><small>${d}/${all.length}</small></div>`; }).join('')}</section>
       <section class="card"><h3>Марапаттарым</h3><div class="badges">${Object.entries(BADGES).map(([c, [i, n]]) => `<div class="${me.badges.includes(c) ? '' : 'off'}"><b>${i}</b>${n}</div>`).join('')}</div></section>
       <section class="card"><h3>Кейіпкерімді таңдаймын</h3><div class="avas">${AVATARS.map((a, i) => `<button class="${i === me.avatar ? 'on' : ''}" data-i="${i}">${a}</button>`).join('')}</div></section>
       <button class="link" id="exit">Шығу</button></div>`;
@@ -238,7 +248,11 @@
     document.querySelectorAll('.sheet').forEach(x => x.remove());
     header(); run = null; window.scrollTo(0, 0);
     const h = location.hash.slice(1);
-    if (h === 'math' || h === 'kaz') showIsland(h); else if (h === 'me') showMe(); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
+    mods = mods || window.MODS({app, esc, me: () => me,
+      play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); },
+      done: o => { run = {...o, t: {n: o.topic}, list: Array(o.total), missed: []}; finish(); }});
+    const own = {steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing};
+    if (Object.hasOwn(own, h)) own[h](); else if (h === 'math' || h === 'kaz') showIsland(h); else if (h === 'me') showMe(); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
   }
   window.addEventListener('hashchange', route);
 

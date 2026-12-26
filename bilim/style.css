@@ -131,3 +131,56 @@ details summary{cursor:pointer;font-weight:900;margin:10px 0}
 .cards code{font-size:20px;font-weight:900}
 select{font:inherit;padding:10px;border-radius:12px;border:3px solid #cfe3d8}
 @media print{body{background:#fff}.noprint,#top{display:none!important}.card{box-shadow:none;padding:0}}
+
+/* қадамдап есеп, тақпақ, English World, әдемі жазу */
+.steps-link{display:block;margin-bottom:12px}
+.problem{background:#fff7e0;border:2px solid #f6d98a;border-radius:16px;padding:14px;font-size:1.1rem;font-weight:700}
+.done-steps{list-style:none;padding:0;color:#2e7d4f}
+.stepno{font-weight:800;color:#2f6fd0}
+#sf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+#sf .big{width:auto;margin:0}
+.num{width:7rem;font-size:1.6rem;text-align:center;border:3px solid #9cc9ff;border-radius:16px;padding:8px}
+.ear{border:0;border-radius:999px;background:#eef2ff;color:#2b3a8c;font:inherit;font-weight:800;padding:9px 16px;cursor:pointer;margin:4px}
+.verse{display:grid;gap:8px;margin:14px 0}
+.verse button{border:2px solid #f3c4d6;background:#fff5f8;color:#222;border-radius:14px;font:inherit;font-weight:700;padding:10px;text-align:left;cursor:pointer}
+.verse.one{font-size:1.3rem;font-weight:800}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:14px}
+.word{background:#fff;color:#222;border-radius:20px;padding:12px;text-align:center;box-shadow:0 6px 16px rgba(20,30,80,.12)}
+.word h3{margin:4px 0}.word small,.word b{display:block}.word p{font-style:italic;font-size:.85rem;margin:6px 0}
+.word .pic{font-size:3rem}.big-pic{font-size:4rem}
+.board{background:#fff;border:4px solid #f6c453;border-radius:22px;overflow:hidden}
+.board canvas{display:block;width:100%;height:300px;touch-action:none;cursor:crosshair}
+.inks{display:flex;gap:10px;justify-content:center;margin:12px 0 0}
+.inks button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px #0004;cursor:pointer}
+.inks button.on{outline:3px solid #f6a800}
+.row-btns{display:flex;flex-wrap:wrap;gap:10px}
+.row-btns .big{flex:1;min-width:130px}
+
+/* басты бет: ғарыш экспедициясы */
+body:has(.space){background:#0b1650}
+body:has(.space) .mission{margin-bottom:12px}
+.space{margin:0 calc(50% - min(50vw - 8px, 560px))}
+.sky{position:relative;border-radius:22px;overflow:hidden;line-height:1.15;container-type:inline-size}
+.sky img{display:block;width:100%;height:auto}
+.spot{position:absolute;left:calc(var(--x) / 9.77 * 1%);top:calc(var(--y) / 5.48 * 1%);width:10%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;text-decoration:none;color:#fff;text-align:center}
+.spot span{position:absolute;left:50%;top:88%;transform:translateX(-50%);width:max-content;max-width:125%;background:rgba(8,16,64,.82);border:1.5px solid #ffffff55;border-radius:12px;padding:3px 8px;font-size:1.25cqw}
+.spot b,.spot small,.card-p b,.card-p small{display:block}
+.spot.open:hover,.spot.open:focus-visible,.spot.rocket:hover{box-shadow:0 0 0 3px #ffe27a,0 0 24px 8px #ffd34d99}
+.spot.open span{border-color:#ffe27a}
+.spot.soon span{opacity:.75}
+.spot.rocket{width:9%}
+.spot.rocket span{background:#f6a800;color:#2a1a00;border-color:#fff;font-weight:800;max-width:none;white-space:nowrap}
+.space>.today,.planets{display:none}
+@media (max-width:759px){
+  .spot{display:none}
+  .space>.today{display:block;margin-top:12px}
+  .planets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
+  .card-p{display:flex;flex-direction:column;align-items:center;gap:6px;background:#ffffff14;border:2px solid #ffffff26;border-radius:18px;padding:10px;color:#fff;text-align:center;text-decoration:none}
+  .card-p.open{border-color:#ffe27a;background:#ffffff24}
+  .card-p.soon{opacity:.65}
+  /* планетаның суреті сол фоннан қиып алынады */
+  .card-p i{width:88px;height:88px;border-radius:50%;background:url(space.jpg) no-repeat;background-size:977px 548px;background-position:calc(44px - var(--x) * 1px) calc(44px - var(--y) * 1px)}
+}
+/* жазуы планетаның үстінде тұратындар: зымыранды және көрші планетаны жаппау үшін */
+.spot.up span{top:auto;bottom:90%}
+.planets .card-p{margin:0;transform:none}
