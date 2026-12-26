@@ -14,13 +14,16 @@
   }
   const guard = fn => async (...x) => { try { await fn(...x); } catch (e) { msg.textContent = e.message || 'Байланыс үзілді'; } };
 
-  $('#f').onsubmit = e => { e.preventDefault(); guard(async () => {
-    cred = {login: e.target.login.value.trim(), pw: e.target.pw.value};
+  const enter = guard(async creds => {
+    cred = creds;
     const j = await api('roster');
     if (!j.classes.length) throw new Error('Сізге 1–4 сынып бекітілмеген');
     $('#cls').innerHTML = '<option value="">Сыныпты таңдаңыз</option>' + j.classes.map(c => `<option>${esc(c)}</option>`).join('');
-    $('#pick').hidden = false; e.target.hidden = true;
-  })(); };
+    $('#pick').hidden = false; $('#f').hidden = true;
+  });
+  $('#f').onsubmit = e => { e.preventDefault(); enter({login: e.target.login.value.trim(), pw: e.target.pw.value}); };
+  // Админ панелінен келсе, қайта пароль сұралмайды
+  try { const a = JSON.parse(sessionStorage.getItem('adm_auth') || localStorage.getItem('adm_auth') || 'null'); if (a && a.pw) enter({login: a.login || 'admin', pw: a.pw}); } catch (e) {}
   $('#cls').onchange = guard(async () => { out.innerHTML = ''; if ($('#cls').value) await load(); });
 
   async function load() {

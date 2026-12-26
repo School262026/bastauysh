@@ -396,6 +396,7 @@
     ['hw', T('📚 Үй тапсырмасы'), seesClasses],
     ['qa', T('💬 Ата-ана сұрақтары'), () => seesClasses() || ME.role === 'subject'],
     ['fb', T('📝 Кері байланыс'), () => isOwner() || ['teacher', 'subject', 'psych'].includes(ME.role) || (ME.perms || []).includes('feedback')],
+    ['bilim', T('🏝️ Білім әлемі'), () => isOwner() || ME.role === 'teacher'],
     ['tt', T('🗓 Сабақ кестесі'), () => true],
     ['dash', T('📈 Басқару бөлімі'), () => isOwner() || ME.role === 'viewer' || (ME.perms || []).includes('feedback')],
     ['usage', T('📊 Қолданыс'), () => isOwner() || ME.role === 'viewer'],
@@ -424,6 +425,7 @@
   let popping = false;
   function go(tab, force){
     if (dirty && !force && !confirm(T('Сақталмаған өзгерістер бар. Оларды тастап кете берейін бе?'))) return;
+    if (tab === 'bilim') { dirty = false; location.assign('bilim/teacher.html'); return; }   // бөлек бет: админге кіру сол қойындыда сақталады
     // Телефондағы «артқа» батырмасы сайттан шығарып жібермей, алдыңғы бөлімге қайтарады; бет жаңарса, сол бөлім ашылады
     try {
       if (!history.state || !history.state.adm) { history.replaceState({adm: 1, tab, base: 1}, ''); history.pushState({adm: 1, tab}, ''); }
