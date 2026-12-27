@@ -30,7 +30,10 @@
   const SUBJ = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'mus', 'art', 'pe'];
   const vis = x => !(x.id === 'rus' && me.lang === 'ru');   // орыс тілі тек қазақ сыныптарына   // тоқсандық тақырыптары бар пәндер
   let mods = null, mods2 = null;
-  let token = localStorage.getItem('bilim_t') || '', me = null, run = null, quarter = 0;
+  // Демо-режим (мұғалім): таңбалауыш тек осы бетте сақталады, оқушының өз кіруіне тимейді
+  const dq = new URLSearchParams(location.search).get('demo');
+  if (dq) { sessionStorage.setItem('bilim_dt', dq); history.replaceState(null, '', location.pathname + '#map'); }
+  let token = sessionStorage.getItem('bilim_dt') || localStorage.getItem('bilim_t') || '', me = null, run = null, quarter = 0;
 
   // дыбыс эффектілері (Web Audio), өшіруге болады
   let ac = null, mute = localStorage.getItem('bilim_mute') === '1';
@@ -54,7 +57,7 @@
     if (!j.ok) { if (j.error === 'relogin') { signOut(); throw new Error('Қайта кір'); } throw new Error(j.error); }
     return j;
   }
-  function signOut() { token = ''; me = null; run = null; localStorage.removeItem('bilim_t'); showLogin(); }
+  function signOut() { sessionStorage.removeItem('bilim_dt'); token = ''; me = null; run = null; localStorage.removeItem('bilim_t'); showLogin(); }
   const topics = s => window.TOPICS_ALL[s + me.grade] || [];
   const best = (s, n, mode) => { const x = me.best.find(b => b.subject === s && b.topic === n && (!mode || b.mode === mode)); return x ? Math.max(...me.best.filter(b => b.subject === s && b.topic === n && (!mode || b.mode === mode)).map(b => b.p)) : -1; };
   const starsOf = p => p >= 100 ? 3 : p >= 80 ? 2 : p >= 50 ? 1 : 0;
@@ -62,7 +65,7 @@
   function header() {
     top_.hidden = !me;
     if (!me) return;
-    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills"><button class="pill" id="snd" aria-label="Дыбыс">${mute ? '🔇' : '🔊'}</button><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${face()}</b> <span data-kk>${esc(me.name)}</span></a><button class="pill" id="hexit" aria-label="Шығу" title="Шығу">🚪 <span class="hx">Шығу</span></button></div>`;
+    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills">${me.demo ? '<span class="pill demo" title="Мұғалім көріп тұр: нәтиже сақталмайды">👀 Демо</span>' : ''}<button class="pill" id="snd" aria-label="Дыбыс">${mute ? '🔇' : '🔊'}</button><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${face()}</b> <span data-kk>${esc(me.name)}</span></a><button class="pill" id="hexit" aria-label="Шығу" title="Шығу">🚪 <span class="hx">Шығу</span></button></div>`;
     $('#hexit').onclick = async () => { if (confirm('Жүйеден шығасың ба?')) { try { await api('logout'); } catch (e) {} signOut(); } };
     $('#snd').onclick = () => { mute = !mute; localStorage.setItem('bilim_mute', mute ? '1' : '0'); header(); };
   }

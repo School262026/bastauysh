@@ -403,3 +403,5 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 
 /* қою фондағы «Шығу» батырмасы көрінсін */
 .cab>.link,#exit{display:block;margin:12px auto;color:#fff!important;background:#ffffff22;border:2px solid #ffffff55;border-radius:999px;padding:10px 26px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+
+.pill.demo{background:#f5a800!important;color:#2a1a00!important;font-weight:800}

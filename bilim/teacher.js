@@ -79,6 +79,18 @@
     });
   }
 
+  // Оқушы ретінде көру (демо): нәтиже сақталмайды
+  function demoPanel() {
+    const box = document.createElement('div'); box.className = 'card noprint';
+    box.innerHTML = `<h3>👀 Оқушы ретінде көру</h3><p>Демо-режим: бала қалай көретінін өзіңіз көресіз. Нәтиже сақталмайды, нақты оқушылардың деректері көрінбейді.</p>
+      <select id="dg">${[1, 2, 3, 4].map(g => `<option value="${g}">${g}-сынып</option>`).join('')}</select> <select id="dl"><option value="kk">қазақша</option><option value="ru">орысша</option></select> <button class="link" id="dgo">Ашу</button>`;
+    out.append(box);
+    $('#dgo').onclick = guard(async () => {
+      const w = window.open('', '_blank');   // батырма басылған сәтте ашылады (блокталмауы үшін)
+      try { const j = await api('demo', {grade: +$('#dg').value, lang: $('#dl').value}); w.location = 'index.html?demo=' + encodeURIComponent(j.token); } catch (e) { w.close(); throw e; }
+    });
+  }
+
   async function load() {
     const cls = $('#cls').value, j = await api('roster', {cls}), n = j.students.filter(s => s.joined).length;
     out.innerHTML = `<div class="card"><p>${j.students.length} оқушының <b>${n}</b>-і кірді. <button class="link noprint" id="print">🖨️ Басып шығару</button></p>
@@ -88,6 +100,7 @@
     topicPanel(cls, j);
     worksPanel(cls);
     certPanel(cls, j.lang);
+    demoPanel();
     $('#print').onclick = () => window.print();
     out.querySelectorAll('[data-s]').forEach(b => b.onclick = guard(async () => { if (confirm(b.dataset.n + ': құпиясөзі өшірілсін бе? Бала кодымен кіріп, жаңасын жасайды. Жұлдыздары сақталады.')) { await api('drop', {cls, sid: b.dataset.s}); await load(); } }));
   }

@@ -44,7 +44,7 @@ export async function onRequestPost({request, env}) {
       await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS acc_login ON accounts(login)').run();
       ready = true;
     }
-    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic, sendwork, works, delwork, cert, certs, verify, emailstart, emailconfirm};
+    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic, sendwork, works, delwork, cert, certs, verify, emailstart, emailconfirm, demo};
     if (!Object.hasOwn(actions, req.a)) fail('Белгісіз сұраныс');
     const fn = actions[req.a];
     return reply({ok: true, ...await fn(req, env)});
@@ -99,16 +99,30 @@ async function checkOtp(env, a, otp, kind) {
   if (await sha(String(otp || '').trim() + a.sid) !== a.otp_hash) { await env.DB.prepare('UPDATE accounts SET otp_tries=otp_tries+1 WHERE sid=?').bind(a.sid).run(); fail('Код дұрыс емес. Тағы бір рет байқап көр.'); }
   await env.DB.prepare('UPDATE accounts SET otp_hash=NULL, otp_exp=0 WHERE sid=?').bind(a.sid).run();
 }
+// Мұғалім оқушы ретінде көру (демо): нәтиже сақталмайды, нақты оқушы деректері көрінбейді
+const isDemo = sid => String(sid).startsWith('demo-');
+const noDemo = sid => { if (isDemo(sid)) fail('Демо-режимде бұл әрекет жұмыс істемейді.'); };
+async function demo(req, env) {
+  await staff(req, env);
+  const grade = Number(req.grade), lang = req.lang === 'ru' ? 'ru' : 'kk';
+  if (![1, 2, 3, 4].includes(grade)) fail('Сынып дұрыс емес');
+  const sid = 'demo-' + grade + '-' + lang, cls = grade + (lang === 'ru' ? 'Z' : 'A'), now = Date.now();
+  await env.DB.prepare('INSERT OR IGNORE INTO accounts(sid,name,cls,created) VALUES(?,?,?,?)').bind(sid, 'Демо', cls, now).run();
+  await env.DB.prepare('UPDATE accounts SET cls=? WHERE sid=?').bind(cls, sid).run();
+  const token = rand(24);
+  await env.DB.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await sha(token), sid, now + 4 * 36e5).run();
+  return {token};
+}
 // Бала кабинетінде өз (немесе ата-анасының) поштасын байлайды
 async function emailstart(req, env) {
-  const sid = await auth(req, env), email = String(req.email || '').trim().toLowerCase().slice(0, 120);
+  const sid = await auth(req, env); noDemo(sid); const email = String(req.email || '').trim().toLowerCase().slice(0, 120);
   if (!EMAIL_RE.test(email)) fail('Поштаны дұрыс жаз (мысалы: anna@mail.kz)');
   const a = await env.DB.prepare('SELECT * FROM accounts WHERE sid=?').bind(sid).first();
   await sendOtp(env, a, email, 'bind');
   return {mail: maskMail(email)};
 }
 async function emailconfirm(req, env) {
-  const sid = await auth(req, env), a = await env.DB.prepare('SELECT * FROM accounts WHERE sid=?').bind(sid).first();
+  const sid = await auth(req, env); noDemo(sid); const a = await env.DB.prepare('SELECT * FROM accounts WHERE sid=?').bind(sid).first();
   await checkOtp(env, a, req.otp, 'bind');
   await env.DB.prepare('UPDATE accounts SET email=pend_email, email_ok=1, pend_email=NULL WHERE sid=?').bind(sid).run();
   return {me: await profile(env, sid)};
@@ -205,16 +219,16 @@ async function profile(env, sid) {
   const t = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=? AND day=? AND stars>0').bind(sid, today).first();
   const all = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=?').bind(sid).first();
   const own = (await env.DB.prepare('SELECT item,price,worn FROM items WHERE sid=?').bind(sid).all()).results;
-  const topicsToday = await topicsOf(env, a.cls, today);
+  const topicsToday = isDemo(sid) ? [] : await topicsOf(env, a.cls, today);
   let ex = await env.DB.prepare('SELECT login,email,email_ok FROM accounts WHERE sid=?').bind(sid).first();
   if (!ex.login) { await ensureLogin(env, sid); ex = await env.DB.prepare('SELECT login,email,email_ok FROM accounts WHERE sid=?').bind(sid).first(); }   // бұрын тіркелген балаларға да логин беріледі
-  return {login: ex.login || '', email: ex.email_ok ? maskMail(ex.email) : '', balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, lang: langOf(a.cls), grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
+  return {demo: isDemo(sid), login: ex.login || '', email: ex.email_ok ? maskMail(ex.email) : '', balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, lang: langOf(a.cls), grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
     streak: a.last_day === today || a.last_day === yesterday ? a.streak : 0, today: t.n, sets: all.n, best, badges, topicsToday};
 }
 async function me(req, env) { return {me: await profile(env, await auth(req, env))}; }
 async function logout(req, env) { await env.DB.prepare('DELETE FROM sessions WHERE token=?').bind(await sha(String(req.token || ''))).run(); return {}; }
 async function avatar(req, env) {
-  const sid = await auth(req, env), n = Number(req.avatar);
+  const sid = await auth(req, env); noDemo(sid); const n = Number(req.avatar);
   if (!Number.isInteger(n) || n < 0 || n >= AVATARS) fail('Кейіпкер табылмады');
   if (n >= FREE && !await owns(env, sid, 'a' + n)) fail('Бұл кейіпкерді алдымен дүкеннен ал');
   await env.DB.prepare('UPDATE accounts SET avatar=? WHERE sid=?').bind(n, sid).run();
@@ -223,7 +237,7 @@ async function avatar(req, env) {
 // Дүкен: баланс = жиналған жұлдыз − сатып алынғандардың бағасы (деңгей төмендемейді)
 const owns = (env, sid, item) => env.DB.prepare('SELECT 1 x FROM items WHERE sid=? AND item=?').bind(sid, item).first();
 async function buy(req, env) {
-  const sid = await auth(req, env), item = String(req.item || '');
+  const sid = await auth(req, env); noDemo(sid); const item = String(req.item || '');
   if (!Object.hasOwn(PRICES, item)) fail('Мұндай зат жоқ');
   // бір сұраныспен тексеріп жазамыз: қатар басылса да баланстан артық кетпейді
   await env.DB.prepare('INSERT OR IGNORE INTO items(sid,item,price) SELECT ?1,?2,?3 WHERE (SELECT stars FROM accounts WHERE sid=?1) - COALESCE((SELECT SUM(price) FROM items WHERE sid=?1),0) >= ?3').bind(sid, item, PRICES[item]).run();
@@ -231,7 +245,7 @@ async function buy(req, env) {
   return {me: await profile(env, sid)};
 }
 async function wear(req, env) {
-  const sid = await auth(req, env), item = String(req.item || '');
+  const sid = await auth(req, env); noDemo(sid); const item = String(req.item || '');
   if (item && (/^a\d/.test(item) || !await owns(env, sid, item))) fail('Бұл зат сенде жоқ');
   await env.DB.prepare('UPDATE items SET worn=(item=?) WHERE sid=?').bind(item, sid).run();
   return {me: await profile(env, sid)};
@@ -240,6 +254,7 @@ async function wear(req, env) {
 // Бір тақырыпты бір күнде 3 реттен артық қайталаса, жұлдыз берілмейді.
 async function result(req, env) {
   const sid = await auth(req, env);
+  if (isDemo(sid)) return {stars: 0, mission: 0, newBadges: [], demo: true, me: await profile(env, sid)};   // демо: ештеңе сақталмайды
   const {subject, mode} = req, topic = Number(req.topic), correct = Number(req.correct), total = Number(req.total);
   if (!SUBJECTS.includes(subject) || !Object.hasOwn(SIZE, mode) || (OWN.includes(subject) || OWN.includes(mode)) && subject !== mode || total !== SIZE[mode] || !Number.isInteger(topic) || topic < 1 || topic > 60 || !Number.isInteger(correct) || correct < 0 || correct > total) fail('Нәтиже қабылданбады');
   const now = Date.now(), today = dayOf(now);
@@ -373,7 +388,7 @@ async function verify(req, env) {
 // Баланың жазған жұмысы (әдемі жазу) тек сынып жетекшісіне көрінеді, 30 күннен кейін өшеді
 const KEEP_DAYS = 30, DAY_LIMIT = 3, KEEP_LAST = 5;
 async function sendwork(req, env) {
-  const sid = await auth(req, env), img = String(req.img || ''), label = String(req.label || '').slice(0, 30), now = Date.now();
+  const sid = await auth(req, env); noDemo(sid); const img = String(req.img || ''), label = String(req.label || '').slice(0, 30), now = Date.now();
   if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 160000) fail('Сурет қабылданбады');
   const a = await env.DB.prepare('SELECT name,cls FROM accounts WHERE sid=?').bind(sid).first();
   if (!a) fail('relogin');
