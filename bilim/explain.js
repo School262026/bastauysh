@@ -62,6 +62,36 @@ window.EXPLAIN = function (ctx) {
     return [T(`Бөлу — көбейтуге кері амал. ${a} : ${b} = ? десек, ? · ${b} = ${a} екенін ойлаймыз.`, `Деление — обратное умножению. ${a} : ${b} = ? значит ? · ${b} = ${a}.`), T(`${r} · ${b} = ${a} болғандықтан, жауабы ${r}.`, `Так как ${r} · ${b} = ${a}, ответ ${r}.`)];
   }
 
+  // Бірінші мысал тұрақты (дыбыспен сәйкес болуы үшін): генератор түрі → [a, амал, b]
+  const FIXED = {'add:5': [2, '+', 3], 'add:10': [5, '+', 4], 'add:20': [12, '+', 5], 'add:100': [34, '+', 25], 'addc:20': [18, '+', 5], 'addc:100': [47, '+', 8],
+    'sub:10': [9, '−', 4], 'subc:20': [15, '−', 7], 'subc:100': [42, '−', 8], 'mul:2': [2, '·', 4], 'mul:4': [4, '·', 3], 'mul:6': [6, '·', 4], 'mul:8': [8, '·', 3], 'div:2': [12, ':', 2], 'mulT': [7, '·', 6]};
+  const calc = (a, op, b) => op === '+' ? a + b : op === '−' ? a - b : op === '·' ? a * b : a / b;
+  function fixedExample(gen) {
+    const f = FIXED[gen]; if (!f) return null;
+    const [a, op, b] = f, r = calc(a, op, b), q = `${a} ${op} ${b} = ?`;
+    return {q, v: '', ans: String(r), st: arith(q, String(r)), fixed: true};
+  }
+  // Сөйлеуге арналған мәтін: таңбаларды сөзге айналдырамыз
+  const speak = s => ru()
+    ? s.replace(/ \+ /g, ' плюс ').replace(/ − /g, ' минус ').replace(/ · /g, ' умножить на ').replace(/ : /g, ' разделить на ').replace(/ = /g, ' равно ')
+    : s.replace(/ \+ /g, ' қосу ').replace(/ − /g, ' алу ').replace(/ · /g, ' көбейту ').replace(/ : /g, ' бөлу ').replace(/ = /g, ' тең ');
+  function narration(id, t, title) {
+    const key = String(t.gens[0]).split(':')[0], rule = RULES[key] || DEFAULT_RULE, fx = fixedExample(t.gens[0]);
+    const mid = fx ? T(`Мысал қарайық: ${speak(fx.q.replace(' = ?', ''))} неше болады? `, `Посмотрим пример: сколько будет ${speak(fx.q.replace(' = ?', ''))}? `) + speak(fx.st.join(' ')) + ' ' + T(`Демек, жауабы ${fx.ans}. `, `Значит, ответ ${fx.ans}. `)
+      : T('Енді экрандағы мысалды қарап, қадамдарын бірге талдайық. ', 'Теперь посмотри на пример на экране и разберём его по шагам. ');
+    return T(`Сәлем! Бүгін «${title}» тақырыбын үйренеміз. `, `Привет! Сегодня мы изучаем тему «${title}». `) + T(rule[0], rule[1]) + ' ' + mid + T('Түсінбесең, «Түсінбедім» батырмасын бас.', 'Если не понятно, нажми кнопку «Не понял».');
+  }
+  // Көрнекі түсіндіру: алма-эмодзимен (ондықтар қорапшада)
+  const pile = (n, e) => { let h = ''; for (let i = 0; i < Math.floor(n / 10); i++) h += `<span class="ten">${e.repeat(10)}</span>`; if (n % 10) h += `<span class="unit">${e.repeat(n % 10)}</span>`; return h; };
+  function visual(a, op, b, r) {
+    if (!(Number.isInteger(r) && a <= 100 && b <= 100 && r <= 100 && r >= 0)) return null;
+    if (op === '+') return a + b > 100 ? null : [`<div class="vrow"><div class="pl">${pile(a, '🍎')}</div><b>+</b><div class="pl">${pile(b, '🍊')}</div></div>`, `<div class="vrow"><div class="pl">${pile(a, '🍎')}${pile(b, '🍊')}</div></div>`, `<div class="vrow"><div class="pl">${pile(r, '⭐')}</div><b>= ${r}</b></div>`];
+    if (op === '−') return [`<div class="vrow"><div class="pl">${pile(a, '🍎')}</div></div>`, `<div class="vrow"><div class="pl">${pile(r, '🍎')}<span class="unit gone">${'🍎'.repeat(b)}</span></div></div>`, `<div class="vrow"><div class="pl">${pile(r, '⭐')}</div><b>= ${r}</b></div>`];
+    if (op === '·') return a * b > 100 ? null : [`<div class="vrow"><b>${b} × ${a}</b></div>`, `<div class="vrow">${Array.from({length: b}, () => `<div class="pl grp">${pile(a, '🍎')}</div>`).join('')}</div>`, `<div class="vrow"><div class="pl">${pile(r, '⭐')}</div><b>= ${r}</b></div>`];
+    if (op === ':') return [`<div class="vrow"><div class="pl">${pile(a, '🍎')}</div></div>`, `<div class="vrow">${Array.from({length: r}, () => `<div class="pl grp">${pile(b, '🍎')}</div>`).join('')}</div>`, `<div class="vrow"><b>${a} : ${b} = ${r}</b></div>`];
+    return null;
+  }
+
   // Kundelik.kz (EL ARNA) видеосабақтарына тек сілтеме береміз; видеоны көшірмейміз. Орыс сыныптарына ғана.
   const KB = 'https://portal.kundelik.kz/ru/video-lessons/grades/';
   const VIDEO = {
@@ -86,20 +116,22 @@ window.EXPLAIN = function (ctx) {
   let voice = null;
   const stopVoice = () => { if (voice) { voice.pause(); voice = null; } const r = app.querySelector('.robot'); if (r) r.classList.remove('talk'); };
 
-  function render(id, t, grade, topicIdx, back, go) {
-    stopVoice();
+  function render(id, t, grade, topicIdx, back, go, fresh) {
+    stopVoice(); let ex0 = null;
     const robot = `<div class="robotbox">${ROBOT}<div class="bubble" id="bub">${T('Сәлем! Мен Білімбот. Бүгін', 'Привет! Я Белимбот. Сегодня')} <b>«${esc(t.t)}»</b> ${T('тақырыбын бірге үйренеміз.', 'мы вместе изучим тему.')}</div></div>
       <button class="listen" id="xlisten" hidden>🔊 ${T('Білімбот түсіндіреді', 'Послушать объяснение')}</button>`;
     let body = '';
     if (id === 'math' || id === 'kaz') {
       const gens = t.gens, key = String(gens[0]).split(':')[0], rule = (RULES[key] || (id === 'math' ? DEFAULT_RULE : null));
-      const seen = new Set(), ex = [];
+      const seen = new Set(), ex = [], fx = id === 'math' && !fresh ? fixedExample(gens[0]) : null;
+      if (fx) { ex.push(fx); seen.add(fx.q); }
       for (let i = 0, tries = 0; ex.length < 3 && tries < 60; tries++) {
         const task = window.MAKE[id](gens[i % gens.length]), k = strip(task.q); i++;
         if (seen.has(k)) continue; seen.add(k);
         const ans = strip(task.o[task.a]), st = id === 'math' ? arith(task.q, ans.replace(/\s/g, '')) : null;
         ex.push({q: strip(task.q), v: task.v, ans, st});
       }
+      ex0 = ex[0] || null;
       if (rule) body += `<section class="rule"><b>📘 ${T('Ереже', 'Правило')}</b><p>${esc(T(rule[0], rule[1]))}</p></section>`;
       body += ex.map((e, i) => `<section class="example"><b>✏️ ${T('Мысал', 'Пример')} ${i + 1}</b><p class="exq">${esc(e.q)}</p>${e.v ? `<div class="vis">${e.v}</div>` : ''}
         ${e.st ? `<ol class="steps">${e.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}<p class="exa">✅ ${T('Жауабы', 'Ответ')}: <b>${esc(e.ans)}</b></p></section>`).join('');
@@ -115,34 +147,40 @@ window.EXPLAIN = function (ctx) {
       <button class="link" id="xhelp">🤔 ${T('Түсінбедім', 'Не понял')}</button><button class="link" id="xmore">🔄 ${T('Басқа мысалдар', 'Другие примеры')}</button></div>`;
     const bub = app.querySelector('#bub'), rb = app.querySelector('.robot');
     app.querySelector('#xb').onclick = e => { e.preventDefault(); stopVoice(); back(); };
-    // Дыбыс: алдын ала жазылған (Soniox). Файл жоқ тақырыпта батырма көрінбейді.
-    if (id === 'math' && grade <= 2) {
-      const btn = app.querySelector('#xlisten'), a = new Audio(`audio/rb-m-${grade}-${t.n}${ru() ? '-ru' : ''}.mp3`);
+    // Дыбыс: алдын ала жазылған (Soniox). Файл жоқ тақырыпта батырма көрінбейді. Бет ашылысымен жүктеліп, дайын болғанда өзі басталады.
+    const playClip = (name, after) => { const c = new Audio('audio/' + name + '.mp3'); stopVoice(); voice = c; c.onplay = () => rb.classList.add('talk'); c.onended = () => { rb.classList.remove('talk'); if (after) after(); }; c.play().catch(() => rb.classList.remove('talk')); };
+    if (id === 'math' && grade <= 2 && !fresh) {
+      const btn = app.querySelector('#xlisten'), label = btn.textContent, a = new Audio(`audio/rb-m-${grade}-${t.n}${ru() ? '-ru' : ''}.mp3`); let started = false;
+      a.preload = 'auto'; btn.hidden = false; btn.disabled = true; btn.textContent = '⏳ ' + T('Білімбот дайындалып жатыр…', 'Белимбот готовится…');
       a.onerror = () => { btn.hidden = true; };
-      a.oncanplaythrough = () => { btn.hidden = false; };
+      a.oncanplay = () => { btn.disabled = false; btn.textContent = label; if (!started) { started = true; voice = a; a.play().catch(() => {}); } };
       a.onended = () => rb.classList.remove('talk');
       a.onplay = () => rb.classList.add('talk');
       btn.onclick = () => { stopVoice(); voice = a; a.currentTime = 0; a.play().catch(() => {}); };
-      a.load(); voice = a; a.play().catch(() => {});
+      a.load();
     }
-    // «Түсінбедім»: бірінші мысалды қадам-қадаммен көрсетеді
+    // «Түсінбедім»: робот басқаша, көрнекі түсіндіреді (алма-эмодзимен), әр қадамда өзі сөйлейді
     app.querySelector('#xhelp').onclick = () => {
-      stopVoice();
-      const ol = app.querySelector('.steps'); if (!ol) { bub.textContent = T('Мысалды мұқият оқып көр, содан кейін жаттығуға өт. Қиын болса, «Басқа мысалдар» бас.', 'Внимательно прочитай пример и переходи к тренировке. Если трудно, нажми «Другие примеры».'); return; }
-      const li = [...ol.children]; let k = 0; li.forEach((x, i) => x.hidden = i > 0);
-      ol.scrollIntoView({block: 'center'}); rb.classList.add('talk'); setTimeout(() => rb.classList.remove('talk'), 900);
-      bub.textContent = T('Қадамдап көрейік. 1-қадам:', 'Посмотрим по шагам. Шаг 1:') + ' ' + li[0].textContent;
-      let nx = ol.nextElementSibling; if (!nx || !nx.classList.contains('stepnext')) { nx = document.createElement('button'); nx.className = 'link stepnext'; ol.after(nx); }
-      nx.textContent = T('Келесі қадам →', 'Следующий шаг →');
-      nx.onclick = () => {
-        if (++k < li.length) { li[k].hidden = false; bub.textContent = (T('Ал енді ', 'Теперь шаг ')) + (k + 1) + (T('-қадам: ', ': ')) + li[k].textContent; }
-        if (k >= li.length - 1) { nx.textContent = T('Дайын! Енді өзің жаттығып көр ✓', 'Готово! Теперь потренируйся ✓'); nx.onclick = () => app.querySelector('#xgo').scrollIntoView({behavior: 'smooth'}); }
-        rb.classList.add('talk'); setTimeout(() => rb.classList.remove('talk'), 900);
-      };
+      rb.classList.remove('think'); void rb.offsetWidth; rb.classList.add('think');
+      const m = ex0 && ex0.q.match(/(\d+)\s*([+−·:])\s*(\d+)/), a = m && +m[1], op = m && m[2], b = m && +m[3], r = m && calc(a, op, b);
+      const stages = m ? visual(a, op, b, r) : null, st = ex0 && ex0.st;
+      app.querySelectorAll('.vhelp, .stepnext').forEach(x => x.remove());
+      if (!stages) {
+        bub.textContent = T('Жарайды, қайта түсіндірейін. Мысалды мұқият оқы да, қадамдарын бір-бірден қара. Қиын болса, «Басқа мысалдар» бас.', 'Хорошо, объясню ещё раз. Внимательно прочитай пример и смотри шаги по одному. Если трудно, нажми «Другие примеры».');
+        playClip('rb-help' + (ru() ? '-ru' : '')); const e = app.querySelector('.example'); if (e) { e.classList.add('pulse'); setTimeout(() => e.classList.remove('pulse'), 1600); }
+        return;
+      }
+      const text = [T('Қараңдаршы: мына сандарды алмамен көрсетейін.', 'Смотри: покажу эти числа яблоками.'),
+        st && st.length > 1 ? st.slice(0, st.length - 1).join(' ') : T('Енді амалды орындаймыз.', 'Теперь выполняем действие.'),
+        T('Нәтиже:', 'Результат:') + ' ' + ex0.ans];
+      const host = app.querySelector('.example'), box = document.createElement('div'); box.className = 'vhelp'; host.querySelector('.exq').after(box);
+      let k = 0;
+      const show = () => { box.innerHTML = stages[k] + (k < 2 ? `<button class="link vnext">${T('Келесі →', 'Дальше →')}</button>` : `<p class="vdone">${T('Түсінікті ме? Енді өзің жаттығып көр!', 'Понятно? Теперь потренируйся сам!')}</p>`); bub.textContent = text[k]; rb.classList.add('talk'); setTimeout(() => rb.classList.remove('talk'), 1100); const nx = box.querySelector('.vnext'); if (nx) nx.onclick = () => { k++; show(); }; };
+      playClip('rb-help' + (ru() ? '-ru' : ''), null); show(); box.scrollIntoView({block: 'center', behavior: 'smooth'});
     };
     app.querySelector('#xgo').onclick = go;
-    app.querySelector('#xmore').onclick = () => render(id, t, grade, topicIdx, back, go);
+    app.querySelector('#xmore').onclick = () => render(id, t, grade, topicIdx, back, go, true);
     window.scrollTo(0, 0);
   }
-  return {render, RULES, DEFAULT_RULE};
+  return {render, RULES, DEFAULT_RULE, narration, fixedExample, arith};
 };

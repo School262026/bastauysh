@@ -375,3 +375,21 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 .listen{display:block;margin:0 auto 10px;border:0;border-radius:999px;background:#fff;color:#2f4fa8;font:inherit;font-weight:800;padding:10px 20px;cursor:pointer;box-shadow:0 5px 14px #0006}
 .stepnext{display:block;margin:6px auto;color:#2f6fd0!important}
 .steps li[hidden]{display:none}
+
+/* робот әрдайым көрінеді; көрнекі түсіндіру */
+.explain .robotbox{position:sticky;top:58px;z-index:6;background:#0d1a5acc;backdrop-filter:blur(6px);border-radius:20px;padding:6px 10px;margin:8px 0;box-shadow:0 6px 18px #0008}
+.explain .robot{width:70px;height:88px}
+.robot.think{animation:wiggle .7s ease}
+@keyframes wiggle{20%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}80%{transform:rotate(-5deg)}}
+.example.pulse{animation:pulse 1.6s ease}
+@keyframes pulse{30%{box-shadow:0 0 0 6px #ffd34d}}
+.vhelp{background:#f0f6ff;border-radius:14px;padding:10px;margin:8px 0;text-align:center}
+.vrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:1.2rem}
+.vrow b{font-size:1.6rem}
+.pl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:100%}
+.pl.grp{border:2px dashed #2f6fd0;border-radius:10px;padding:4px}
+.ten{display:inline-block;border:2px solid #2f6fd0;border-radius:8px;padding:2px 4px;background:#fff;line-height:1.15;letter-spacing:1px;max-width:152px;word-break:break-all}
+.unit{display:inline-block;padding:2px 4px;line-height:1.15;letter-spacing:1px;max-width:152px;word-break:break-all}
+.unit.gone{opacity:.25;filter:grayscale(1);text-decoration:line-through}
+.vdone{font-weight:800;color:#2a7a3b;margin:6px 0 0}
+.vnext{display:block;margin:6px auto 0;color:#2f6fd0!important}
