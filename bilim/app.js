@@ -195,7 +195,7 @@
     const next = list.find(t => best(id, t.n) < 50);
     if (!quarter) quarter = next ? next.q : 1;
     app.innerHTML = `<div class="title" style="--c:${x.color}"><a class="back" href="#map">←</a><h2>${x.icon} ${x.name}</h2><span>${me.grade}-сынып</span></div>
-      <img class="islandhero" src="img/${id}.jpg" alt="" onerror="this.remove()">
+      <div class="ihero"><img src="img/${id}.jpg" alt="" onerror="this.remove()"><div class="itext"><b>${x.icon} ${x.name}</b><span>${list.length} тақырып · ${list.filter(t => best(id, t.n) >= 50).length} меңгерілді</span><div class="bar"><i style="width:${list.length ? list.filter(t => best(id, t.n) >= 50).length * 100 / list.length : 0}%"></i></div></div></div>
       <div class="tabs">${[1, 2, 3, 4].map(q => `<button data-q="${q}" class="${q === quarter ? 'on' : ''}">${q}-тоқсан</button>`).join('')}</div>
       ${id === 'math' ? '<a class="today steps-link" href="#steps"><b>🧮 Есепті қадамдап шығар</b><span>Белгілісі → бірінші амал → екінші амал</span></a>' : ''}
       <div class="path" style="--c:${x.color}">${list.filter(t => t.q === quarter).map((t, i) => {
