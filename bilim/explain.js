@@ -118,7 +118,7 @@ window.EXPLAIN = function (ctx) {
 
   function render(id, t, grade, topicIdx, back, go, fresh) {
     stopVoice(); let ex0 = null;
-    const robot = `<div class="robotbox">${ROBOT}<div class="bubble" id="bub">${T('Сәлем! Мен Білімбот. Бүгін', 'Привет! Я Белимбот. Сегодня')} <b>«${esc(t.t)}»</b> ${T('тақырыбын бірге үйренеміз.', 'мы вместе изучим тему.')}</div></div>
+    const robot = `<div class="robotbox">${ROBOT}<div class="bubble" id="bub">${T('Сәлем! Мен Білімбот. Бүгін', 'Привет! Я Білімбот. Сегодня')} <b>«${esc(t.t)}»</b> ${T('тақырыбын бірге үйренеміз.', 'мы вместе изучим тему.')}</div></div>
       <button class="listen" id="xlisten" hidden>🔊 ${T('Білімбот түсіндіреді', 'Послушать объяснение')}</button>`;
     let body = '';
     if (id === 'math' || id === 'kaz') {
@@ -151,7 +151,7 @@ window.EXPLAIN = function (ctx) {
     const playClip = (name, after) => { const c = new Audio('audio/' + name + '.mp3'); stopVoice(); voice = c; c.onplay = () => rb.classList.add('talk'); c.onended = () => { rb.classList.remove('talk'); if (after) after(); }; c.play().catch(() => rb.classList.remove('talk')); };
     if (id === 'math' && grade <= 2 && !fresh) {
       const btn = app.querySelector('#xlisten'), label = btn.textContent, a = new Audio(`audio/rb-m-${grade}-${t.n}${ru() ? '-ru' : ''}.mp3`); let started = false;
-      a.preload = 'auto'; btn.hidden = false; btn.disabled = true; btn.textContent = '⏳ ' + T('Білімбот дайындалып жатыр…', 'Белимбот готовится…');
+      a.preload = 'auto'; btn.hidden = false; btn.disabled = true; btn.textContent = '⏳ ' + T('Білімбот дайындалып жатыр…', 'Білімбот готовится…');
       a.onerror = () => { btn.hidden = true; };
       a.oncanplay = () => { btn.disabled = false; btn.textContent = label; if (!started) { started = true; voice = a; a.play().catch(() => {}); } };
       a.onended = () => rb.classList.remove('talk');
