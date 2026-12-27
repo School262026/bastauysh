@@ -53,6 +53,32 @@
     box.querySelectorAll('[data-wdel]').forEach(b => b.onclick = guard(async () => { await api('delwork', {cls, id: +b.dataset.wdel}); await load(); }));
   });
 
+  // Тоқсандық сертификаттар: нәтижені көру, қолмен беру, толық аты-жөнімен басып шығару
+  const LV = {gold: ['Алтын сертификат', 'Золотой сертификат'], silver: ['Күміс сертификат', 'Серебряный сертификат'], thanks: ['Алғыс хат', 'Благодарственное письмо']};
+  const nowQ = () => { const m = new Date().getMonth() + 1; return m >= 9 && m <= 10 ? 1 : m >= 11 ? 2 : m <= 3 ? 3 : 4; };
+  function certPanel(cls, lang) {
+    const ru = lang === 'ru', box = document.createElement('div'); box.className = 'card noprint';
+    box.innerHTML = `<h3>🏅 Тоқсандық сертификаттар — ${esc(cls)}</h3><p>Көп жұлдыз жинап, тақырыптарды жақсы меңгерген оқушылар. «Беру» басқанда балалар өз кабинетінде сертификатын көреді (тоқсан біткенде автоматты шығады).</p>
+      <select id="cq">${[1, 2, 3, 4].map(q => `<option value="${q}" ${q === nowQ() ? 'selected' : ''}>${q}-тоқсан</option>`).join('')}</select>
+      <button class="link" id="cshow">Нәтижені көру</button> <button class="link" id="cgive">Сертификат беру</button> <button class="link" id="cprint">🖨️ Басып шығару</button><div id="cres"></div>`;
+    out.append(box);
+    let last = null;
+    const run = guard(async issue => {
+      const j = await api('certs', {cls, q: +$('#cq').value, issue: !!issue}); last = j;
+      $('#cres').innerHTML = `<table class="tbl"><tr><th>Оқушы</th><th>⭐</th><th>Тақырып</th><th>Деңгей</th><th>Код</th></tr>${j.rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.stars}</td><td>${r.topics}</td><td>${r.level ? esc(LV[r.level][0]) : '—'}</td><td>${esc(r.code) || ''}</td></tr>`).join('')}</table>`;
+    });
+    $('#cshow').onclick = () => run(false);
+    $('#cgive').onclick = guard(async () => { if (confirm('Талапқа жеткен оқушыларға сертификат берілсін бе?')) await run(true); });
+    $('#cprint').onclick = guard(async () => {
+      if (!last || last.q !== +$('#cq').value) await run(true);
+      const rows = last.rows.filter(r => r.level && r.code); if (!rows.length) { msg.textContent = 'Сертификатқа жеткен оқушы жоқ. Алдымен «Сертификат беру» басыңыз.'; return; }
+      const ru2 = last.lang === 'ru', i = ru2 ? 1 : 0, y = last.year;
+      const w = window.open('', '_blank');
+      w.document.write(`<!doctype html><meta charset="utf-8"><title>Сертификаттар</title><style>body{margin:0;font-family:Nunito,Arial,sans-serif}.p{page-break-after:always;height:98vh;display:flex;align-items:center;justify-content:center}.c{width:88%;border:12px double #c9a227;padding:28px;text-align:center;background:#fffdf5;color:#2a2108}h1{font-size:48px;letter-spacing:.1em;color:#b78a0f;margin:8px}h2{font-size:36px;border-bottom:2px solid #c9a227;display:inline-block;padding:0 24px;margin:8px}h3{font-size:28px;color:#2f6fd0;margin:14px}small{display:block;margin-top:16px;color:#6b5a21}</style>` + rows.map(r => `<div class="p"><div class="c"><div style="letter-spacing:.12em;font-weight:700;color:#7a5c0a">${i ? 'МИР ЗНАНИЙ · Начальная школа Baiterek ST' : 'БІЛІМ ӘЛЕМІ · Baiterek ST бастауыш мектебі'}</div><h1>СЕРТИФИКАТ</h1><p>${i ? 'награждается' : 'марапатталады'}</p><h2>${esc(r.name)}</h2><p>${esc(cls)} ${i ? 'класс' : 'сынып'}</p><p>${i ? `за ${last.q} четверть: собрано ⭐ ${r.stars}, освоено ${r.topics} тем` : `${last.q}-тоқсанда ⭐ ${r.stars} жинап, ${r.topics} тақырыпты меңгергені үшін`}</p><h3>${esc(LV[r.level][i])}</h3><small>${i ? 'Код' : 'Код'}: <b>${esc(r.code)}</b> · ${i ? 'проверка' : 'тексеру'}: bastauysh.pages.dev/bilim/verify.html · ${y}–${y + 1}</small></div></div>`).join(''));
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
+    });
+  }
+
   async function load() {
     const cls = $('#cls').value, j = await api('roster', {cls}), n = j.students.filter(s => s.joined).length;
     out.innerHTML = `<div class="card"><p>${j.students.length} оқушының <b>${n}</b>-і кірді. <button class="link noprint" id="print">🖨️ Басып шығару</button></p>
@@ -61,6 +87,7 @@
     $('#print').onclick = () => window.print();
     topicPanel(cls, j);
     worksPanel(cls);
+    certPanel(cls, j.lang);
     $('#print').onclick = () => window.print();
     out.querySelectorAll('[data-s]').forEach(b => b.onclick = guard(async () => { if (confirm(b.dataset.n + ': құпиясөзі өшірілсін бе? Бала кодымен кіріп, жаңасын жасайды. Жұлдыздары сақталады.')) { await api('drop', {cls, sid: b.dataset.s}); await load(); } }));
   }

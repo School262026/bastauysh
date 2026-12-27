@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Білім әлемі — сертификатты тексеру</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="card" style="max-width:520px;margin:20px auto">
+    <h2>🏅 Сертификатты тексеру / Проверка сертификата</h2>
+    <p>Сертификаттағы кодты жазыңыз / Введите код с сертификата:</p>
+    <form id="f"><input name="c" maxlength="12" autocapitalize="characters" required style="font-size:1.4rem;padding:10px;width:100%;box-sizing:border-box;text-transform:uppercase"><button class="big">Тексеру / Проверить</button></form>
+    <p id="r" role="status" style="font-weight:800"></p>
+    <p class="small"><a href="../">← Мектеп сайтына</a></p>
+  </section>
+</main>
+<script>
+const LV = {gold: 'Алтын сертификат / Золотой сертификат', silver: 'Күміс сертификат / Серебряный сертификат', thanks: 'Алғыс хат / Благодарственное письмо'};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const f = document.getElementById('f'), r = document.getElementById('r');
+const m = location.hash.match(/c=([A-Za-z0-9]+)/); if (m) f.c.value = m[1];
+f.onsubmit = async e => {
+  e.preventDefault(); r.textContent = '…';
+  try {
+    const j = await (await fetch('/api/bilim', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({a: 'verify', code: f.c.value})})).json();
+    if (!j.ok) throw new Error(j.error);
+    const c = j.cert;
+    r.innerHTML = `✅ Сертификат нақты / Сертификат подлинный<br>${esc(c.name)} · ${esc(c.cls)}<br>${c.q}-тоқсан / четверть · ${c.y}–${c.y + 1}<br>${esc(LV[c.level] || c.level)}<br>⭐ ${c.stars} · ${c.topics}`;
+  } catch (x) { r.textContent = '❌ ' + (x.message || 'Қате'); }
+};
+if (m) f.requestSubmit();
+</script>
+</body>
+</html>

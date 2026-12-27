@@ -12,6 +12,7 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS r_sid ON results(sid, day)',
   'CREATE TABLE IF NOT EXISTS badges(sid TEXT, code TEXT, day TEXT, PRIMARY KEY(sid, code))',
   'CREATE TABLE IF NOT EXISTS works(id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, cls TEXT, name TEXT, label TEXT, img TEXT, ts INTEGER)',
+  'CREATE TABLE IF NOT EXISTS certs(code TEXT PRIMARY KEY, sid TEXT, y INTEGER, q INTEGER, level TEXT, name TEXT, cls TEXT, stars INTEGER, topics INTEGER, ts INTEGER)',
   'CREATE TABLE IF NOT EXISTS class_topics(cls TEXT, day TEXT, subject TEXT, topic INTEGER, ts INTEGER, PRIMARY KEY(cls, day, subject))',
   'CREATE TABLE IF NOT EXISTS items(sid TEXT, item TEXT, price INTEGER, worn INTEGER DEFAULT 0, PRIMARY KEY(sid, item))'
 ];
@@ -38,7 +39,7 @@ export async function onRequestPost({request, env}) {
     if (!env.DB) fail('Дерекқор әлі қосылмаған. Әкімшіге хабарлаңыз.');
     const req = await request.json().catch(() => ({}));
     if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); ready = true; }
-    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic, sendwork, works, delwork};
+    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic, sendwork, works, delwork, cert, certs, verify};
     if (!Object.hasOwn(actions, req.a)) fail('Белгісіз сұраныс');
     const fn = actions[req.a];
     return reply({ok: true, ...await fn(req, env)});
@@ -237,6 +238,66 @@ async function settopic(req, env) {
   }
   return {topics: await topicsOf(env, cls, day)};
 }
+// ---------- тоқсандық сертификат: жұлдыз бен меңгерілген тақырып санына қарай ----------
+const QR = {1: ['09-01', '10-31'], 2: ['11-01', '12-31'], 3: ['01-01', '03-31'], 4: ['04-01', '08-31']};
+const LEVELS = [['gold', 600, 20], ['silver', 400, 12], ['thanks', 200, 6]];   // деңгей, ең аз жұлдыз, ең аз меңгерілген тақырып
+const TOPIC_SUBJECTS = "('math','kaz','nat','lit','rus','inf','mus','art','pe')";
+// Деңгей шектерін Cloudflare-дегі CERT_LEVELS айнымалысымен өзгертуге болады: [["gold",600,20],["silver",400,12],["thanks",200,6]]
+const levelsOf = env => { try { const v = env.CERT_LEVELS && JSON.parse(env.CERT_LEVELS); return Array.isArray(v) && v.length === 3 ? v : LEVELS; } catch (e) { return LEVELS; } };
+const schoolYear = day => { const y = +day.slice(0, 4); return +day.slice(5, 7) >= 9 ? y : y - 1; };
+const qBounds = (q, y) => [(q >= 3 ? y + 1 : y) + '-' + QR[q][0], (q >= 3 ? y + 1 : y) + '-' + QR[q][1]];
+async function qStats(env, sid, q, y) {
+  const [from, to] = qBounds(q, y);
+  const s = await env.DB.prepare('SELECT COALESCE(SUM(stars),0) n FROM results WHERE sid=? AND day>=? AND day<=?').bind(sid, from, to).first();
+  const t = await env.DB.prepare(`SELECT COUNT(DISTINCT subject||':'||topic) n FROM results WHERE sid=? AND day>=? AND day<=? AND subject IN ${TOPIC_SUBJECTS} AND correct*100>=total*80`).bind(sid, from, to).first();
+  const lv = levelsOf(env), level = (lv.find(l => s.n >= l[1] && t.n >= l[2]) || [''])[0];
+  const next = [...lv].reverse().find(l => !(s.n >= l[1] && t.n >= l[2]));
+  return {stars: s.n, topics: t.n, level, next: next ? {level: next[0], stars: next[1], topics: next[2]} : null, from, to};
+}
+const certCode = async (sid, y, q) => (await sha('cert|' + sid + '|' + y + '|' + q)).slice(0, 10).toUpperCase();
+async function record(env, sid, y, q, st, name, cls) {
+  const code = await certCode(sid, y, q);
+  await env.DB.prepare('INSERT OR REPLACE INTO certs(code,sid,y,q,level,name,cls,stars,topics,ts) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(code, sid, y, q, st.level, name, cls, st.stars, st.topics, Date.now()).run();
+  return code;
+}
+// Бала өз прогресін және берілген сертификаттарын көреді. Тоқсан біткен соң (немесе мұғалім берген соң) сертификат ашылады.
+async function cert(req, env) {
+  const sid = await auth(req, env), today = dayOf(Date.now()), y = schoolYear(today);
+  const a = await env.DB.prepare('SELECT name,cls FROM accounts WHERE sid=?').bind(sid).first();
+  const out = [];
+  for (const q of [1, 2, 3, 4]) {
+    const st = await qStats(env, sid, q, y), ended = today > st.to;
+    let rec = await env.DB.prepare('SELECT code,level FROM certs WHERE sid=? AND y=? AND q=?').bind(sid, y, q).first();
+    if (!rec && ended && st.level) rec = {code: await record(env, sid, y, q, st, a.name, a.cls), level: st.level};
+    out.push({q, stars: st.stars, topics: st.topics, next: st.next, ended, level: rec ? rec.level : '', code: rec ? rec.code : '', current: !ended && today >= st.from});
+  }
+  return {year: y, quarters: out, name: a.name, cls: a.cls, levels: levelsOf(env)};
+}
+// Мұғалім сыныптың тоқсандық нәтижесін көреді; issue=true болса, қолмен сертификат береді (тоқсан біткенше күтпей)
+async function certs(req, env) {
+  const {cls, list} = await students(req, env), q = Number(req.q), y = Number(req.year) || schoolYear(dayOf(Date.now()));
+  if (![1, 2, 3, 4].includes(q)) fail('Тоқсан дұрыс емес');
+  const rows = [];
+  for (const s of list) {
+    const st = await qStats(env, s.id, q, y);
+    let code = '';
+    if (st.level) {
+      const acc = await env.DB.prepare('SELECT name FROM accounts WHERE sid=?').bind(s.id).first();
+      if (req.issue && acc) code = await record(env, s.id, y, q, st, acc.name, cls);
+      else { const rec = await env.DB.prepare('SELECT code FROM certs WHERE sid=? AND y=? AND q=?').bind(s.id, y, q).first(); code = rec ? rec.code : ''; }
+    }
+    rows.push({name: s.name, stars: st.stars, topics: st.topics, level: st.level, code});
+  }
+  return {cls, lang: langOf(cls), q, year: y, rows};
+}
+// Сертификатты кез келген адам код бойынша тексереді (тек қысқа аты көрсетіледі)
+async function verify(req, env) {
+  const code = String(req.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  const r = code.length >= 8 ? await env.DB.prepare('SELECT name,cls,y,q,level,stars,topics,ts FROM certs WHERE code=?').bind(code).first() : null;
+  if (!r) fail('Мұндай сертификат табылмады');
+  return {cert: r};
+}
+
 // Баланың жазған жұмысы (әдемі жазу) тек сынып жетекшісіне көрінеді, 30 күннен кейін өшеді
 const KEEP_DAYS = 30, DAY_LIMIT = 3, KEEP_LAST = 5;
 async function sendwork(req, env) {

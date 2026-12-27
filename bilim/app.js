@@ -176,7 +176,7 @@
       <section class="todaybox"><div><h3>💡 Бүгін мен не үйрендім?</h3><select id="tsel" aria-label="Бүгінгі сабақ тақырыбы">${opts}</select><a class="other" href="#today">Басқа тоқсанның тақырыбы →</a></div><button class="big" id="tgo">👉 Сабақты бастау</button></section>
       <div class="level">⚡ ${1 + Math.floor(me.stars / 100)}-деңгей<div class="bar"><i style="width:${me.stars % 100}%"></i></div><small>${me.stars % 100}/100</small></div>
       <div class="mgrid">${['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'mus', 'art', 'pe', 'read', 'poem', 'write', 'comp', 'speak', 'eng', 'mem', 'daily'].map(id => ISLANDS.find(x => x.id === id)).filter(vis).map(card).join('')}</div>
-      <div class="extra"><a href="#shop">🛍️ Сиқырлы дүкен</a><a href="#me">🏅 Марапаттарым</a><a href="teacher.html">👩‍🏫 Мұғалімге</a></div></div>`;
+      <div class="extra"><a href="#shop">🛍️ Сиқырлы дүкен</a><a href="#me">🏅 Марапаттарым</a><a href="#certs">📜 Сертификаттар</a><a href="teacher.html">👩‍🏫 Мұғалімге</a></div></div>`;
     $('#tgo').onclick = () => { const [id, n] = $('#tsel').value.split(':'); lesson(id, topics(id).find(t => t.n === +n)); };
   }
 
@@ -198,7 +198,7 @@
   }
 
   const EX = window.EXPLAIN({app, esc});
-  function explain(id, t, back) { EX.render(id, t, me.grade, t.n - 1, back, () => start(id, t, 'train', back)); }
+  function explain(id, t, back) { localStorage.setItem('bilim_ex_' + id + '_' + t.n, '1'); EX.render(id, t, me.grade, t.n - 1, back, () => start(id, t, 'train', back)); }
   function choose(id, t) {
     const d = document.createElement('div'); d.className = 'sheet';
     d.innerHTML = `<div class="box"><h3>${esc(t.t)}</h3>
@@ -227,11 +227,13 @@
   }
   function lesson(id, t) {
     run = null; window.scrollTo(0, 0);
-    app.innerHTML = `<div class="play"><div class="card end"><div class="hero">💡</div><h3>${esc(t.t)}</h3><p>Алдымен тыңда, сосын бекітіп ал:</p>
-      <button class="big" data-m="explain">🤖 Робот түсіндіреді <small>ереже және мысалдар</small></button>
-      <button class="big" data-m="game">1. 🎈 Ойын <small>дұрыс шарды жар, 6 сұрақ</small></button>
-      <button class="big" data-m="train">2. 🎮 Жаттығу <small>8 тапсырма</small></button>
-      <button class="big gold" data-m="quiz">3. 📝 Тест <small>5 сұрақ</small></button>
+    const done = m => m === 'explain' ? !!localStorage.getItem('bilim_ex_' + id + '_' + t.n) : best(id, t.n, m) >= 0, mk = m => done(m) ? ' ✅' : '';
+    const doneN = ['explain', 'game', 'train', 'quiz'].filter(done).length;
+    app.innerHTML = `<div class="play"><div class="card end"><div class="hero">💡</div><h3>${esc(t.t)}</h3><div class="bar" title="Тақырып прогресі"><i style="width:${doneN * 25}%"></i></div><p>Тақырып прогресі: ${doneN}/4. Алдымен тыңда, сосын бекітіп ал:</p>
+      <button class="big" data-m="explain">🤖 Робот түсіндіреді${mk('explain')} <small>ереже және мысалдар</small></button>
+      <button class="big" data-m="game">1. 🎈 Ойын${mk('game')} <small>дұрыс шарды жар, 6 сұрақ</small></button>
+      <button class="big" data-m="train">2. 🎮 Жаттығу${mk('train')} <small>8 тапсырма</small></button>
+      <button class="big gold" data-m="quiz">3. 📝 Тест${mk('quiz')} <small>5 сұрақ</small></button>
       <button class="link" id="out">Басқа тақырып</button></div></div>`;
     app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => b.dataset.m === 'explain' ? explain(id, t, () => lesson(id, t)) : start(id, t, b.dataset.m, () => lesson(id, t)));
     $('#out').onclick = showToday;
@@ -330,6 +332,46 @@
     if ($('#retry')) $('#retry').onclick = finish;
   }
 
+  // ---------- тоқсандық сертификаттар ----------
+  const LVN = {gold: ['Алтын сертификат', 'Золотой сертификат'], silver: ['Күміс сертификат', 'Серебряный сертификат'], thanks: ['Алғыс хат', 'Благодарственное письмо']};
+  const lvName = l => LVN[l][window.RU.on ? 1 : 0];
+  let certData = null;
+  async function showCerts() {
+    app.innerHTML = '<p class="wait">Жүктелуде…</p>';
+    certData = await api('cert');
+    const L = certData.levels;
+    app.innerHTML = `<div class="title" style="--c:#c9a227"><a class="back" href="#map">←</a><h2>📜 Сертификаттарым</h2><span>${certData.year}–${certData.year + 1}</span></div>
+      <p class="hint">Әр тоқсан соңында көп жұлдыз жинап, тақырыптарды жақсы меңгерген оқушы сертификат алады.</p>
+      <div class="certs">${certData.quarters.map(c => {
+        const nx = c.next;
+        return `<section class="card cq ${c.level || ''}"><h3>${c.q}-тоқсан ${c.current ? '<small>қазір</small>' : ''}</h3>
+          <p>⭐ ${c.stars} · ✅ ${c.topics} тақырып</p>
+          ${c.level ? `<p class="cl">🏅 ${lvName(c.level)}</p><button class="big gold" data-q="${c.q}">Сертификатты ашу</button>`
+            : nx ? `<div class="bar"><i style="width:${Math.min(100, Math.round(100 * Math.min(c.stars / nx.stars, 1)))}%"></i></div><p class="small">«${lvName(nx.level)}» үшін: ⭐ ${Math.max(0, nx.stars - c.stars)} және ✅ ${Math.max(0, nx.topics - c.topics)} тақырып қалды</p>` : ''}
+          ${!c.level && c.ended ? '<p class="small">Бұл тоқсанда сертификат берілмеді. Келесіде міндетті түрде!</p>' : ''}</section>`;
+      }).join('')}</div>
+      <p class="small" style="color:#fff;text-align:center">Деңгейлер: Алғыс хат — ⭐ ${L[2][1]} және ${L[2][2]} тақырып; Күміс — ⭐ ${L[1][1]} және ${L[1][2]}; Алтын — ⭐ ${L[0][1]} және ${L[0][2]}.</p>`;
+    app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { location.hash = '#cert-' + b.dataset.q; });
+  }
+  async function printCert(q) {
+    if (!certData) certData = await api('cert');
+    const c = certData.quarters.find(x => x.q === q);
+    if (!c || !c.level) { location.hash = '#certs'; return; }
+    const ru = window.RU.on, url = 'bastauysh.pages.dev/bilim/verify.html';
+    app.innerHTML = `<div class="cert"><div class="cert-in">
+        <img class="cert-img" src="space.jpg" alt="">
+        <div class="cert-top">${ru ? 'МИР ЗНАНИЙ · Начальная школа Baiterek ST' : 'БІЛІМ ӘЛЕМІ · Baiterek ST бастауыш мектебі'}</div>
+        <h1>${ru ? 'СЕРТИФИКАТ' : 'СЕРТИФИКАТ'}</h1>
+        <p>${ru ? 'награждается' : 'марапатталады'}</p>
+        <h2 data-kk>${esc(certData.name)}</h2><p data-kk>${esc(certData.cls)} ${ru ? 'класс' : 'сынып'}</p>
+        <p>${ru ? `за ${c.q} четверть: собрано ⭐ ${c.stars}, освоено ${c.topics} тем` : `${c.q}-тоқсанда ⭐ ${c.stars} жинап, ${c.topics} тақырыпты меңгергені үшін`}</p>
+        <h3>${lvName(c.level)}</h3>
+        <div class="cert-code">${ru ? 'Код' : 'Код'}: <b>${esc(c.code)}</b> · ${ru ? 'проверка' : 'тексеру'}: ${url}</div>
+      </div></div>
+      <div class="noprint"><button class="big" id="pr">🖨️ ${ru ? 'Распечатать' : 'Басып шығару'}</button><a class="link" href="#certs" style="display:block;text-align:center;color:#fff;margin-top:8px">${ru ? '← Назад' : '← Артқа'}</a></div>`;
+    $('#pr').onclick = () => window.print();
+  }
+
   function showMe() {
     const level = 1 + Math.floor(me.stars / 100), into = me.stars % 100;
     app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>Менің кабинетім</h2><span>${esc(me.cls)} сыныбы</span></div>
@@ -358,7 +400,7 @@
       play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); },
       done: o => { run = {...o, t: {n: o.topic}, list: Array(o.total), missed: []}; finish(); }});
     const own = {steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing, read: mods2.read, speak: mods2.speak, mem: mods2.mem, shop: mods2.shop, comp: mods2.comp};
-    if (Object.hasOwn(own, h)) own[h](); else if (SUBJ.includes(h)) showIsland(h); else if (h === 'me') showMe(); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
+    if (Object.hasOwn(own, h)) own[h](); else if (SUBJ.includes(h)) showIsland(h); else if (h === 'me') showMe(); else if (h === 'certs') showCerts(); else if (/^cert-[1-4]$/.test(h)) printCert(+h.slice(5)); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
   }
   window.addEventListener('hashchange', route);
 
