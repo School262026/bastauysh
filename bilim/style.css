@@ -425,3 +425,23 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
   .path{max-width:760px;margin:0 auto}
 }
 @media (min-width:1300px){main{max-width:1180px}.list{grid-template-columns:repeat(3,1fr)}}
+
+/* Ойын-ертегілер */
+.storyban{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0;padding:18px 20px;border-radius:22px;background:linear-gradient(120deg,#1b3a9a,#3370e8);color:#fff;text-decoration:none;box-shadow:0 8px 24px #0006}
+.storyban small{color:#ffd34d;font-weight:800;letter-spacing:.05em}.storyban b{display:block;font-size:1.5rem;margin:4px 0}.storyban span{display:block;opacity:.92;max-width:520px}
+.storyban em{display:inline-block;margin-top:10px;background:#ffd34d;color:#1b2a6b;font-style:normal;font-weight:800;padding:8px 16px;border-radius:12px}
+.storyban .stems{font-size:2rem;line-height:1.5;max-width:150px;text-align:center}
+.stlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:14px 0}
+.stcard{display:block;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:#13204a;box-shadow:0 6px 18px #0005}
+.stpic{height:130px;background:var(--c);display:grid;place-items:center;position:relative;overflow:hidden}
+.stpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stpic span{font-size:3.4rem}
+.stcard i{display:inline-block;margin:10px 12px 0;font-style:normal;font-size:.8rem;font-weight:800;background:#eef2ff;padding:3px 10px;border-radius:99px}
+.stcard b{display:block;padding:6px 12px 14px;font-size:1.1rem}
+.stage{text-align:center;background:linear-gradient(180deg,var(--c),#0b1650)}
+.stdots{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.stdots i{width:34px;height:8px;border-radius:9px;background:#ffffff40}.stdots i.on{background:#ffd34d}
+.scene{font-size:5.5rem;line-height:1.2;padding:18px 0;animation:stbob 2.4s ease-in-out infinite}
+@keyframes stbob{50%{transform:translateY(-8px)}}
+.sttext{font-size:1.35rem;line-height:1.6;color:#fff;margin:6px 4px 16px}
+.strow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:600px){.storyban .stems{display:none}}
+.scene .simg{width:100%;max-height:340px;object-fit:contain;border-radius:18px;display:block}.scene.hasimg{animation:none;padding:0}.scene.hasimg span{display:none}
