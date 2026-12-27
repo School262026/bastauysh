@@ -362,3 +362,16 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
   .cert{margin:0;max-width:none}.cert-in{box-shadow:none;page-break-inside:avoid}
 }
 @media (max-width:520px){.cert h1{font-size:clamp(24px,8vw,40px);letter-spacing:.04em}.cert h2{font-size:28px}.cert-in{padding:18px 14px}}
+
+/* Білімбот */
+.robot{width:96px;height:120px;flex:0 0 auto;filter:drop-shadow(0 6px 8px #0007);animation:bob 2.2s ease-in-out infinite}
+.robot .eyes{transform-origin:60px 55px;animation:blink 4s infinite}
+.robot .ant{animation:glow 1.4s ease-in-out infinite alternate}
+.robot .mouth{transform-origin:60px 70px}
+.robot.talk .mouth{animation:talk .22s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(3.2)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes glow{from{fill:#ffd34d}to{fill:#fff5b0}}
+.listen{display:block;margin:0 auto 10px;border:0;border-radius:999px;background:#fff;color:#2f4fa8;font:inherit;font-weight:800;padding:10px 20px;cursor:pointer;box-shadow:0 5px 14px #0006}
+.stepnext{display:block;margin:6px auto;color:#2f6fd0!important}
+.steps li[hidden]{display:none}

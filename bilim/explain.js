@@ -73,8 +73,23 @@ window.EXPLAIN = function (ctx) {
   };
   const videoLink = (id, grade) => ru() && VIDEO[id] && VIDEO[id][grade] ? `<a class="vidlink" target="_blank" rel="noopener" href="${KB}${grade}/subjects/${VIDEO[id][grade]}">🎥 Видеоуроки по этому предмету на Kundelik.kz<small>Откроется на сайте Kundelik.kz</small></a>` : '';
 
+  // Білімбот: өз суретіміз (SVG), сөйлегенде аузы қозғалады
+  const ROBOT = `<svg class="robot" viewBox="0 0 120 150" aria-hidden="true">
+    <line x1="60" y1="8" x2="60" y2="22" stroke="#9fb4d8" stroke-width="4"/><circle class="ant" cx="60" cy="8" r="6" fill="#ffd34d"/>
+    <rect x="34" y="96" width="52" height="40" rx="16" fill="#f4f8ff" stroke="#b9c8e6" stroke-width="3"/><rect x="48" y="106" width="24" height="14" rx="6" fill="#2f6fd0"/><circle cx="60" cy="113" r="3" fill="#7fe3ff"/>
+    <rect x="14" y="100" width="18" height="30" rx="9" fill="#f4f8ff" stroke="#b9c8e6" stroke-width="3"/><rect x="88" y="100" width="18" height="30" rx="9" fill="#f4f8ff" stroke="#b9c8e6" stroke-width="3"/>
+    <ellipse cx="60" cy="58" rx="46" ry="40" fill="#f4f8ff" stroke="#b9c8e6" stroke-width="3"/>
+    <rect x="26" y="38" width="68" height="40" rx="18" fill="#10204a"/>
+    <g class="eyes"><ellipse cx="46" cy="55" rx="7" ry="9" fill="#5ad1ff"/><ellipse cx="74" cy="55" rx="7" ry="9" fill="#5ad1ff"/></g>
+    <ellipse class="mouth" cx="60" cy="70" rx="9" ry="3" fill="#5ad1ff"/>
+    <circle cx="28" cy="70" r="5" fill="#ffb3c6" opacity=".8"/><circle cx="92" cy="70" r="5" fill="#ffb3c6" opacity=".8"/></svg>`;
+  let voice = null;
+  const stopVoice = () => { if (voice) { voice.pause(); voice = null; } const r = app.querySelector('.robot'); if (r) r.classList.remove('talk'); };
+
   function render(id, t, grade, topicIdx, back, go) {
-    const robot = `<div class="robotbox"><div class="rbot">🤖</div><div class="bubble">${T('Сәлем! Бүгін', 'Привет! Сегодня')} <b>«${esc(t.t)}»</b> ${T('тақырыбын бірге үйренеміз.', 'мы вместе изучим тему.')}</div></div>`;
+    stopVoice();
+    const robot = `<div class="robotbox">${ROBOT}<div class="bubble" id="bub">${T('Сәлем! Мен Білімбот. Бүгін', 'Привет! Я Белимбот. Сегодня')} <b>«${esc(t.t)}»</b> ${T('тақырыбын бірге үйренеміз.', 'мы вместе изучим тему.')}</div></div>
+      <button class="listen" id="xlisten" hidden>🔊 ${T('Білімбот түсіндіреді', 'Послушать объяснение')}</button>`;
     let body = '';
     if (id === 'math' || id === 'kaz') {
       const gens = t.gens, key = String(gens[0]).split(':')[0], rule = (RULES[key] || (id === 'math' ? DEFAULT_RULE : null));
@@ -97,11 +112,37 @@ window.EXPLAIN = function (ctx) {
     app.innerHTML = `<div class="title" style="--c:#2f6fd0"><a class="back" id="xb" href="#">←</a><h2>🤖 ${T('Робот түсіндіреді', 'Робот объясняет')}</h2></div><div class="play explain">${robot}${body}
       ${videoLink(id, grade)}
       <button class="big gold" id="xgo">${T('Түсіндім, жаттығуға өтемін →', 'Понял, перехожу к тренировке →')}</button>
-      <button class="link" id="xmore">🔄 ${T('Басқа мысалдар', 'Другие примеры')}</button></div>`;
-    app.querySelector('#xb').onclick = e => { e.preventDefault(); back(); };
+      <button class="link" id="xhelp">🤔 ${T('Түсінбедім', 'Не понял')}</button><button class="link" id="xmore">🔄 ${T('Басқа мысалдар', 'Другие примеры')}</button></div>`;
+    const bub = app.querySelector('#bub'), rb = app.querySelector('.robot');
+    app.querySelector('#xb').onclick = e => { e.preventDefault(); stopVoice(); back(); };
+    // Дыбыс: алдын ала жазылған (Soniox). Файл жоқ тақырыпта батырма көрінбейді.
+    if (id === 'math' && grade <= 2) {
+      const btn = app.querySelector('#xlisten'), a = new Audio(`audio/rb-m-${grade}-${t.n}${ru() ? '-ru' : ''}.mp3`);
+      a.onerror = () => { btn.hidden = true; };
+      a.oncanplaythrough = () => { btn.hidden = false; };
+      a.onended = () => rb.classList.remove('talk');
+      a.onplay = () => rb.classList.add('talk');
+      btn.onclick = () => { stopVoice(); voice = a; a.currentTime = 0; a.play().catch(() => {}); };
+      a.load(); voice = a; a.play().catch(() => {});
+    }
+    // «Түсінбедім»: бірінші мысалды қадам-қадаммен көрсетеді
+    app.querySelector('#xhelp').onclick = () => {
+      stopVoice();
+      const ol = app.querySelector('.steps'); if (!ol) { bub.textContent = T('Мысалды мұқият оқып көр, содан кейін жаттығуға өт. Қиын болса, «Басқа мысалдар» бас.', 'Внимательно прочитай пример и переходи к тренировке. Если трудно, нажми «Другие примеры».'); return; }
+      const li = [...ol.children]; let k = 0; li.forEach((x, i) => x.hidden = i > 0);
+      ol.scrollIntoView({block: 'center'}); rb.classList.add('talk'); setTimeout(() => rb.classList.remove('talk'), 900);
+      bub.textContent = T('Қадамдап көрейік. 1-қадам:', 'Посмотрим по шагам. Шаг 1:') + ' ' + li[0].textContent;
+      let nx = ol.nextElementSibling; if (!nx || !nx.classList.contains('stepnext')) { nx = document.createElement('button'); nx.className = 'link stepnext'; ol.after(nx); }
+      nx.textContent = T('Келесі қадам →', 'Следующий шаг →');
+      nx.onclick = () => {
+        if (++k < li.length) { li[k].hidden = false; bub.textContent = (T('Ал енді ', 'Теперь шаг ')) + (k + 1) + (T('-қадам: ', ': ')) + li[k].textContent; }
+        if (k >= li.length - 1) { nx.textContent = T('Дайын! Енді өзің жаттығып көр ✓', 'Готово! Теперь потренируйся ✓'); nx.onclick = () => app.querySelector('#xgo').scrollIntoView({behavior: 'smooth'}); }
+        rb.classList.add('talk'); setTimeout(() => rb.classList.remove('talk'), 900);
+      };
+    };
     app.querySelector('#xgo').onclick = go;
     app.querySelector('#xmore').onclick = () => render(id, t, grade, topicIdx, back, go);
     window.scrollTo(0, 0);
   }
-  return {render};
+  return {render, RULES, DEFAULT_RULE};
 };
