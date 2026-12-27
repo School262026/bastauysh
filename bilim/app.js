@@ -62,7 +62,8 @@
   function header() {
     top_.hidden = !me;
     if (!me) return;
-    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills"><button class="pill" id="snd" aria-label="Дыбыс">${mute ? '🔇' : '🔊'}</button><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${face()}</b> <span data-kk>${esc(me.name)}</span></a></div>`;
+    top_.innerHTML = `<a class="home" href="#map">🏰 <span>Білім әлемі</span></a><div class="pills"><button class="pill" id="snd" aria-label="Дыбыс">${mute ? '🔇' : '🔊'}</button><span class="pill">⭐ ${me.stars}</span><span class="pill">🔥 ${me.streak}</span><a class="pill me" href="#me"><b>${face()}</b> <span data-kk>${esc(me.name)}</span></a><button class="pill" id="hexit" aria-label="Шығу" title="Шығу">🚪 <span class="hx">Шығу</span></button></div>`;
+    $('#hexit').onclick = async () => { if (confirm('Жүйеден шығасың ба?')) { try { await api('logout'); } catch (e) {} signOut(); } };
     $('#snd').onclick = () => { mute = !mute; localStorage.setItem('bilim_mute', mute ? '1' : '0'); header(); };
   }
 

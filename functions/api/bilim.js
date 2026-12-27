@@ -206,7 +206,8 @@ async function profile(env, sid) {
   const all = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=?').bind(sid).first();
   const own = (await env.DB.prepare('SELECT item,price,worn FROM items WHERE sid=?').bind(sid).all()).results;
   const topicsToday = await topicsOf(env, a.cls, today);
-  const ex = await env.DB.prepare('SELECT login,email,email_ok FROM accounts WHERE sid=?').bind(sid).first();
+  let ex = await env.DB.prepare('SELECT login,email,email_ok FROM accounts WHERE sid=?').bind(sid).first();
+  if (!ex.login) { await ensureLogin(env, sid); ex = await env.DB.prepare('SELECT login,email,email_ok FROM accounts WHERE sid=?').bind(sid).first(); }   // бұрын тіркелген балаларға да логин беріледі
   return {login: ex.login || '', email: ex.email_ok ? maskMail(ex.email) : '', balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, lang: langOf(a.cls), grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
     streak: a.last_day === today || a.last_day === yesterday ? a.streak : 0, today: t.n, sets: all.n, best, badges, topicsToday};
 }

@@ -397,3 +397,9 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 .mylogin{font-size:2.4rem;font-weight:900;letter-spacing:.25em;background:#fff8d8;border:3px dashed #f5b82e;border-radius:16px;padding:10px 18px;display:inline-block;color:#4a3300;margin:8px 0}
 .mylogin-s{letter-spacing:.2em;font-size:1.1rem}
 #mailbox input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:2px solid #9cc9ff;border-radius:12px;margin:6px 0}
+
+#hexit .hx{display:none}@media(min-width:520px){#hexit .hx{display:inline}}
+#top .pills{flex-wrap:wrap;justify-content:flex-end}
+
+/* қою фондағы «Шығу» батырмасы көрінсін */
+.cab>.link,#exit{display:block;margin:12px auto;color:#fff!important;background:#ffffff22;border:2px solid #ffffff55;border-radius:999px;padding:10px 26px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
