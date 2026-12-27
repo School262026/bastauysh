@@ -338,3 +338,6 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 .self{margin:14px 0}.self>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
 .self button{border:2px solid #cbd8f5;background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
 .self button.on{background:#2f6fd0;color:#fff;border-color:#2f6fd0}
+
+.vidlink{display:block;text-align:center;background:#fff;color:#c0392b;border:2px solid #f3b3aa;border-radius:14px;padding:12px;font-weight:800;text-decoration:none;margin:12px 0;box-shadow:0 5px 14px #0006}
+.vidlink small{display:block;color:#777;font-weight:600;font-size:12px}

@@ -62,6 +62,17 @@ window.EXPLAIN = function (ctx) {
     return [T(`Бөлу — көбейтуге кері амал. ${a} : ${b} = ? десек, ? · ${b} = ${a} екенін ойлаймыз.`, `Деление — обратное умножению. ${a} : ${b} = ? значит ? · ${b} = ${a}.`), T(`${r} · ${b} = ${a} болғандықтан, жауабы ${r}.`, `Так как ${r} · ${b} = ${a}, ответ ${r}.`)];
   }
 
+  // Kundelik.kz (EL ARNA) видеосабақтарына тек сілтеме береміз; видеоны көшірмейміз. Орыс сыныптарына ғана.
+  const KB = 'https://portal.kundelik.kz/ru/video-lessons/grades/';
+  const VIDEO = {
+    math: {1: '16-Matematika', 2: '22-Matematika', 3: '78-Matematika', 4: '124-Matematika'},
+    kaz: {1: '15-Obuchenie-gramote', 2: '25-Russkii-yazyk', 3: '82-Russkii-yazyk', 4: '127-Russkii-yazyk'},
+    lit: {1: '15-Obuchenie-gramote', 2: '24-Literaturnoe-chtenie', 3: '80-Literaturnoe-chtenie', 4: '125-Literaturnoe-chtenie'},
+    nat: {1: '20-Estestvoznanie', 2: '29-Estestvoznanie', 3: '96-Estestvoznanie', 4: '131-Estestvoznanie'},
+    inf: {3: '83-Tsifrovaya-gramotnost', 4: '128-Tsifrovaya-gramotnost'}
+  };
+  const videoLink = (id, grade) => ru() && VIDEO[id] && VIDEO[id][grade] ? `<a class="vidlink" target="_blank" rel="noopener" href="${KB}${grade}/subjects/${VIDEO[id][grade]}">🎥 Видеоуроки по этому предмету на Kundelik.kz<small>Откроется на сайте Kundelik.kz</small></a>` : '';
+
   function render(id, t, grade, topicIdx, back, go) {
     const robot = `<div class="robotbox"><div class="rbot">🤖</div><div class="bubble">${T('Сәлем! Бүгін', 'Привет! Сегодня')} <b>«${esc(t.t)}»</b> ${T('тақырыбын бірге үйренеміз.', 'мы вместе изучим тему.')}</div></div>`;
     let body = '';
@@ -84,6 +95,7 @@ window.EXPLAIN = function (ctx) {
       body += `<section class="rule"><b>📘 ${T('Есіңде сақта', 'Запомни')}</b></section>` + facts.map(f => `<section class="example"><p class="exq">${esc(f[0])}</p><p class="exa">✅ <b>${esc(f[1])}</b></p></section>`).join('');
     }
     app.innerHTML = `<div class="title" style="--c:#2f6fd0"><a class="back" id="xb" href="#">←</a><h2>🤖 ${T('Робот түсіндіреді', 'Робот объясняет')}</h2></div><div class="play explain">${robot}${body}
+      ${videoLink(id, grade)}
       <button class="big gold" id="xgo">${T('Түсіндім, жаттығуға өтемін →', 'Понял, перехожу к тренировке →')}</button>
       <button class="link" id="xmore">🔄 ${T('Басқа мысалдар', 'Другие примеры')}</button></div>`;
     app.querySelector('#xb').onclick = e => { e.preventDefault(); back(); };

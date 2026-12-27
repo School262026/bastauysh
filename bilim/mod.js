@@ -29,7 +29,7 @@ window.MODS = function (ctx) {
     if (g === 2) {
       const [a, b, c] = Math.random() < .5 ? [25, 10, 7] : [rnd(4, 9) * 10, rnd(12, 19), rnd(5, 11)];
       return {u: 'кг', t: `Дүкенде ${a} кг алма болды. Түске дейін ${b} кг, ал түстен кейін ${c} кг алма сатылды. Дүкенде неше килограмм алма қалды?`,
-        s: [['Дүкенде барлығы неше кг алма болды?', a, 'Есептің бірінші сөйлемін қайта оқы.'], ['Барлығы неше кг алма сатылды?', b + c, `${b} + ${c}`], ['Дүкенде неше кг алма қалды?', a - b - c, `${a} − ${b + c}`]]};
+        s: [['Басында дүкенде неше кг алма болды?', a, 'Есептің бірінші сөйлемін қайта оқы.'], ['Барлығы неше кг алма сатылды?', b + c, `${b} + ${c}`], ['Дүкенде неше кг алма қалды?', a - b - c, `${a} − ${b + c}`]]};
     }
     if (g === 3) {
       const a = rnd(3, 9), b = rnd(4, 8), c = rnd(5, a * b - 3);
@@ -54,6 +54,7 @@ window.MODS = function (ctx) {
         e.preventDefault();
         const v = f.n.value.trim(); if (!v) return;
         if (+v === a) { if (first) good++; first = true; if (++i < p.s.length) step(); else ctx.done({id: 'steps', topic: 1, mode: 'steps', ok: good, total: 3, again: steps, back: () => { location.hash = '#math'; }, note: `Жауабы: <b>${a} ${p.u}</b>. 3 қадамның <b>${good}</b> бірден дұрыс.`}); }
+        else if (i < p.s.length - 1 && +v === p.s[p.s.length - 1][1]) { first = false; $('.say').textContent = '💡 Бұл есептің соңғы жауабы. Қазір тек сұралған қадамды жаз: ' + hint; f.n.select(); }
         else { first = false; $('.say').textContent = '💪 Қайта есептеп көр! Көмек: ' + hint; f.n.select(); }
       };
     }
