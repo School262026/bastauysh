@@ -87,10 +87,16 @@
   }
   const pwField = (name, label) => `<label>${label}<input name="${name}" type="password" minlength="4" maxlength="30" required></label>`;
   const twice = f => { if (f.pw.value.trim() !== f.pw2.value.trim()) throw new Error('Екі құпиясөз бірдей емес. Қайта жаз.'); return f.pw.value; };
-  function enter(j) { token = j.token; me = j.me; localStorage.setItem('bilim_t', token); localStorage.setItem('bilim_c', kid.code); location.hash = '#map'; route(); }
+  function enter(j) { token = j.token; me = j.me; localStorage.setItem('bilim_t', token); localStorage.setItem('bilim_c', (me && me.login) || kid.code); location.hash = '#map'; route(); }
+  // Бірінші құпиясөзден кейін бала өз логинін көреді: келесіде ата-ана коды қажет емес
+  function showNewLogin(j) {
+    token = j.token; me = j.me; localStorage.setItem('bilim_t', token); localStorage.setItem('bilim_c', me.login || kid.code); header();
+    app.innerHTML = `<section class="login"><div class="hero">🔑✨</div><h1>Сенің жеке логиның</h1><p>Келесі жолы осы логинді және өз құпиясөзіңді жаз. Ата-анаңның коды енді қажет емес.</p><div class="mylogin">${esc(me.login)}</div><p>Дәптеріңе жазып ал немесе суретке түсіріп ал!</p><button class="big" id="ok">Түсінікті, әрі қарай →</button></section>`;
+    $('#ok').onclick = () => { location.hash = '#map'; route(); };
+  }
 
   function showLogin() {
-    panel('Білім әлемі', 'Ата-анаң берген кодты жаз<br><span data-kk>Введи код от родителей</span>', `<label>Код<input name="code" maxlength="16" value="${esc(savedCode())}" autocapitalize="characters" required></label>`, 'Әрі қарай →', async f => {
+    panel('Білім әлемі', 'Ата-анаң берген кодты немесе өз логиныңды жаз<br><span data-kk>Введи код от родителей или свой логин</span>', `<label>Код немесе логин<input name="code" maxlength="16" value="${esc(savedCode())}" autocapitalize="characters" required></label>`, 'Әрі қарай →', async f => {
       kid.code = f.code.value.trim(); const j = await api('check', {code: kid.code}); kid.name = j.name; kid.hasMail = j.hasMail;
       if (j.lang === 'ru') window.RU.start();
       else if (window.RU.on) { localStorage.removeItem('bilim_lang'); location.reload(); return; }
@@ -107,11 +113,11 @@
   function newPassword() {
     panel('Сәлем, <span data-kk>' + esc(kid.name) + '</span>!', 'Өзіңе құпиясөз ойлап тап. Оны есіңде сақта!' + (kid.hasMail === false ? '<br><small>Ата-анаң мектеп сайтында поштасымен тіркелсе, ұмытқанда өзің қалпына келтіре аласың.</small>' : ''),
       pwField('pw', 'Жаңа құпиясөз (кемінде 4 белгі)') + pwField('pw2', 'Тағы бір рет жаз'), 'Дайын ✓',
-      async f => enter(await api('create', {code: kid.code, pw: twice(f)})), '<button class="link" id="other">Бұл мен емеспін</button>');
+      async f => showNewLogin(await api('create', {code: kid.code, pw: twice(f)})), '<button class="link" id="other">Бұл мен емеспін</button>');
     $('#other').onclick = other;
   }
   function forgot() {
-    panel('Құпиясөзді ұмыттым', 'Ата-анаң мектеп сайтына жазған поштаны жаз. Сол поштаға код жібереміз.', '<label>Электрондық пошта<input name="email" type="email" maxlength="120" required></label>', 'Код жіберу ✉️',
+    panel('Құпиясөзді ұмыттым', 'Өзің байлаған не ата-анаң мектеп сайтына жазған поштаны жаз. Сол поштаға код жібереміз.', '<label>Электрондық пошта<input name="email" type="email" maxlength="120" required></label>', 'Код жіберу ✉️',
       async f => { const j = await api('forgot', {code: kid.code, email: f.email.value}); resetPassword(j.mail); },
       '<button class="link" id="back">← Артқа</button>');
     $('#back').onclick = askPassword;
@@ -379,9 +385,17 @@
       <section class="nums"><div><b>⭐ ${me.stars}</b>жұлдыз</div><div><b>✅ ${me.sets}</b>тапсырма</div><div><b>🔥 ${me.streak}</b>күн қатарынан</div></section>
       <section class="card"><h3>Менің дамуым</h3>${ISLANDS.filter(x => SUBJ.includes(x.id) && vis(x)).map(x => { const all = topics(x.id), d = all.filter(t => best(x.id, t.n) >= 50).length; return `<div class="row"><span>${x.icon} ${x.name}</span><div class="bar" style="--c:${x.color}"><i style="width:${all.length ? d * 100 / all.length : 0}%"></i></div><small>${d}/${all.length}</small></div>`; }).join('')}</section>
       <section class="card"><h3>Марапаттарым</h3><div class="badges">${Object.entries(BADGES).map(([c, [i, n]]) => `<div class="${me.badges.includes(c) ? '' : 'off'}"><b>${i}</b>${n}</div>`).join('')}</div></section>
+      <section class="card"><h3>🔑 Менің кіруім</h3><p>Логин: <b class="mylogin-s">${esc(me.login)}</b></p>
+        ${me.email ? `<p>📧 Поштам: <b>${esc(me.email)}</b></p><button class="link" id="mailchg">Басқа пошта байлау</button>` : '<p>📧 Пошта әлі байланбаған. Құпиясөзді ұмытсаң, код сол поштаға келеді. Өз поштаңды немесе ата-анаңның поштасын жаз.</p>'}
+        <div id="mailbox" ${me.email ? 'hidden' : ''}><input id="mail" type="email" maxlength="120" placeholder="пошта (anna@mail.kz)"><button class="big" id="mailsend">Код жіберу ✉️</button>
+        <div id="mailcode" hidden><input id="mailotp" inputmode="numeric" maxlength="6" placeholder="Поштадағы 6 санды код"><button class="big gold" id="mailok">Растау ✓</button></div><p class="err" id="mailerr" role="alert"></p></div></section>
       <section class="card"><h3>Кейіпкерімді таңдаймын</h3><div class="avas">${AVATARS.map((a, i) => i < FREE || me.items.includes('a' + i) ? `<button class="${i === me.avatar ? 'on' : ''}" data-i="${i}">${a}</button>` : '').join('')}</div><a class="link" href="#shop">🛍️ Сиқырлы дүкен</a></section>
       <button class="link" id="exit">Шығу</button></div>`;
     app.querySelectorAll('.avas button').forEach(b => b.onclick = async () => { try { me = (await api('avatar', {avatar: +b.dataset.i})).me; header(); showMe(); } catch (e) { alert(e.message); } });
+    const merr = t => { $('#mailerr').textContent = t || ''; };
+    if ($('#mailchg')) $('#mailchg').onclick = () => { $('#mailbox').hidden = false; $('#mailchg').hidden = true; };
+    $('#mailsend').onclick = async () => { merr('Күте тұр…'); try { const j = await api('emailstart', {email: $('#mail').value}); merr('Код ' + j.mail + ' поштасына жіберілді. Келмесе, «Спам» бумасын қара.'); $('#mailcode').hidden = false; } catch (e) { merr(e.message); } };
+    $('#mailok').onclick = async () => { merr('Күте тұр…'); try { me = (await api('emailconfirm', {otp: $('#mailotp').value})).me; showMe(); } catch (e) { merr(e.message); } };
     $('#exit').onclick = async () => { try { await api('logout'); } catch (e) {} signOut(); };
   }
 

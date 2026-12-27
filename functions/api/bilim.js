@@ -38,8 +38,13 @@ export async function onRequestPost({request, env}) {
   try {
     if (!env.DB) fail('Дерекқор әлі қосылмаған. Әкімшіге хабарлаңыз.');
     const req = await request.json().catch(() => ({}));
-    if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); ready = true; }
-    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic, sendwork, works, delwork, cert, certs, verify};
+    if (!ready) {
+      await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
+      for (const s of ['login TEXT', 'email TEXT', 'email_ok INTEGER DEFAULT 0', 'pend_email TEXT', 'otp_hash TEXT', 'otp_kind TEXT', 'otp_exp INTEGER DEFAULT 0', 'otp_tries INTEGER DEFAULT 0', 'otp_sent INTEGER DEFAULT 0', 'otp_win INTEGER DEFAULT 0']) { try { await env.DB.prepare('ALTER TABLE accounts ADD COLUMN ' + s).run(); } catch (e) {} }
+      await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS acc_login ON accounts(login)').run();
+      ready = true;
+    }
+    const actions = {check, create, login, forgot, reset, me, result, avatar, buy, wear, logout, roster, drop, settopic, sendwork, works, delwork, cert, certs, verify, emailstart, emailconfirm};
     if (!Object.hasOwn(actions, req.a)) fail('Белгісіз сұраныс');
     const fn = actions[req.a];
     return reply({ok: true, ...await fn(req, env)});
@@ -61,7 +66,58 @@ async function child(env, req, a, extra) {
   if (j.cls !== undefined && !gradeOf(j.cls)) fail('«Білім әлемі» 1–4 сыныпқа арналған');
   return j;
 }
-const byCode = async (env, req) => env.DB.prepare('SELECT * FROM accounts WHERE code=?').bind(await sha(normCode(req.code))).first();
+// Бала ата-ана коды немесе өз логині (6 таңба) бойынша кіреді
+const byCode = async (env, req) => {
+  const raw = normCode(req.code);
+  let a = await env.DB.prepare('SELECT * FROM accounts WHERE code=?').bind(await sha(raw)).first();
+  if (!a && raw.length === 6) { a = await env.DB.prepare('SELECT * FROM accounts WHERE login=?').bind(raw).first(); if (a) a = {...a, viaLogin: true}; }
+  return a;
+};
+const LOGIN_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+async function ensureLogin(env, sid) {
+  const a = await env.DB.prepare('SELECT login FROM accounts WHERE sid=?').bind(sid).first();
+  if (!a || a.login) return;
+  for (let i = 0; i < 20; i++) {
+    const login = [...crypto.getRandomValues(new Uint8Array(6))].map(b => LOGIN_CHARS[b % LOGIN_CHARS.length]).join('');
+    try { await env.DB.prepare('UPDATE accounts SET login=? WHERE sid=? AND login IS NULL').bind(login, sid).run(); return; } catch (e) { /* қайталанса, басқа логин */ }
+  }
+}
+// ---------- пошта коды: D1-де сақталады, хатты Apps Script тек жібереді ----------
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, OTP_TTL = 10 * 60e3;
+const maskMail = m => String(m).replace(/^(.{1,2}).*@/, '$1***@');
+async function sendOtp(env, a, email, kind) {
+  const now = Date.now(); let win = a.otp_win || 0, sent = a.otp_sent || 0;
+  if (now - win > 36e5) { win = now; sent = 0; }
+  if (sent >= 5) fail('Тым көп код сұралды. 1 сағаттан кейін қайталап көр.');
+  const otp = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  await apps(env, {a: 'bilimSend', to: email, otp, secret: env.BILIM_SECRET || ''});
+  await env.DB.prepare('UPDATE accounts SET otp_hash=?, otp_kind=?, otp_exp=?, otp_tries=0, otp_sent=?, otp_win=?, pend_email=? WHERE sid=?').bind(await sha(otp + a.sid), kind, now + OTP_TTL, sent + 1, win, email, a.sid).run();
+}
+async function checkOtp(env, a, otp, kind) {
+  if (!a.otp_hash || a.otp_kind !== kind || a.otp_exp < Date.now()) fail('Кодтың мерзімі өтті. Жаңа код сұра.');
+  if ((a.otp_tries || 0) >= 5) fail('Тым көп қате болды. Жаңа код сұра.');
+  if (await sha(String(otp || '').trim() + a.sid) !== a.otp_hash) { await env.DB.prepare('UPDATE accounts SET otp_tries=otp_tries+1 WHERE sid=?').bind(a.sid).run(); fail('Код дұрыс емес. Тағы бір рет байқап көр.'); }
+  await env.DB.prepare('UPDATE accounts SET otp_hash=NULL, otp_exp=0 WHERE sid=?').bind(a.sid).run();
+}
+// Бала кабинетінде өз (немесе ата-анасының) поштасын байлайды
+async function emailstart(req, env) {
+  const sid = await auth(req, env), email = String(req.email || '').trim().toLowerCase().slice(0, 120);
+  if (!EMAIL_RE.test(email)) fail('Поштаны дұрыс жаз (мысалы: anna@mail.kz)');
+  const a = await env.DB.prepare('SELECT * FROM accounts WHERE sid=?').bind(sid).first();
+  await sendOtp(env, a, email, 'bind');
+  return {mail: maskMail(email)};
+}
+async function emailconfirm(req, env) {
+  const sid = await auth(req, env), a = await env.DB.prepare('SELECT * FROM accounts WHERE sid=?').bind(sid).first();
+  await checkOtp(env, a, req.otp, 'bind');
+  await env.DB.prepare('UPDATE accounts SET email=pend_email, email_ok=1, pend_email=NULL WHERE sid=?').bind(sid).run();
+  return {me: await profile(env, sid)};
+}
+async function savePwAcc(env, a, pw) {
+  const salt = rand(8), hash = await hashPin(pw, salt);
+  await env.DB.batch([env.DB.prepare('UPDATE accounts SET salt=?, hash=?, fails=0, locked=0 WHERE sid=?').bind(salt, hash, a.sid), env.DB.prepare('DELETE FROM sessions WHERE sid=?').bind(a.sid)]);
+  return open(env, a.sid);
+}
 // Код бойынша: құпиясөзі бар ма, әлде алғаш рет пе
 async function check(req, env) {
   const a = await byCode(env, req);
@@ -71,6 +127,7 @@ async function check(req, env) {
   return {exists: !!(old && old.hash), name: shortName(c.name), hasMail: c.hasMail, lang: langOf(c.cls)};
 }
 async function open(env, sid) {
+  await ensureLogin(env, sid);
   const token = rand(24), now = Date.now();
   await env.DB.batch([
     env.DB.prepare('UPDATE accounts SET fails=0, locked=0 WHERE sid=?').bind(sid),
@@ -115,11 +172,23 @@ async function login(req, env) {
 }
 async function forgot(req, env) {
   const email = String(req.email || '').trim().slice(0, 120);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail('Поштаны дұрыс жаз (мысалы: anna@mail.kz)');
-  return {mail: (await child(env, req, 'bilimMail', {email})).mail};
+  if (!EMAIL_RE.test(email)) fail('Поштаны дұрыс жаз (мысалы: anna@mail.kz)');
+  const a = await byCode(env, req);
+  if (a && a.email_ok && String(a.email).toLowerCase() === email.toLowerCase()) {   // бала өзі байлаған пошта
+    await sendOtp(env, a, a.email, 'reset');
+    return {mail: maskMail(a.email), own: true};
+  }
+  if (a && a.viaLogin) fail('Бұл поштаны сен байлаған жоқсың. Ата-анаңның кодын жаз: «Бұл мен емеспін» басып, кодты енгіз.');
+  return {mail: (await child(env, req, 'bilimMail', {email})).mail};   // ата-ана мектеп сайтына жазған пошта
 }
 async function reset(req, env) {
-  const pw = goodPw(req.pw), c = await child(env, req, 'bilimCheck', {otp: String(req.otp || '').slice(0, 8)});
+  const pw = goodPw(req.pw), a = await byCode(env, req);
+  if (a && a.email_ok && a.otp_hash && a.otp_kind === 'reset' && a.otp_exp > Date.now()) {
+    await checkOtp(env, a, req.otp, 'reset');
+    return savePwAcc(env, a, pw);
+  }
+  if (a && a.viaLogin) fail('Ата-анаңның кодын жаз («Бұл мен емеспін» басып, кодты енгіз).');
+  const c = await child(env, req, 'bilimCheck', {otp: String(req.otp || '').slice(0, 8)});
   return savePw(env, c, req, pw);
 }
 async function auth(req, env) {
@@ -137,7 +206,8 @@ async function profile(env, sid) {
   const all = await env.DB.prepare('SELECT COUNT(*) n FROM results WHERE sid=?').bind(sid).first();
   const own = (await env.DB.prepare('SELECT item,price,worn FROM items WHERE sid=?').bind(sid).all()).results;
   const topicsToday = await topicsOf(env, a.cls, today);
-  return {balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, lang: langOf(a.cls), grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
+  const ex = await env.DB.prepare('SELECT login,email,email_ok FROM accounts WHERE sid=?').bind(sid).first();
+  return {login: ex.login || '', email: ex.email_ok ? maskMail(ex.email) : '', balance: a.stars - own.reduce((s, x) => s + x.price, 0), items: own.map(x => x.item), wear: (own.find(x => x.worn) || {}).item || '', name: a.name, cls: a.cls, lang: langOf(a.cls), grade: gradeOf(a.cls), avatar: a.avatar, stars: a.stars,
     streak: a.last_day === today || a.last_day === yesterday ? a.streak : 0, today: t.n, sets: all.n, best, badges, topicsToday};
 }
 async function me(req, env) { return {me: await profile(env, await auth(req, env))}; }
@@ -198,6 +268,7 @@ async function apps(env, body) {
   if (!j.ok) {
     const e = String(j.err || j.error || '');
     if (body.a.startsWith('bilim') && e.includes('пароль қате')) fail('Жүйе әлі іске қосылып болмады. Мұғалімге айт.');   // мектеп сервері жаңартылмаған
+    if (body.a === 'bilimSend' && (e === 'CODE' || e.includes('пароль қате'))) fail('Пошта қызметі әлі қосылмаған. Мұғалімге айт.');
     fail(e === 'CODE' ? 'Код дұрыс емес. Ата-анаңнан қайта сұра.' : e || 'Кіру мүмкін болмады');
   }
   return j;
