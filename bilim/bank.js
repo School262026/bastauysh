@@ -27,7 +27,7 @@
       if (!window.BANK[l][s]) { for (const g of [1, 2, 3, 4]) delete window.TOPICS_ALL[s + g]; continue; }
       for (const g of [1, 2, 3, 4]) {
         const list = window.BANK[l][s][g];
-        window.TOPICS_ALL[s + g] = list.map((t, i) => ({n: i + 1, q: Math.min(4, Math.floor(i * 4 / list.length) + 1), t: t[0], s: '', gens: [g + ':' + (i + 1), g + ':' + (i + 1), g + ':' + (((i + 1) % list.length) + 1)]}));
+        window.TOPICS_ALL[s + g] = list.map((t, i) => ({n: i + 1, q: (window.BANKQ && window.BANKQ[s] && window.BANKQ[s][g] && window.BANKQ[s][g][i]) || Math.min(4, Math.floor(i * 4 / list.length) + 1), t: t[0], s: '', gens: [g + ':' + (i + 1), g + ':' + (i + 1), g + ':' + (((i + 1) % list.length) + 1)]}));
       }
       window.MAKE[s] = make(s);
     }
