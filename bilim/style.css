@@ -445,3 +445,14 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 .strow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media(max-width:600px){.storyban .stems{display:none}}
 .scene .simg{width:100%;max-height:340px;object-fit:contain;border-radius:18px;display:block}.scene.hasimg{animation:none;padding:0}.scene.hasimg span{display:none}
+
+/* ертегі тізімі: оқылатын тақырып, әдемі карточкалар */
+.stpage h2.ihead{color:#fff;font-size:2rem;margin:6px 0;text-shadow:0 3px 0 #0b1650}
+.stpage .sub{background:none;color:#dbe6ff;font-size:1.1rem;font-weight:700;padding:0;margin:0 0 6px}
+.stpage .stlist{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.stpage .stcard{border-radius:26px;transition:transform .15s;border:3px solid #ffffff55}
+.stpage .stcard:hover{transform:translateY(-4px) scale(1.02)}
+.stpage .stpic{height:170px}.stpage .stpic span{font-size:4.2rem;filter:drop-shadow(0 4px 6px #0005)}
+.stpage .stcard::after{content:'▶';position:absolute;right:14px;top:122px;width:42px;height:42px;border-radius:50%;background:#ffd34d;color:#1b2a6b;display:grid;place-items:center;font-size:1.1rem;box-shadow:0 4px 10px #0005}
+.stpage .stcard{position:relative}
+.stpage a.big{display:inline-block;background:#ffd34d;color:#1b2a6b;text-decoration:none;border-radius:16px;padding:12px 22px;font-weight:800;margin-top:6px}

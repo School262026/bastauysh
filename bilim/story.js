@@ -44,7 +44,7 @@ window.STORIES = function (ctx) {
   const say = (id, n) => { stop(); const a = new Audio(`audio/st-${id}-${n}${ru() ? '-ru' : ''}.mp3`); voice = a; a.play().catch(() => {}); };
   function list() {
     stop();
-    ctx.app.innerHTML = `<div class="play"><h2 class="ihead">🎬 ${ru() ? 'Игры-сказки' : 'Ойын-ертегілер'}</h2><p class="sub">${ru() ? 'Смотри, слушай диктора и отвечай на вопросы.' : 'Көр, дикторды тыңда, сұрақтарға жауап бер.'}</p>
+    ctx.app.innerHTML = `<div class="play stpage"><h2 class="ihead">🎬 ${ru() ? 'Игры-сказки' : 'Ойын-ертегілер'}</h2><p class="sub">${ru() ? 'Смотри, слушай диктора и отвечай на вопросы.' : 'Көр, дикторды тыңда, сұрақтарға жауап бер.'}</p>
       <div class="stlist">${window.STORY_DATA.map((s, i) => `<a class="stcard" href="#story-${s.id}" style="--c:${s.c}"><div class="stpic"><img src="img/st-${s.id}.jpg" alt="" onerror="this.remove()"><span>${s.icon}</span></div><i>${L(s.tag)}</i><b>${L(s.title)}</b></a>`).join('')}</div>
       <a class="big" href="#">← ${ru() ? 'Назад' : 'Артқа'}</a></div>`;
   }
