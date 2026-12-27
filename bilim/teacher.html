@@ -6,12 +6,33 @@
 <meta name="robots" content="noindex">
 <title>Білім әлемі — мұғалімге</title>
 <link rel="stylesheet" href="style.css">
+<style>
+body.tpage{background:radial-gradient(circle at 20% 0,#2a3fa8 0,#0d1b5e 45%,#070e35 100%) fixed;min-height:100vh;font-family:'Nunito','Segoe UI',system-ui,sans-serif}
+.tpage main{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+.tpage .card{background:#fff;border-radius:26px;padding:26px 28px;box-shadow:0 14px 40px #0008;position:relative;overflow:hidden;text-align:left}
+.tpage .card.noprint::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:linear-gradient(90deg,#ffd34d,#ff9f1a,#43b86b,#4aa3df)}
+.tpage .thero{display:flex;align-items:center;gap:14px;margin:6px 0 10px}.tpage .thero .ic{font-size:3rem}
+.tpage h2{margin:0;font-size:1.9rem;color:#16286e}
+.tpage a{color:#1d4ed8;font-weight:800;text-decoration:none}.tpage a:hover{text-decoration:underline}
+.tpage p{color:#374151;font-size:1.05rem;line-height:1.55}
+.tpage form{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.tpage input,.tpage select{font:inherit;font-size:1.05rem;padding:13px 16px;border:2px solid #c7d2fe;border-radius:14px;background:#f8faff;min-width:200px;flex:1}
+.tpage input:focus,.tpage select:focus{outline:none;border-color:#3b66f0;box-shadow:0 0 0 4px #3b66f033}
+.tpage button,.tpage .link{font:inherit;font-weight:800;font-size:1.05rem;border:0;border-radius:14px;padding:13px 28px;background:linear-gradient(180deg,#ffd34d,#ff9f1a);color:#1b2a6b;cursor:pointer;box-shadow:0 5px 0 #c77700;text-decoration:none}
+.tpage button:active{transform:translateY(3px);box-shadow:0 2px 0 #c77700}
+.tpage .err{color:#c0262d;font-weight:800;min-height:1.4em}
+.tpage table{width:100%;border-collapse:collapse;margin:10px 0}
+.tpage th{background:#eef2ff;color:#16286e;text-align:left;padding:10px 12px}
+.tpage td{padding:9px 12px;border-bottom:1px solid #e5e9f7}
+.tpage #out .card{margin-top:14px}
+@media(max-width:560px){.tpage .card{padding:18px}.tpage h2{font-size:1.5rem}}
+</style>
 </head>
 <body class="tpage">
 <main>
   <section class="card noprint">
     <p><a href="../admin.html">← Админ панеліне</a></p>
-    <div class="hero"><span class="ic">👩‍🏫</span><h2>Білім әлемі: мұғалімге</h2></div>
+    <div class="thero"><span class="ic">👩‍🏫</span><h2>Білім әлемі: мұғалімге</h2></div>
     <p>Балалар ата-анасының кодымен кіреді, құпиясөзді өздері жасайды. Мұнда олардың жетістігін көресіз.</p><p>Админ бетіндегі өз логиніңіз бен пароліңізді жазыңыз (бас әкімші немесе сынып жетекшісі).</p>
     <form id="f"><input name="login" placeholder="Логин" required> <input name="pw" type="password" placeholder="Пароль" required> <button class="link">Кіру</button></form>
     <p id="pick" hidden><select id="cls"></select></p>
