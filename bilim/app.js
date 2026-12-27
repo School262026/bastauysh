@@ -197,14 +197,17 @@
     app.querySelectorAll('.node').forEach(b => b.onclick = () => choose(id, list.find(t => t.n === +b.dataset.n)));
   }
 
+  const EX = window.EXPLAIN({app, esc});
+  function explain(id, t, back) { EX.render(id, t, me.grade, t.n - 1, back, () => start(id, t, 'train', back)); }
   function choose(id, t) {
     const d = document.createElement('div'); d.className = 'sheet';
     d.innerHTML = `<div class="box"><h3>${esc(t.t)}</h3>
+      <button class="big" data-m="explain">🤖 Робот түсіндіреді <small>ереже және мысалдар</small></button>
       <button class="big" data-m="train">🎮 Жаттығу <small>8 тапсырма, қателессең қайта көресің</small></button>
       <button class="big gold" data-m="test">📝 Сынақ <small>10 сұрақ, әрқайсысына бір мүмкіндік</small></button>
       <button class="link">Жабу</button></div>`;
     document.body.append(d);
-    d.onclick = e => { const b = e.target.closest('button'); if (e.target === d || (b && b.className === 'link')) d.remove(); else if (b) { d.remove(); start(id, t, b.dataset.m); } };
+    d.onclick = e => { const b = e.target.closest('button'); if (e.target === d || (b && b.className === 'link')) d.remove(); else if (b) { d.remove(); b.dataset.m === 'explain' ? explain(id, t, () => showIsland(id)) : start(id, t, b.dataset.m); } };
   }
 
   // ---------- «Бүгін мен не үйрендім?» ----------
@@ -224,12 +227,13 @@
   }
   function lesson(id, t) {
     run = null; window.scrollTo(0, 0);
-    app.innerHTML = `<div class="play"><div class="card end"><div class="hero">💡</div><h3>${esc(t.t)}</h3><p>Үш қадаммен бекітіп ал:</p>
+    app.innerHTML = `<div class="play"><div class="card end"><div class="hero">💡</div><h3>${esc(t.t)}</h3><p>Алдымен тыңда, сосын бекітіп ал:</p>
+      <button class="big" data-m="explain">🤖 Робот түсіндіреді <small>ереже және мысалдар</small></button>
       <button class="big" data-m="game">1. 🎈 Ойын <small>дұрыс шарды жар, 6 сұрақ</small></button>
       <button class="big" data-m="train">2. 🎮 Жаттығу <small>8 тапсырма</small></button>
       <button class="big gold" data-m="quiz">3. 📝 Тест <small>5 сұрақ</small></button>
       <button class="link" id="out">Басқа тақырып</button></div></div>`;
-    app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(id, t, b.dataset.m, () => lesson(id, t)));
+    app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => b.dataset.m === 'explain' ? explain(id, t, () => lesson(id, t)) : start(id, t, b.dataset.m, () => lesson(id, t)));
     $('#out').onclick = showToday;
   }
 
@@ -264,29 +268,51 @@
   function question() {
     const r = run, q = r.list[r.i]; let first = true, locked = false;
     const soft = r.mode !== 'test' && r.mode !== 'quiz';   // қате болса қайта таңдауға болады
+    const ansNum = String(q.o[q.a]).replace(/<[^>]*>/g, '').replace(/\s/g, '');
+    const typed = r.mode === 'train' && r.id === 'math' && /^\d{1,7}$/.test(ansNum);   // математикада санды өзі теру
     app.innerHTML = `<div class="play"><div class="ptop"><button class="back" aria-label="Шығу">✕</button><div class="bar"><i style="width:${r.i * 100 / r.list.length}%"></i></div><span>${r.i + 1}/${r.list.length}</span></div>
-      <div class="card"><h3>${esc(cap(q.q))}</h3><div class="vis">${q.v || ''}</div><div class="opts ${r.mode === 'game' ? 'balloons' : ''}">${q.o.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+      <div class="card"><h3>${esc(cap(q.q))}</h3><div class="vis">${q.v || ''}</div>${typed
+        ? '<form class="typed" autocomplete="off"><input class="num" name="n" inputmode="numeric" maxlength="7" aria-label="Жауап" placeholder="?"><button class="big">Тексеру ✓</button></form>'
+        : `<div class="opts ${r.mode === 'game' ? 'balloons' : ''}">${q.o.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`}
       <p class="say" role="status"></p><button class="big next" hidden>Келесі →</button></div></div>`;
     app.querySelector('.ptop .back').onclick = () => { if (confirm('Тапсырмадан шығасың ба? Нәтиже сақталмайды.')) { const back = r.back; run = null; back(); } };
     const say = app.querySelector('.say'), next = app.querySelector('.next');
-    app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    function judge(ok, mark) {
       if (locked) return;
-      const ok = +b.dataset.i === q.a;
       if (soft) sound(ok ? 'ok' : 'no');
-      if (ok) { locked = true; b.classList.add('ok'); if (first) r.ok++; say.textContent = '🌟 ' + PRAISE[r.i % PRAISE.length]; next.hidden = false; }
-      else if (soft) { first = false; b.classList.add('no'); b.disabled = true; say.textContent = '💪 ' + TRY[r.i % TRY.length] + (q.hint ? ' Кеңес: ' + q.hint : ''); }
-      else { locked = true; b.classList.add('pick'); r.missed.push(q); say.textContent = 'Жауабың қабылданды'; next.hidden = false; }
-      if (!soft && ok) { b.classList.remove('ok'); b.classList.add('pick'); say.textContent = 'Жауабың қабылданды'; }
-    });
+      if (ok) { locked = true; if (mark) mark.classList.add('ok'); if (first) r.ok++; say.textContent = '🌟 ' + PRAISE[r.i % PRAISE.length]; next.hidden = false; }
+      else if (soft) { first = false; if (mark) { mark.classList.add('no'); mark.disabled = true; } say.textContent = '💪 ' + TRY[r.i % TRY.length] + (q.hint ? ' Кеңес: ' + q.hint : ''); if (!r.slips) r.slips = []; if (!r.slips.includes(q)) r.slips.push(q); }
+      else { locked = true; if (mark) mark.classList.add('pick'); r.missed.push(q); say.textContent = 'Жауабың қабылданды'; next.hidden = false; }
+      if (!soft && ok) { if (mark) { mark.classList.remove('ok'); mark.classList.add('pick'); } say.textContent = 'Жауабың қабылданды'; }
+    }
+    if (typed) {
+      if (localStorage.getItem('bilim_test')) window.__ans = ansNum;   // тек автоматты тексеру үшін
+      const f = app.querySelector('.typed'); f.n.focus();
+      f.onsubmit = e => {
+        e.preventDefault(); if (locked) return;
+        const v = f.n.value.replace(/\s/g, ''); if (!v) return;
+        const ok = v === ansNum; judge(ok, null);
+        if (ok) { f.n.disabled = true; f.querySelector('button').disabled = true; } else { f.n.select(); }
+      };
+    } else app.querySelectorAll('.opt').forEach(b => b.onclick = () => judge(+b.dataset.i === q.a, b));
     next.onclick = () => { if (++r.i < r.list.length) question(); else finish(); };
   }
+  const selfGet = (id, n) => { const v = localStorage.getItem('bilim_self_' + id + '_' + n); return v === null ? -1 : +v; };
+  const SELF = ['😕 Білмеймін', '🙂 Білемін', '😃 Түсінемін', '🤝 Көмектесе аламын', '🎓 Үйрете аламын'];
   async function finish() {
-    const r = run; app.innerHTML = '<p class="wait">Нәтиже сақталуда…</p>';
+    const r = run;
+    if (r.local) {   // қателерді қайталау: нәтиже сақталмайды
+      app.innerHTML = `<div class="play"><div class="card end"><div class="hero">${r.ok === r.list.length ? '🎉' : '💪'}</div><h2>Қателермен жұмыс аяқталды</h2><p>Бірден дұрыс шешілді: <b>${r.ok}</b> / ${r.list.length}</p><button class="big" id="out">Артқа қайту</button></div></div>`;
+      $('#out').onclick = () => { run = null; r.back(); };
+      return;
+    }
+    app.innerHTML = '<p class="wait">Нәтиже сақталуда…</p>';
     let j = null, err = '';
     try { j = await api('result', {subject: r.id, topic: r.t.n, mode: r.mode, correct: r.ok, total: r.list.length}); me = j.me; }
     catch (e) { err = e.message; if (!token) return; }
     header(); if (j && j.stars) sound('win');
     const p = Math.round(r.ok * 100 / r.list.length);
+    const redo = [...new Set([...(r.missed || []), ...(r.slips || [])])];
     app.innerHTML = `<div class="play"><div class="card end">
       <div class="hero">${p >= 80 ? '🎉' : p >= 50 ? '👏' : '💪'}</div>
       <h2>${p >= 80 ? 'Керемет!' : p >= 50 ? 'Жарайсың!' : 'Тағы бір рет байқап көр!'}</h2>
@@ -294,7 +320,11 @@
       ${j ? `<p class="won">+${j.stars + j.mission} ⭐${j.mission ? ' <small>күннің миссиясы орындалды!</small>' : ''}</p>${j.newBadges.map(c => `<p class="badge-new">${BADGES[c][0]} Жаңа марапат: ${BADGES[c][1]}</p>`).join('')}`
         : `<p class="err">${esc(err)}</p><button class="big gold" id="retry">Қайта сақтау</button>`}
       ${r.missed.length ? `<details open><summary>Қатемен жұмыс (${r.missed.length})</summary>${r.missed.map(q => `<div class="miss"><b>${esc(cap(q.q))}</b><div class="vis">${q.v || ''}</div><div>Дұрыс жауабы: <span class="ans">${q.o[q.a]}</span></div></div>`).join('')}</details>` : ''}
+      ${redo.length ? '<button class="big gold" id="redo">🔁 Тек қателерді қайталау</button>' : ''}
+      ${r.t && r.t.n && r.id !== 'daily' && SUBJ.includes(r.id) ? `<div class="self"><b>Өзіңді бағала:</b><div>${SELF.map((s, i) => `<button data-s="${i}" class="${selfGet(r.id, r.t.n) === i ? 'on' : ''}">${s}</button>`).join('')}</div></div>` : ''}
       <button class="big" id="again">Тағы ойнау</button><button class="link" id="out">Артқа қайту</button></div></div>`;
+    if ($('#redo')) $('#redo').onclick = () => { run = {id: r.id, t: r.t, mode: 'train', list: redo.slice(), i: 0, ok: 0, missed: [], back: r.back, local: true}; question(); };
+    app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { localStorage.setItem('bilim_self_' + r.id + '_' + r.t.n, b.dataset.s); app.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); sound('ok'); });
     $('#again').onclick = () => r.again ? r.again() : r.id === 'daily' ? startDaily() : start(r.id, r.t, r.mode, r.back);
     $('#out').onclick = () => { run = null; r.back(); };
     if ($('#retry')) $('#retry').onclick = finish;
