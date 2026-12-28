@@ -508,3 +508,15 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 .dot b{display:block;font-size:.9rem}.dot i{font-style:normal;font-size:.8rem;opacity:.8}
 .dot.g{background:#bff0cc}.dot.y{background:#ffe8a3}.dot.r{background:#ffc2bd}
 .cweak button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:0;border-radius:12px;background:#fff;font:inherit;font-weight:800;color:#1c2a55;cursor:pointer}
+
+/* Сертификат: Canva рамкасы */
+.cert{max-width:900px}
+.cert-in{container-type:inline-size;aspect-ratio:3/2;padding:0;border:0;border-radius:6px;background:#fffbea url(img/cert-bg.jpg) center/100% 100% no-repeat;box-shadow:0 10px 30px #0008}
+.cert-body{position:absolute;inset:14% 12% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a2a06}
+.cert-top{font-size:1.9cqw;letter-spacing:.1em;font-weight:800;color:#7a5c0a}
+.cert h1{font-size:6.4cqw;margin:.6cqw 0;color:#b8860b;letter-spacing:.12em;text-shadow:0 .2cqw 0 #fff}
+.cert .cs{font-size:2cqw;margin:.4cqw 0;font-weight:700}.cert .cc{font-size:2.2cqw;margin:.2cqw 0;font-weight:800;color:#0f5a63}
+.cert h2{font-size:5.6cqw;margin:.4cqw 0;padding:0 3cqw;border-bottom:.35cqw solid #c9a227;color:#0f5a63;display:inline-block;max-width:100%}
+.cert h3{font-size:3.6cqw;margin:1cqw 0;color:#b8860b}
+.cert-code{font-size:1.4cqw;color:#6b5a21;margin-top:.8cqw}
+@media print{@page{size:A4 landscape;margin:0}.cert{max-width:none;margin:0}.cert-in{width:100vw;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}

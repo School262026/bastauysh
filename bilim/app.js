@@ -410,16 +410,15 @@
     const c = certData.quarters.find(x => x.q === q);
     if (!c || !c.level) { location.hash = '#certs'; return; }
     const ru = window.RU.on, url = 'bastauysh.pages.dev/bilim/verify.html';
-    app.innerHTML = `<div class="cert"><div class="cert-in">
-        <img class="cert-img" src="space.jpg" alt="">
+    app.innerHTML = `<div class="cert"><div class="cert-in"><div class="cert-body">
         <div class="cert-top">${ru ? 'МИР ЗНАНИЙ · Начальная школа Baiterek ST' : 'БІЛІМ ӘЛЕМІ · Baiterek ST бастауыш мектебі'}</div>
-        <h1>${ru ? 'СЕРТИФИКАТ' : 'СЕРТИФИКАТ'}</h1>
-        <p>${ru ? 'награждается' : 'марапатталады'}</p>
-        <h2 data-kk>${esc(certData.name)}</h2><p data-kk>${esc(certData.cls)} ${ru ? 'класс' : 'сынып'}</p>
-        <p>${ru ? `за ${c.q} четверть: собрано ⭐ ${c.stars}, освоено ${c.topics} тем` : `${c.q}-тоқсанда ⭐ ${c.stars} жинап, ${c.topics} тақырыпты меңгергені үшін`}</p>
+        <h1>СЕРТИФИКАТ</h1>
+        <p class="cs">${ru ? 'награждается' : 'марапатталады'}</p>
+        <h2 data-kk>${esc(certData.name)}</h2><p class="cc" data-kk>${esc(certData.cls)} ${ru ? 'класс' : 'сынып'}</p>
+        <p class="cs">${ru ? `за ${c.q} четверть: собрано ⭐ ${c.stars}, освоено ${c.topics} тем` : `${c.q}-тоқсанда ⭐ ${c.stars} жинап, ${c.topics} тақырыпты меңгергені үшін`}</p>
         <h3>${lvName(c.level)}</h3>
         <div class="cert-code">${ru ? 'Код' : 'Код'}: <b>${esc(c.code)}</b> · ${ru ? 'проверка' : 'тексеру'}: ${url}</div>
-      </div></div>
+      </div></div></div>
       <div class="noprint"><button class="big" id="pr">🖨️ ${ru ? 'Распечатать' : 'Басып шығару'}</button><a class="link" href="#certs" style="display:block;text-align:center;color:#fff;margin-top:8px">${ru ? '← Назад' : '← Артқа'}</a></div>`;
     $('#pr').onclick = () => window.print();
   }
