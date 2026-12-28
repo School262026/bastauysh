@@ -82,8 +82,8 @@
   // Оқушы ретінде көру (демо): нәтиже сақталмайды
   function demoPanel() {
     const box = document.createElement('div'); box.className = 'card noprint';
-    box.innerHTML = `<h3>👀 Оқушы ретінде көру</h3><p>Демо-режим: бала қалай көретінін өзіңіз көресіз. Нәтиже сақталмайды, нақты оқушылардың деректері көрінбейді.</p>
-      <select id="dg">${[1, 2, 3, 4].map(g => `<option value="${g}">${g}-сынып</option>`).join('')}</select> <select id="dl"><option value="kk">қазақша</option><option value="ru">орысша</option></select> <button class="link" id="dgo">Ашу</button>`;
+    box.innerHTML = `<h3>👀 Оқушы ретінде көру</h3><p>Демо-режим: бала қалай көретінін өзіңіз көресіз. Орыс сыныбын көру үшін тізімнен «орыс сыныбы» таңдаңыз. Нәтиже сақталмайды, нақты оқушылардың деректері көрінбейді.</p>
+      <select id="dg">${[1, 2, 3, 4].map(g => `<option value="${g}">${g}-сынып</option>`).join('')}</select> <select id="dl"><option value="kk">қазақ сыныбы (қазақша)</option><option value="ru">орыс сыныбы (русский)</option></select> <button class="link" id="dgo">Ашу</button>`;
     out.append(box);
     $('#dgo').onclick = guard(async () => {
       const w = window.open('', '_blank');   // батырма басылған сәтте ашылады (блокталмауы үшін)
