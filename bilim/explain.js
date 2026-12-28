@@ -118,7 +118,7 @@ window.EXPLAIN = function (ctx) {
 
   function render(id, t, grade, topicIdx, back, go, fresh) {
     stopVoice(); let ex0 = null;
-    const robot = `<div class="robotbox">${ROBOT}<div class="bubble" id="bub">${T('Сәлем! Мен Білімбот. Бүгін', 'Привет! Я Білімбот. Сегодня')} <b>«${esc(t.t)}»</b> ${T('тақырыбын бірге үйренеміз.', 'мы вместе изучим тему.')}</div></div>
+    const robot = `<div class="robotbox">${(topicIdx + (t.t || '').length) % 2 ? '<img class="robot girl" src="img/bot-girl.png" alt="">' : ROBOT}<div class="bubble" id="bub">${T('Сәлем! Мен Білімбот. Бүгін', 'Привет! Я Білімбот. Сегодня')} <b>«${esc(t.t)}»</b> ${T('тақырыбын бірге үйренеміз.', 'мы вместе изучим тему.')}</div></div>
       <button class="listen" id="xlisten" hidden>🔊 ${T('Білімбот түсіндіреді', 'Послушать объяснение')}</button>`;
     let body = '';
     if (id === 'math' || id === 'kaz') {

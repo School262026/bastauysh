@@ -490,3 +490,6 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 .opts .opt{font-size:1.15rem;line-height:1.25;overflow-wrap:anywhere;hyphens:auto;min-height:72px;text-align:left}
 .opts .opt b{display:block;text-align:center}
 @media(max-width:480px){.card:has(.opts) .opts{grid-template-columns:1fr}}
+
+.robot.girl{object-fit:contain}
+.explain .robot.girl{width:56px;height:96px}
