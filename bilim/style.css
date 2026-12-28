@@ -520,3 +520,6 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 .cert h3{font-size:3.6cqw;margin:1cqw 0;color:#b8860b}
 .cert-code{font-size:1.4cqw;color:#6b5a21;margin-top:.8cqw}
 @media print{@page{size:A4 landscape;margin:0}.cert{max-width:none;margin:0}.cert-in{width:100vw;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.cert .cfull{display:flex;align-items:flex-end;gap:1cqw;width:62%;margin:.8cqw 0 .2cqw;font-size:1.7cqw;font-weight:700;color:#6b5a21}
+.cert .cfull i{flex:1;border-bottom:.25cqw solid #8a6d12;height:2.6cqw}

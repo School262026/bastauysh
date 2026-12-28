@@ -415,6 +415,7 @@
         <h1>СЕРТИФИКАТ</h1>
         <p class="cs">${ru ? 'награждается' : 'марапатталады'}</p>
         <h2 data-kk>${esc(certData.name)}</h2><p class="cc" data-kk>${esc(certData.cls)} ${ru ? 'класс' : 'сынып'}</p>
+        <p class="cfull">${ru ? 'Фамилия, имя:' : 'Аты-жөні:'} <i></i></p>
         <p class="cs">${ru ? `за ${c.q} четверть: собрано ⭐ ${c.stars}, освоено ${c.topics} тем` : `${c.q}-тоқсанда ⭐ ${c.stars} жинап, ${c.topics} тақырыпты меңгергені үшін`}</p>
         <h3>${lvName(c.level)}</h3>
         <div class="cert-code">${ru ? 'Код' : 'Код'}: <b>${esc(c.code)}</b> · ${ru ? 'проверка' : 'тексеру'}: ${url}</div>
