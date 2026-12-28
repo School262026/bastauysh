@@ -791,7 +791,7 @@
     var chips = function(arr, bg, fg){ return arr.length ? arr.slice(0, 6).map(function(x){ return '<span class="inline-block rounded-full px-3 py-1 text-sm font-semibold mr-1.5 mb-1.5" style="background:' + bg + ';color:' + fg + '">' + esc(x) + '</span>'; }).join('') : '<span class="text-charcoal/50">—</span>'; };
     var tile = function(icon, big, label, tab){ return '<button type="button" onclick="uiMcTab(\'' + tab + '\')" class="text-left rounded-2xl border border-emerald-900/10 p-4 hover:bg-emerald-50"><div class="text-2xl">' + icon + '</div><div class="text-2xl font-extrabold text-emerald-950">' + big + '</div><div class="text-sm text-charcoal/65">' + esc(label) + '</div></button>'; };
     var prizes = d.olymp ? d.olymp.results.filter(function(r){ return r.place >= 1 && r.place <= 3; }).length : 0;
-    var h = '<div class="rounded-2xl bg-emerald-900 text-white p-5 mb-5"><div class="text-sm opacity-80">' + esc(T.hi) + '!</div><div class="text-2xl font-extrabold">' + esc(d.child.name) + '</div>' +
+    var h = '<div class="rounded-2xl bg-emerald-900 text-white p-5 mb-5"><div class="text-sm opacity-80">' + esc(T.hi) + '!</div><div class="text-2xl font-extrabold notranslate" translate="no">' + esc(d.child.name) + '</div>' +
       '<div class="text-sm opacity-80 mt-1">' + esc(d.cls) + (c ? ' · ' + esc(C.periodName(c.period, lang)) : '') + '</div>' + (ok && A.overall ? '<div class="mt-3 inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-bold">' + esc(T.lvl) + ': ' + esc(LV[A.overall]) + '</div>' : '') + '</div>';
     if (!ok) return h + '<p class="rounded-2xl bg-gold-50 border border-gold-100 p-4">' + esc(T.none) + '</p>';
     var dom = C.domains(c.agg), ser = C.series(cards), prev = C.prevOf(ser, c.period);
@@ -893,12 +893,12 @@
     if ((MC.tab === 'home' || MC.tab === 'fb' || MC.tab === 'card' || MC.tab === 'grades') && d && !d.child) MC.tab = 'hw';
     if (MC.tab === 'ol' && d && !d.olymp) MC.tab = d.child ? 'fb' : 'hw';
     var h = '<div class="flex flex-wrap items-center justify-center gap-2 mb-5">' + MC.codes.map(function(c, i){
-      return '<button type="button" class="chip' + (i === MC.cur ? ' active' : '') + '" onclick="uiMcPick(' + i + ')">' + (c.child ? '👧 ' + esc(c.cls) + ' · ' + esc(c.child) : '🏫 ' + esc(c.cls)) + '</button>';
+      return '<button type="button" class="chip' + (i === MC.cur ? ' active' : '') + '" onclick="uiMcPick(' + i + ')">' + (c.child ? '👧 ' + esc(c.cls) + ' · <span translate="no" class="notranslate">' + esc(c.child) + '</span>' : '🏫 ' + esc(c.cls)) + '</button>';
     }).join('') + '<button type="button" class="chip" onclick="uiMcAdd()">' + esc(t('mc_add')) + '</button></div>';
     if (MC.adding) h += '<div class="bg-white rounded-2xl border border-emerald-900/10 p-4 mb-5">' + form + err + '</div>';
     else h += err;
     h += '<div class="bg-white rounded-3xl border border-emerald-900/10 shadow-card p-5 sm:p-8">' +
-      '<div class="flex flex-wrap items-start justify-between gap-3 mb-5"><div><div class="text-2xl font-extrabold text-emerald-950">' + esc(cur.cls) + (cur.child ? ' · ' + esc(cur.child) : '') + '</div>' +
+      '<div class="flex flex-wrap items-start justify-between gap-3 mb-5"><div><div class="text-2xl font-extrabold text-emerald-950">' + esc(cur.cls) + (cur.child ? ' · <span translate="no" class="notranslate">' + esc(cur.child) + '</span>' : '') + '</div>' +
       (d && d.teachers && d.teachers.length ? '<div class="text-sm text-charcoal/70">' + esc(t('mc_teacher')) + ': <b>' + esc(d.teachers.join(', ')) + '</b></div>' : '') + '</div>' +
       '<button type="button" class="text-xs font-bold text-charcoal/50 underline" onclick="uiMcRemove()">' + esc(t('mc_remove')) + '</button></div>' +
       '<div class="flex flex-wrap gap-2 mb-6">' + (d && d.child ? [['home', '🏠 ', 'home_tab'], ['fb', '📝 ', 'fb_tab'], ['card', '📊 ', 'card_tab'], ['grades', '📘 ', 'grades_tab']].concat(d.olymp ? [['ol', '🏆 ', 'ol_tab']] : []) : []).concat([['hw', '📚 ', 'mc_tab_hw'], ['news', '📸 ', 'mc_tab_news'], ['qa', '💬 ', 'mc_tab_qa'], ['reg', '🔔 ', 'reg_tab']]).map(function(x){
@@ -930,7 +930,7 @@
     if (!ov) { ov = document.createElement('div'); ov.id = 'regPop'; ov.className = 'fixed inset-0 z-[70] bg-black/50 flex items-start sm:items-center justify-center p-3 overflow-y-auto'; document.body.appendChild(ov); document.body.style.overflow = 'hidden'; }
     ov.innerHTML = '<div class="bg-white rounded-3xl shadow-card w-full max-w-lg p-4 sm:p-6 my-4" role="dialog" aria-modal="true">' +
       '<div class="text-xl font-extrabold text-emerald-950">👋 ' + esc(t('reg_pop_title')) + '</div>' +
-      '<p class="mt-2 text-sm text-charcoal/75">' + esc(t('reg_pop_desc').replace('{child}', d.child.name).replace('{cls}', d.cls)) + '</p>' +
+      '<p class="mt-2 text-sm text-charcoal/75">' + esc(t('reg_pop_desc').replace('{child}', '\u0001' + d.child.name + '\u0002').replace('{cls}', d.cls)).replace('\u0001', '<span translate="no" class="notranslate">').replace('\u0002', '</span>') + '</p>' +
       mcReg(d, true) +
       '<div class="mt-3 text-center"><button type="button" onclick="uiRegLater()" class="text-sm font-bold text-charcoal/55 underline">' + esc(t('reg_later')) + '</button></div></div>';
   }
