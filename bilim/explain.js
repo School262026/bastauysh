@@ -113,6 +113,7 @@ window.EXPLAIN = function (ctx) {
     <g class="eyes"><ellipse cx="46" cy="55" rx="7" ry="9" fill="#5ad1ff"/><ellipse cx="74" cy="55" rx="7" ry="9" fill="#5ad1ff"/></g>
     <ellipse class="mouth" cx="60" cy="70" rx="9" ry="3" fill="#5ad1ff"/>
     <circle cx="28" cy="70" r="5" fill="#ffb3c6" opacity=".8"/><circle cx="92" cy="70" r="5" fill="#ffb3c6" opacity=".8"/></svg>`;
+  const SPOKEN = ['nat'];   // дыбысы жазылған пәндер (rb-<пән>-<сынып>-<№>.mp3)
   let voice = null;
   const stopVoice = () => { if (voice) { voice.pause(); voice = null; } const r = app.querySelector('.robot'); if (r) r.classList.remove('talk'); };
 
@@ -138,7 +139,7 @@ window.EXPLAIN = function (ctx) {
       if (id === 'math') body += `<a class="steplink" href="#steps">🧮 ${T('Мәтінді есепті қадамдап шығару', 'Решать текстовую задачу по шагам')}</a>`;
     } else {
       const bank = window.BANK && window.BANK[ru() ? 'ru' : 'kk'][id] && window.BANK[ru() ? 'ru' : 'kk'][id][grade] && window.BANK[ru() ? 'ru' : 'kk'][id][grade][topicIdx];
-      const facts = bank ? shuffle(bank.slice(1)).slice(0, 6).map(x => x.split('|')) : [];
+      const facts = bank ? bank.slice(1, 6).map(x => x.split('|')) : [];
       body += `<section class="rule"><b>📘 ${T('Есіңде сақта', 'Запомни')}</b></section>` + facts.map(f => `<section class="example"><p class="exq">${esc(f[0])}</p><p class="exa">✅ <b>${esc(f[1])}</b></p></section>`).join('');
     }
     app.innerHTML = `<div class="title" style="--c:#2f6fd0"><a class="back" id="xb" href="#">←</a><h2>🤖 ${T('Робот түсіндіреді', 'Робот объясняет')}</h2></div><div class="play explain">${robot}${body}
@@ -149,8 +150,8 @@ window.EXPLAIN = function (ctx) {
     app.querySelector('#xb').onclick = e => { e.preventDefault(); stopVoice(); back(); };
     // Дыбыс: алдын ала жазылған (Soniox). Файл жоқ тақырыпта батырма көрінбейді. Бет ашылысымен жүктеліп, дайын болғанда өзі басталады.
     const playClip = (name, after) => { const c = new Audio('audio/' + name + '.mp3'); stopVoice(); voice = c; c.onplay = () => rb.classList.add('talk'); c.onended = () => { rb.classList.remove('talk'); if (after) after(); }; c.play().catch(() => rb.classList.remove('talk')); };
-    if (id === 'math' && grade <= 2 && !fresh) {
-      const btn = app.querySelector('#xlisten'), label = btn.textContent, a = new Audio(`audio/rb-m-${grade}-${t.n}${ru() ? '-ru' : ''}.mp3`); let started = false;
+    if (((id === 'math' && grade <= 2) || SPOKEN.includes(id)) && !fresh) {
+      const btn = app.querySelector('#xlisten'), label = btn.textContent, a = new Audio(`audio/rb-${id === 'math' ? 'm' : id}-${grade}-${t.n}${ru() ? '-ru' : ''}.mp3`); let started = false;
       a.preload = 'auto'; btn.hidden = false; btn.disabled = true; btn.textContent = '⏳ ' + T('Білімбот дайындалып жатыр…', 'Білімбот готовится…');
       a.onerror = () => { btn.hidden = true; };
       a.oncanplay = () => { btn.disabled = false; btn.textContent = label; if (!started) { started = true; voice = a; a.play().catch(() => {}); } };
