@@ -493,3 +493,18 @@ body:has(#top:not([hidden])) .node:not(.done) .dot{background:#fff}
 
 .robot.girl{object-fit:contain}
 .explain .robot.girl{width:56px;height:96px}
+
+.homebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.homebtns a{display:block;text-align:center;padding:14px 10px;border-radius:18px;background:linear-gradient(180deg,#ffd34d,#ff9f1a);color:#3a2500;font-weight:900;text-decoration:none;box-shadow:0 5px 0 #c77700}
+.plan{display:flex;gap:12px;align-items:center;margin:10px 0}.pbot{font-size:2.6rem;flex:0 0 auto}
+.pbub{background:#fff;border-radius:18px;padding:12px 16px;font-weight:800;color:#1c2a55;box-shadow:0 4px 14px #0004}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0}
+.subs button{text-align:left;background:#fff;border:3px solid transparent;border-radius:16px;padding:10px 12px;font:inherit;color:#1c2a55;cursor:pointer}
+.subs button.on{border-color:#ffb62e}.subs .bar{margin:6px 0}.subs span{font-weight:800;opacity:.7}
+.cdetail,.cweak{background:#ffffff1a;border-radius:18px;padding:12px;margin:10px 0;color:#fff}
+.cdetail h3,.cweak h3{margin:0 0 6px}.cdetail h4{margin:10px 0 4px;opacity:.85}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.dot{border:0;border-radius:12px;padding:8px 10px;text-align:left;font:inherit;cursor:pointer;color:#1c2a55;background:#e7ebf5}
+.dot b{display:block;font-size:.9rem}.dot i{font-style:normal;font-size:.8rem;opacity:.8}
+.dot.g{background:#bff0cc}.dot.y{background:#ffe8a3}.dot.r{background:#ffc2bd}
+.cweak button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:0;border-radius:12px;background:#fff;font:inherit;font-weight:800;color:#1c2a55;cursor:pointer}

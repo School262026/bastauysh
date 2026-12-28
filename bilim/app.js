@@ -145,6 +145,7 @@
     const left = Math.max(0, 3 - me.today);
     app.innerHTML = `<div class="mission ${left ? '' : 'done'}">${left ? `🎯 Күннің миссиясы: тағы <b>${left}</b> тапсырма орында — <b>+20 ⭐</b>` : '🎉 Бүгінгі миссия орындалды! Жарайсың!'}<div class="bar"><i style="width:${Math.min(3, me.today) * 100 / 3}%"></i></div></div>
       ${teacherBar()}
+      <div class="homebtns"><a href="#plan">📅 Менің бүгінгі оқу күнім</a><a href="#card">🗺️ Менің даму картам</a></div>
       <a class="storyban" href="#stories"><div><small>ЖАҢА · ТЕГІН</small><b>Ойын-ертегілер</b><span>Көр, дикторды тыңда, сұрақтарға жауап бер: жол ережесі, Наурыз, табиғат, қауіпсіздік.</span><em>Ойнау →</em></div><div class="stems">🚦 🌷 🐦 🏠 🤝 💧</div></a>
       <div class="space"><div class="sky"><img src="space.jpg" alt="Ғарыш: білім планеталары" width="977" height="548">
         <a class="spot rocket shop" href="#shop" style="--x:412;--y:400"><span>🛍️ Сиқырлы дүкен</span></a>
@@ -235,6 +236,46 @@
     app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { pick.id = b.dataset.id; showToday(); });
     app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { pick.q = +b.dataset.q; showToday(); });
     app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => lesson(pick.id, topics(pick.id).find(t => t.n === +b.dataset.n)));
+  }
+
+  // ---------- «Менің бүгінгі оқу күнім»: 3–4 қысқа қадамнан тұратын жеке жоспар ----------
+  function showPlan() {
+    const q = quarterNow(), day = Math.floor(Date.now() / 864e5), rot = ['nat', 'lit', 'inf', 'mus', 'art', 'pe'].filter(id => topics(id).length);
+    const nextOf = id => { const l = topics(id), cur = l.filter(t => t.q <= q), u = (cur.length ? cur : l).find(t => best(id, t.n) < 0); return u && {id, t: u}; };
+    const steps = todayTopics().slice(0, 2);
+    ['math', 'kaz'].forEach(id => { if (steps.length < 3 && !steps.some(x => x.id === id)) { const x = nextOf(id); if (x) steps.push(x); } });
+    for (let k = 0; steps.length < 4 && k < rot.length; k++) { const x = nextOf(rot[(day + k) % rot.length]); if (x && !steps.some(y => y.id === x.id)) steps.push(x); }
+    const fin = steps.filter(x => best(x.id, x.t.n) >= 0).length, I = id => ISLANDS.find(s => s.id === id) || {icon: '📘', name: id};
+    app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>📅 Менің бүгінгі оқу күнім</h2><span>${me.grade}-сынып</span></div>
+      <div class="plan"><div class="pbot">🤖</div><div class="pbub">${fin >= steps.length && steps.length ? 'Керемет! Бүгінгі жоспар толық орындалды. Енді ертегі тыңдап демал.' : 'Сәлем! Бүгін қысқа жоспар жасадым. Қадамдарды ретімен орында, әр қадам бірнеше минут қана алады.'}</div></div>
+      <div class="bar" title="Жоспар"><i style="width:${steps.length ? fin * 100 / steps.length : 0}%"></i></div>
+      <div class="list">${steps.map((x, i) => `<button data-p="${i}"><b>${best(x.id, x.t.n) >= 0 ? '✅' : i + 1 + '.'} ${I(x.id).icon} ${esc(x.t.t)}</b><span>${I(x.id).name}</span></button>`).join('') || '<p class="hint">Жоспар үшін тақырып табылмады.</p>'}</div>
+      <a class="storyban" href="#stories"><div><b>🌙 Соңында: ертегі</b><span>Бір ертегіні тыңдап, сұрақтарға жауап бер.</span></div></a>`;
+    app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const x = steps[+b.dataset.p]; lesson(x.id, x.t); });
+  }
+
+  // ---------- Даму картасы: пән → тоқсан → тақырып бойынша меңгеру ----------
+  let cardSub = null;
+  function showCard() {
+    const subs = ISLANDS.filter(x => SUBJ.includes(x.id) && vis(x) && topics(x.id).length);
+    const lvl = p => p < 0 ? 'n' : p >= 80 ? 'g' : p >= 50 ? 'y' : 'r';
+    const info = x => { const l = topics(x.id), m = l.filter(t => best(x.id, t.n) >= 80).length; return {l, m, pct: l.length ? Math.round(m * 100 / l.length) : 0}; };
+    const weak = [];
+    subs.forEach(x => topics(x.id).forEach(t => { const p = best(x.id, t.n); if (p >= 0 && p < 80) weak.push({id: x.id, t, p}); }));
+    weak.sort((a, b) => a.p - b.p);
+    let detail = '';
+    if (cardSub) {
+      const x = subs.find(s => s.id === cardSub);
+      if (x) detail = `<h3>${x.icon} ${x.name}</h3>` + [1, 2, 3, 4].map(q => { const l = topics(x.id).filter(t => t.q === q); return l.length ? `<h4>${q}-тоқсан</h4><div class="dots">${l.map(t => { const p = best(x.id, t.n); return `<button class="dot ${lvl(p)}" data-s="${x.id}" data-n="${t.n}" title="${esc(t.t)}"><b>${esc(t.t)}</b><i>${p < 0 ? 'әлі басталмады' : p + '%'}</i></button>`; }).join('')}</div>` : ''; }).join('');
+    }
+    app.innerHTML = `<div class="title"><a class="back" href="#map">←</a><h2>🗺️ Менің даму картам</h2><span>${me.grade}-сынып</span></div>
+      <p class="hint">Әр пән бойынша тақырыптарды қаншалықты меңгергенің. 🟢 жақсы (80%+) · 🟡 орташа · 🔴 қайталау керек · ⚪ әлі басталмады</p>
+      <div class="subs">${subs.map(x => { const i = info(x); return `<button data-sub="${x.id}" class="${x.id === cardSub ? 'on' : ''}"><b>${x.icon} ${x.name}</b><div class="bar"><i style="width:${i.pct}%"></i></div><span>${i.m} / ${i.l.length}</span></button>`; }).join('')}</div>
+      ${detail ? `<section class="cdetail">${detail}</section>` : ''}
+      ${weak.length ? `<section class="cweak"><h3>🔁 Қайталау керек</h3>${weak.slice(0, 5).map((w, i) => `<button data-w="${i}">${(ISLANDS.find(s => s.id === w.id) || {}).icon} ${esc(w.t.t)} <small>${w.p}%</small></button>`).join('')}</section>` : '<p class="hint">Әзірше қайталауға тақырып жоқ. Жарайсың!</p>'}`;
+    app.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { cardSub = cardSub === b.dataset.sub ? null : b.dataset.sub; showCard(); });
+    app.querySelectorAll('.dot').forEach(b => b.onclick = () => lesson(b.dataset.s, topics(b.dataset.s).find(t => t.n === +b.dataset.n)));
+    app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = weak[+b.dataset.w]; lesson(w.id, w.t); });
   }
   function lesson(id, t) {
     run = null; window.scrollTo(0, 0);
@@ -420,7 +461,7 @@
       done: o => { run = {...o, t: {n: o.topic}, list: Array(o.total), missed: []}; finish(); }});
     st = st || window.STORIES({app, esc, me: () => me, play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); }});
     if (st) st.stop();
-    const own = {stories: st.list, steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing, read: mods2.read, speak: mods2.speak, mem: mods2.mem, shop: mods2.shop, comp: mods2.comp};
+    const own = {stories: st.list, steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing, read: mods2.read, speak: mods2.speak, mem: mods2.mem, shop: mods2.shop, comp: mods2.comp, plan: showPlan, card: showCard};
     if (/^story-[a-z]+$/.test(h)) st.open(h.slice(6)); else if (Object.hasOwn(own, h)) own[h](); else if (SUBJ.includes(h)) showIsland(h); else if (h === 'me') showMe(); else if (h === 'certs') showCerts(); else if (/^cert-[1-4]$/.test(h)) printCert(+h.slice(5)); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
   }
   window.addEventListener('hashchange', route);
