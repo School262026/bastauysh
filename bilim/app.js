@@ -29,7 +29,7 @@
   const PRAISE = ['Жарайсың!', 'Керемет!', 'Тамаша!', 'Дәл таптың!'], TRY = ['Тағы бір рет байқап көр!', 'Сенің қолыңнан келеді!', 'Асықпай ойлан, тағы көр!'];
   const SUBJ = ['math', 'kaz', 'nat', 'lit', 'rus', 'inf', 'mus', 'art', 'pe'];
   const vis = x => !(x.id === 'rus' && me.lang === 'ru');   // орыс тілі тек қазақ сыныптарына   // тоқсандық тақырыптары бар пәндер
-  let mods = null, mods2 = null, st = null;
+  let mods = null, mods2 = null, st = null, ms = null;
   // Демо-режим (мұғалім): таңбалауыш тек осы бетте сақталады, оқушының өз кіруіне тимейді
   const dq = new URLSearchParams(location.search).get('demo');
   if (dq) { sessionStorage.setItem('bilim_dt', dq); history.replaceState(null, '', location.pathname + '#map'); }
@@ -145,7 +145,7 @@
     const left = Math.max(0, 3 - me.today);
     app.innerHTML = `<div class="mission ${left ? '' : 'done'}">${left ? `🎯 Күннің миссиясы: тағы <b>${left}</b> тапсырма орында — <b>+20 ⭐</b>` : '🎉 Бүгінгі миссия орындалды! Жарайсың!'}<div class="bar"><i style="width:${Math.min(3, me.today) * 100 / 3}%"></i></div></div>
       ${teacherBar()}
-      <div class="homebtns"><a href="#plan">📅 Менің бүгінгі оқу күнім</a><a href="#card">🗺️ Менің даму картам</a></div>
+      <div class="homebtns"><a href="#plan">📅 Менің бүгінгі оқу күнім</a><a href="#card">🗺️ Менің даму картам</a><a href="#master" class="mbtn">🏆 Білім шебері</a></div>
       <a class="storyban" href="#stories"><div><small>ЖАҢА · ТЕГІН</small><b>Ойын-ертегілер</b><span>Көр, дикторды тыңда, сұрақтарға жауап бер: жол ережесі, Наурыз, табиғат, қауіпсіздік.</span><em>Ойнау →</em></div><div class="stems">🚦 🌷 🐦 🏠 🤝 💧</div></a>
       <div class="space"><div class="sky"><img src="space.jpg" alt="Ғарыш: білім планеталары" width="977" height="548">
         <a class="spot rocket shop" href="#shop" style="--x:412;--y:400"><span>🛍️ Сиқырлы дүкен</span></a>
@@ -459,9 +459,11 @@
       save: async (a, body) => { me = (await api(a, body)).me; header(); },
       play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); },
       done: o => { run = {...o, t: {n: o.topic}, list: Array(o.total), missed: []}; finish(); }});
+    ms = ms || window.MASTER({app, esc, title: mods.title, sound, me: () => me, quarter: quarterNow, subjects: () => SUBJ.filter(id => vis({id})), topics, island: id => ISLANDS.find(x => x.id === id)});
     st = st || window.STORIES({app, esc, me: () => me, play: o => { run = {...o, t: {n: o.topic}, i: 0, ok: 0, missed: []}; question(); }});
     if (st) st.stop();
-    const own = {stories: st.list, steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing, read: mods2.read, speak: mods2.speak, mem: mods2.mem, shop: mods2.shop, comp: mods2.comp, plan: showPlan, card: showCard};
+    ms.stop();
+    const own = {stories: st.list, steps: mods.steps, poem: mods.poem, eng: mods.english, write: mods.writing, read: mods2.read, speak: mods2.speak, mem: mods2.mem, shop: mods2.shop, comp: mods2.comp, plan: showPlan, card: showCard, master: ms.home};
     if (/^story-[a-z]+$/.test(h)) st.open(h.slice(6)); else if (Object.hasOwn(own, h)) own[h](); else if (SUBJ.includes(h)) showIsland(h); else if (h === 'me') showMe(); else if (h === 'certs') showCerts(); else if (/^cert-[1-4]$/.test(h)) printCert(+h.slice(5)); else if (h === 'today') showToday(); else if (h === 'daily') startDaily(); else { quarter = 0; showMap(); }
   }
   window.addEventListener('hashchange', route);
