@@ -113,7 +113,7 @@ window.EXPLAIN = function (ctx) {
     <g class="eyes"><ellipse cx="46" cy="55" rx="7" ry="9" fill="#5ad1ff"/><ellipse cx="74" cy="55" rx="7" ry="9" fill="#5ad1ff"/></g>
     <ellipse class="mouth" cx="60" cy="70" rx="9" ry="3" fill="#5ad1ff"/>
     <circle cx="28" cy="70" r="5" fill="#ffb3c6" opacity=".8"/><circle cx="92" cy="70" r="5" fill="#ffb3c6" opacity=".8"/></svg>`;
-  const SPOKEN = ['nat', 'lit'];   // дыбысы жазылған пәндер (rb-<пән>-<сынып>-<№>.mp3)
+  const SPOKEN = ['nat', 'lit', 'inf', 'mus', 'art', 'pe', 'rus'];   // дыбысы жазылған пәндер (rb-<пән>-<сынып>-<№>.mp3)
   let voice = null;
   const stopVoice = () => { if (voice) { voice.pause(); voice = null; } const r = app.querySelector('.robot'); if (r) r.classList.remove('talk'); };
 
