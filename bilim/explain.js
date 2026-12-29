@@ -133,7 +133,9 @@ window.EXPLAIN = function (ctx) {
         ex.push({q: strip(task.q), v: task.v, ans, st});
       }
       ex0 = ex[0] || null;
-      if (rule) body += `<section class="rule"><b>📘 ${T('Ереже', 'Правило')}</b><p>${esc(T(rule[0], rule[1]))}</p></section>`;
+      const ls = window.LESSONS && window.LESSONS[id + grade + '-' + t.n];
+      if (ls) body += `<section class="rule"><b>📘 ${T('Ереже', 'Правило')}</b><p>${esc(T(ls.r[0], ls.r[1]))}</p></section>` + ls.e.map((x, i) => `<section class="example lesson"><b>✏️ ${T('Мысал', 'Пример')} ${i + 1}</b><p class="exq">${esc(T(x[0], x[1])).replace(/\n/g, '<br>')}</p></section>`).join('') + `<section class="rule tip"><b>💡 ${T('Кеңес', 'Совет')}</b><p>${esc(T(ls.t[0], ls.t[1]))}</p></section>`;
+      else if (rule) body += `<section class="rule"><b>📘 ${T('Ереже', 'Правило')}</b><p>${esc(T(rule[0], rule[1]))}</p></section>`;
       body += ex.map((e, i) => `<section class="example"><b>✏️ ${T('Мысал', 'Пример')} ${i + 1}</b><p class="exq">${esc(e.q)}</p>${e.v ? `<div class="vis">${e.v}</div>` : ''}
         ${e.st ? `<ol class="steps">${e.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}<p class="exa">✅ ${T('Жауабы', 'Ответ')}: <b>${esc(e.ans)}</b></p></section>`).join('');
       if (id === 'math') body += `<a class="steplink" href="#steps">🧮 ${T('Мәтінді есепті қадамдап шығару', 'Решать текстовую задачу по шагам')}</a>`;
