@@ -143,6 +143,8 @@ window.EXPLAIN = function (ctx) {
     } else {
       const bank = window.BANK && window.BANK[ru() ? 'ru' : 'kk'][id] && window.BANK[ru() ? 'ru' : 'kk'][id][grade] && window.BANK[ru() ? 'ru' : 'kk'][id][grade][topicIdx];
       const facts = bank ? bank.slice(1, 6).map(x => x.split('|')) : [];
+const ls2 = window.LESSONS && window.LESSONS[id + grade + '-' + t.n];
+      if (ls2) body += `<section class="rule"><b>📘 ${T('Ереже', 'Правило')}</b><p>${esc(T(ls2.r[0], ls2.r[1]))}</p></section>` + ls2.e.map((x, i) => `<section class="example lesson"><b>✏️ ${T('Мысал', 'Пример')} ${i + 1}</b><p class="exq">${esc(T(x[0], x[1]))}</p></section>`).join('') + `<section class="rule tip"><b>💡 ${T('Кеңес', 'Совет')}</b><p>${esc(T(ls2.t[0], ls2.t[1]))}</p></section>`;
       body += `<section class="rule"><b>📘 ${T('Есіңде сақта', 'Запомни')}</b></section>` + facts.map(f => `<section class="example"><p class="exq">${esc(f[0])}</p><p class="exa">✅ <b>${esc(f[1])}</b></p></section>`).join('');
     }
     app.innerHTML = `<div class="title" style="--c:#2f6fd0"><a class="back" id="xb" href="#">←</a><h2>🤖 ${T('Робот түсіндіреді', 'Робот объясняет')}</h2></div><div class="play explain">${robot}${body}
